@@ -667,7 +667,7 @@ async function connect(){
     base=firebase.firestore().collection("couples").doc(await sha("couple:"+code));
   }catch(e){$("sync").textContent=OFF;return}
   $("sync").textContent="Verbinde…";
-  unsub.push(base.collection("dates").onSnapshot(snap=>{
+      unsub.push(base.collection("dates").onSnapshot({includeMetadataChanges:true},snap=>{
     $("sync").textContent=snap.metadata.fromCache?"📴 Offline – wird synchronisiert, sobald Internet da ist":"💞 Synchron mit "+other();
     const list=snap.docs.map(s=>{const v=clean(s.data());return{id:s.id,place:String(v.place||""),date:String(v.date||""),time:String(v.time||""),note:String(v.note||""),mood:String(v.mood||""),by:String(v.by||""),status:String(v.status||"vorgeschlagen"),created:+v.created||0}}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d.date));
     if(!firstD){

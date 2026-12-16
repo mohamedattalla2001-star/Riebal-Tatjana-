@@ -99,6 +99,13 @@ h3 .pill{margin-left:auto}
 .msg.their{align-self:flex-start;background:var(--chip);border-bottom-left-radius:4px}
 .sendrow{display:flex;gap:8px;margin-top:10px}
 .sendrow input{flex:1;border:1px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--bg2);font-size:16px}
+.camb{flex:none;padding:0 14px;display:grid;place-items:center;font-size:20px;cursor:pointer}
+.msg.pic{padding:6px;max-width:70%}.msg.pic small{padding:2px 6px 4px}
+.photo{display:block;width:100%;min-height:120px;border-radius:14px;background:var(--chip);object-fit:cover;cursor:zoom-in}
+#pv{position:fixed;inset:0;z-index:80;background:#000e;display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom))}
+#pv.on{display:flex;animation:in .25s ease}
+#pv img{max-width:100%;max-height:78vh;border-radius:16px;object-fit:contain}
+.pvbar{display:flex;gap:10px;margin-top:16px}#pv .btn{background:#fff;color:#111}#pv .btn.soft{background:#333;color:#fff}
 /* tico page */
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .gallery button{border:1px solid var(--line);background:var(--bg2);border-radius:20px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 14px Fredoka,sans-serif;position:relative}
@@ -246,7 +253,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
     <div class="card">
       <div class="ttl">💬 Liebesnachrichten</div>
       <div class="notes" id="notes"></div>
-      <div class="sendrow"><input id="noteIn" maxlength="200" placeholder="Schreib was Süßes…"><button class="btn" id="noteSend">Senden</button></div>
+      <div class="sendrow"><label class="btn soft camb" title="Foto senden">📷<input id="photoIn" type="file" accept="image/*" hidden></label><input id="noteIn" maxlength="200" placeholder="Schreib was Süßes…"><button class="btn" id="noteSend">Senden</button></div>
       <div class="chips" id="quick"></div>
     </div>
   </section>
@@ -343,11 +350,12 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
     <p id="gMsg" class="gmsg" style="margin:10px 0 0"></p></div>
   <div class="gpanel" id="gEnd"><b id="gEndT"></b><p id="gEndS"></p><div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="gAgain">Nochmal 🐾</button><button class="btn soft" id="gBack">Zurück</button></div></div>
 </div>
+<div id="pv"><img id="pvImg" alt="Foto"><div class="pvbar"><button class="btn" id="pvSave">⬇️ Speichern</button><button class="btn soft" id="pvClose">Schließen</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="22";
+window.APP_VERSION="23";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -647,10 +655,32 @@ $("quick").innerHTML=QUICK.map(q=>`<button class="pill">${q}</button>`).join("")
 $("quick").onclick=e=>{const b=e.target.closest(".pill");if(b)sendNote(b.textContent)};
 $("noteSend").onclick=()=>sendNote($("noteIn").value);
 $("noteIn").onkeydown=e=>{if(e.key==="Enter")sendNote($("noteIn").value)};
+/* ---------- Fotos im Chat (verkleinert, in eigenem Datenbank-Bereich) ---------- */
+const photoCache={};
+async function photoCol(){const c=store.get("rt_code","");return firebase.firestore().collection("couples").doc(await sha("img:"+c)).collection("notes")}
+function loadPhotos(){document.querySelectorAll("img.photo[data-img]").forEach(async el=>{const id=el.dataset.img;
+  if(photoCache[id]){el.src=photoCache[id];return}if(el.dataset.loading)return;el.dataset.loading=1;
+  try{const d=await (await photoCol()).doc(id).get();const v=d.exists&&d.data();if(v&&v.data){photoCache[id]=v.data;document.querySelectorAll(`img.photo[data-img="${id}"]`).forEach(x=>x.src=v.data)}}catch(e){}})}
+function shrink(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight,m=1280;
+    const c=document.createElement("canvas");let q=.78,data="";for(let k=0;k<6;k++){const s=Math.min(1,m/Math.max(w,h));c.width=Math.round(w*s);c.height=Math.round(h*s);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);data=c.toDataURL("image/jpeg",q);if(data.length<700000)break;q-=.1;m=Math.round(m*.82)}
+    URL.revokeObjectURL(u);ok(data)};img.onerror=no;img.src=u})}
+$("photoIn").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;if(!me)return $("whoBox").classList.add("on");
+  if(!base)return toast("Fotos brauchen Internet + euren Code 💞");
+  try{toast("Foto wird gesendet… 📷");const data=await shrink(f),id=uid();photoCache[id]=data;
+    const w1=(await photoCol()).doc(id).set({data,by:me,created:Date.now()}),w2=base.collection("notes").doc(uid()).set({text:"📷 Foto",img:id,by:me,created:Date.now()});
+    Promise.all([w1,w2]).then(()=>{toast("Foto gesendet ✅");push("📷 "+me+" hat dir ein Foto geschickt","Tippe hier, um es anzusehen 💕")}).catch(()=>toast("Foto senden ging nicht 😿"))}catch(err){toast("Foto senden ging nicht 😿")}};
+// Vollbild-Ansicht + Speichern
+document.addEventListener("click",e=>{const im=e.target.closest("img.photo");if(!im||!im.src)return;$("pvImg").src=im.src;$("pv").classList.add("on")});
+$("pvClose").onclick=()=>$("pv").classList.remove("on");
+$("pv").onclick=e=>{if(e.target.id==="pv")$("pv").classList.remove("on")};
+$("pvSave").onclick=async()=>{const src=$("pvImg").src;try{const b=await (await fetch(src)).blob(),file=new File([b],"tico-foto-"+Date.now()+".jpg",{type:"image/jpeg"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
+  const a=document.createElement("a");a.href=src;a.download=file.name;a.click()}catch(err){if(!(err&&err.name==="AbortError"))toast("Halte das Foto gedrückt → „In Fotos sichern“")}};
 async function sendNote(t){t=t.trim().slice(0,200);if(!t)return;if(!me)return $("whoBox").classList.add("on");$("noteIn").value="";await addNote({text:t,by:me,created:Date.now()})}
-function renderNotes(){
+function renderNotes(){setTimeout(loadPhotos,0);
   const l=[...notes].sort((a,b)=>a.created-b.created).slice(-40);
-  $("notes").innerHTML=l.length?l.map(n=>`<div class="msg ${n.by===me?"mine":"their"}"><small>${esc(n.by)} · ${new Date(n.created).toLocaleString("de-AT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small>${esc(n.text)}</div>`).join(""):empty("Schreib das erste Herzchen 💌");
+  $("notes").innerHTML=l.length?l.map(n=>`<div class="msg ${n.by===me?"mine":"their"}${n.img?" pic":""}"><small>${esc(n.by)} · ${new Date(n.created).toLocaleString("de-AT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small>${n.img?`<img class="photo" data-img="${esc(n.img)}" alt="Foto">`:esc(n.text)}</div>`).join(""):empty("Schreib das erste Herzchen 💌");
 }
 
 /* ---------- nav ---------- */
@@ -749,7 +779,7 @@ async function connect(){
   unsub.push(base.collection("notes").onSnapshot(snap=>{
     snap.docs.forEach(d=>{if(d.id.startsWith("g_wp_")){const v=d.data()||{};try{const sb=JSON.parse(v.sub);if(v.name&&sb&&sb.endpoint&&(!subs[v.name]||subs[v.name].endpoint!==sb.endpoint))saveSub(v.name,sb)}catch{}}});
     if(!firstN&&!snap.docChanges().some(c=>!c.doc.id.startsWith("g_")))return;// nur Spiel-Daten geändert
-    const list=snap.docs.filter(s=>!s.id.startsWith("g_")).map(s=>{const v=clean(s.data());return{id:s.id,text:String(v.text||""),by:String(v.by||""),created:+v.created||0}});
+    const list=snap.docs.filter(s=>!s.id.startsWith("g_")).map(s=>{const v=clean(s.data());return{id:s.id,text:String(v.text||""),by:String(v.by||""),created:+v.created||0,img:String(v.img||"")}});
     if(!firstN)for(const n of list)if(!notes.find(x=>x.id===n.id)&&n.by!==me)toast(n.by+": "+n.text);
     notes=list;firstN=false;
     if($("p-notes").classList.contains("on")){seen.n=Date.now();store.set("rt_seen",seen)}
@@ -864,7 +894,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=22"></script>
-<script src="game.js?v=22"></script>
+<script src="tico3d.js?v=23"></script>
+<script src="game.js?v=23"></script>
 </body>
 </html>

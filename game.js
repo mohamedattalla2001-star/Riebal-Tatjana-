@@ -18,11 +18,11 @@ function tone(f1,f2,dur,type="sine",vol=.18,delay=0){const a=audio();if(!a||mute
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
 const SFX={
-  meow(){tone(620,880,.12,"triangle",.16);tone(880,520,.28,"triangle",.14,.11)},
+  meow(){if(muted)return;if(window.TicoSound)TicoSound.cat();else{tone(620,880,.12,"triangle",.16);tone(880,520,.28,"triangle",.14,.11)}},
   bonk(){tone(300,90,.12,"square",.12);tone(1600,2600,.09,"sine",.12,.05)},
-  hurt(){tone(420,180,.35,"sawtooth",.09);tone(300,140,.4,"triangle",.1,.05)},
+  hurt(){if(muted)return;if(window.TicoSound)TicoSound.cat({rate:.82,vol:1});else{tone(420,180,.35,"sawtooth",.09);tone(300,140,.4,"triangle",.1,.05)}},
   beep(){tone(880,880,.12,"sine",.15)},go(){tone(1320,1320,.25,"sine",.18)},
-  win(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.22,"triangle",.16,i*.13))},
+  win(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.22,"triangle",.16,i*.13));setTimeout(()=>SFX.meow(),650)},
   lose(){[523,440,349].forEach((f,i)=>tone(f,f*.97,.3,"triangle",.14,i*.2))}
 };
 
@@ -134,7 +134,7 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;
   for(const rt of rats){if(rt.s>t||rt.reach<=t||isKilled(rt.id))continue;const p=ratPos(rt,t);
     if(Math.hypot(p.x-mine.x,p.y-mine.y)<BONK){localKills[rt.id]=1;myScore++;
       combo=now-lastBonk<1.6?combo+1:1;lastBonk=now;
-      tone(300,90,.12,"square",.11);tone(1400+combo*180,2400+combo*220,.09,"sine",.12,.05);
+      tone(260,80,.1,"triangle",.12);if(!muted&&window.TicoSound)TicoSound.squeak(.1+Math.min(.08,combo*.02));
       boom(p.x,p.y,combo);
       const c=gameCol();if(c)c.doc("g_state").update({["k."+rt.id]:RT().me}).catch(()=>{});send(true)}}
   const h=hearts(t);if(h<lastHearts&&false){}if(h<lastHearts){SFX.hurt();shake=.35;heartBump=.5;for(let i=0;i<8;i++)parts.push({x:CX,y:CY-20,vx:(Math.random()-.5)*120,vy:-60-Math.random()*80,l:1,c:"💔"})}lastHearts=h;
@@ -466,7 +466,7 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   // ===== HUD im Spiele-Stil =====
   const slab=(x,y,w,hh,fill,sk=-.18)=>{cx.save();cx.translate(x,y);cx.transform(1,0,sk,1,0,0);cx.fillStyle="#0006";cx.fillRect(3,4,w,hh);cx.fillStyle=fill;cx.fillRect(0,0,w,hh);cx.restore()};
   const txt=(t0,x,y,size,fill="#fff",al="center")=>{cx.textAlign=al;cx.font="italic 900 "+size+"px system-ui";cx.lineWidth=Math.max(3,size/5);cx.strokeStyle="#1a1030";cx.lineJoin="round";cx.strokeText(t0,x,y);cx.fillStyle=fill;cx.fillText(t0,x,y)};
-  const RW=rc.width;
+  const RW=rc.width,ST=(document.getElementById("gSafe")||{}).offsetHeight||0;cx.save();cx.translate(0,ST);
   // Tico-Leben
   slab(12,12,Math.min(128,RW*.32),40,"#1a1030dd");txt("TICO",22,24,13,"#ffd84a","left");
   const bw=Math.min(104,RW*.27),seg=bw/HEARTS;for(let i=0;i<HEARTS;i++){const on=i<h,c=h<=2?"#ff3b5c":"#4dff88";
@@ -482,7 +482,7 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
     const gr=cx.createLinearGradient(0,0,BW,0);gr.addColorStop(0,"#ff2e63");gr.addColorStop(1,"#ff9a3c");cx.fillStyle=gr;cx.fillRect(0,0,(BW-4)*f,10);cx.restore();
     const bs=proj(bp.x,bp.y,8);txt(team?"⚔️ ANGRIFF!":"🛡️ Nur zu zweit!",bs.x,bs.y-8,team?16:13,team?"#4dff88":"#7fe1ff")}
   // Countdown / Banner
-  const mid=rc.height*.3;
+  cx.restore();const mid=rc.height*.3;
   if(state&&t<0&&t>-4){const n=Math.ceil(-t),f=-t-Math.floor(-t);cx.save();cx.translate(RW/2,mid);const sc=1+f*.6;cx.scale(sc,sc);txt(n,0,0,72,"#ffd84a");cx.restore()}
   if(banner){const al=Math.min(1,banner.l*2);cx.globalAlpha=al;const bh2=56;slab(-20,mid-bh2/2,RW+40,bh2,banner.boss?"#c0143cee":"#6a2cffee",0);
     txt(banner.txt,RW/2,mid+2,banner.boss?30:28,"#fff");cx.globalAlpha=1}

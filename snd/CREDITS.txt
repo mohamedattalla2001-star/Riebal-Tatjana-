@@ -1,0 +1,21 @@
+Katzengeräusche: Ausschnitte aus dem ESC-50-Datensatz (K. J. Piczak), Originalaufnahmen von Freesound.org,
+Lizenz: Creative Commons BY-NC 3.0 – https://github.com/karolpiczak/ESC-50
+
+- [1-56380-A.ogg]: clip derived from Cat.wav (http://www.freesound.org/people/oliver%20eye/sounds/56380/) by oliver eye [CC-Sampling+]
+- [1-56380-B.ogg]: clip derived from Cat.wav (http://www.freesound.org/people/oliver%20eye/sounds/56380/) by oliver eye [CC-Sampling+]
+- [2-110010-A.ogg]: clip derived from cat meow II (http://www.freesound.org/people/tuberatanka/sounds/110010/) by tuberatanka [CC0]
+- [2-110011-A.ogg]: clip derived from cat meow (http://www.freesound.org/people/tuberatanka/sounds/110011/) by tuberatanka [CC0]
+- [2-69131-A.ogg]: clip derived from cat.mp3 (http://www.freesound.org/people/milton./sounds/69131/) by milton. [CC-BY-NC]
+- [2-69131-B.ogg]: clip derived from cat.mp3 (http://www.freesound.org/people/milton./sounds/69131/) by milton. [CC-BY-NC]
+- [3-95694-A.ogg]: clip derived from 20100423.hungry.cats.01.wav (http://www.freesound.org/people/dobroide/sounds/95694/) by dobroide [CC-BY]
+- [3-95695-A.ogg]: clip derived from 20100423.hungry.cats.02.wav (http://www.freesound.org/people/dobroide/sounds/95695/) by dobroide [CC-BY]
+- [3-95695-B.ogg]: clip derived from 20100423.hungry.cats.02.wav (http://www.freesound.org/people/dobroide/sounds/95695/) by dobroide [CC-BY]
+- [3-95698-A.ogg]: clip derived from 20100423.hungry.cats.05.wav (http://www.freesound.org/people/dobroide/sounds/95698/) by dobroide [CC-BY]
+- [4-161303-A.ogg]: clip derived from 03498 fake cat.wav (http://www.freesound.org/people/Robinhood76/sounds/161303/) by Robinhood76 [CC-BY-NC]
+- [4-161303-B.ogg]: clip derived from 03498 fake cat.wav (http://www.freesound.org/people/Robinhood76/sounds/161303/) by Robinhood76 [CC-BY-NC]
+- [5-172299-A.ogg]: clip derived from Diddlebopp the Cat Meowing (http://www.freesound.org/people/jslarve/sounds/172299/) by jslarve [CC-BY]
+- [5-172639-A.ogg]: clip derived from Cat.mp3 (http://www.freesound.org/people/telesik/sounds/172639/) by telesik [CC-BY]
+- [5-214759-A.ogg]: clip derived from Cat meowing x5 (http://www.freesound.org/people/peridactyloptrix/sounds/214759/) by peridactyloptrix [CC0]
+- [5-214759-B.ogg]: clip derived from Cat meowing x5 (http://www.freesound.org/people/peridactyloptrix/sounds/214759/) by peridactyloptrix [CC0]
+- [5-256452-A.ogg]: clip derived from Cat meow (http://www.freesound.org/people/philsapphire/sounds/256452/) by philsapphire [CC0]
+- [5-259169-A.ogg]: clip derived from CAT MEOW.wav (http://www.freesound.org/people/xtrgamr/sounds/259169/) by xtrgamr [CC-BY]

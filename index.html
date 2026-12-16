@@ -150,12 +150,13 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 #visit .say{position:absolute;bottom:92%;left:50%;transform:translateX(-50%);background:var(--pri);color:var(--on);font:600 15px Fredoka,sans-serif;padding:6px 12px;border-radius:14px;white-space:nowrap;opacity:0;transition:opacity .3s}
 #visit.on .say{opacity:1}
 /* Spiel */
-#game{position:fixed;inset:0;z-index:55;background:linear-gradient(180deg,#5fb4ff,#bfe6ff 60%,#ffe7f0);display:none;padding:calc(62px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+#game{position:fixed;inset:0;z-index:55;background:linear-gradient(180deg,#5fb4ff,#bfe6ff 60%,#ffe7f0);display:none;padding:0;overflow:hidden;height:100dvh}
 #game.on{display:block}
 #gCanvas{width:100%;height:100%;display:block;touch-action:none;position:relative;z-index:1}
 #g3d{position:absolute;display:block;pointer-events:none}
-.gtop{position:absolute;top:calc(10px + env(safe-area-inset-top));right:16px;display:flex;gap:8px;z-index:3}
-.gtop button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:900;color:var(--ink)}
+.gtop{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));right:14px;display:flex;gap:8px;z-index:3}
+#gSafe{position:absolute;top:0;height:env(safe-area-inset-top);width:1px;pointer-events:none}
+.gtop button{width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:#1a1030cc;font-size:18px;font-weight:900;color:#fff;backdrop-filter:blur(6px)}
 .gpanel{position:absolute;z-index:3;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,380px);background:var(--card);border-radius:24px;padding:16px;text-align:center;box-shadow:0 10px 30px #0004;display:none;border:1px solid var(--line);animation:boing .45s cubic-bezier(.3,1.6,.5,1)}
 .gpanel.on{display:block}
 .gpanel b{font:600 24px Fredoka,sans-serif}.gpanel p{margin:6px 0 12px;font-weight:700;font-size:14px}
@@ -323,7 +324,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 <div class="big" id="yay"><div class="box"><div id="yayArt"></div><p id="yayTxt"></p><button class="btn" id="yayOk">Aww 💕</button></div></div>
 <div id="visit" hidden><div class="say"></div><img src="img/tico-peek.svg" alt="Tico"></div>
 <div id="game">
-  <canvas id="gCanvas"></canvas>
+  <canvas id="gCanvas"></canvas><div id="gSafe"></div>
   <div class="gtop"><button id="gMute" aria-label="Ton an/aus">🔊</button><button id="gClose" aria-label="Spiel schließen">✕</button></div>
   <div class="gpanel" id="gLobby"><b>Rettet Tico! 🩹</b>
     <p>Wisch mit dem Finger – deine Katze läuft hin. Berühr die Ratten, um sie zu verjagen. Nach 80 Sekunden kommt der 👑 <b style="font:inherit;font-weight:900">Rattenkönig</b> – sein Schild bricht nur, wenn ihr <b style="font:inherit;font-weight:900">beide gleichzeitig</b> bei ihm seid!</p>
@@ -344,7 +345,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="14";
+window.APP_VERSION="15";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -746,18 +747,24 @@ $("testPush").onclick=async()=>{if(!topicBase)return toast("Erst den Code eingeb
 
 
 /* ---------- Tico: Miau, Galerie, Besuche ---------- */
-let mac=null;
-function meow(long){try{mac=mac||new (window.AudioContext||window.webkitAudioContext)();if(mac.state==="suspended")mac.resume();
-  const a=mac,t=a.currentTime,d=long?1.25:.55,o=a.createOscillator(),o2=a.createOscillator(),f1=a.createBiquadFilter(),f2=a.createBiquadFilter(),g=a.createGain(),v=a.createOscillator(),vg=a.createGain();
-  o.type="sawtooth";o2.type="triangle";
-  const P=[[0,420],[.18,760],[.55,700],[1,480]];P.forEach(([k,f],i)=>{const tt=t+k*d;i?o.frequency.linearRampToValueAtTime(f,tt):o.frequency.setValueAtTime(f,tt);i?o2.frequency.linearRampToValueAtTime(f*2,tt):o2.frequency.setValueAtTime(f*2,tt)});
-  v.frequency.value=long?7:5;vg.gain.value=long?18:8;v.connect(vg);vg.connect(o.frequency);
-  f1.type="bandpass";f1.Q.value=4;f1.frequency.setValueAtTime(700,t);f1.frequency.linearRampToValueAtTime(1500,t+d*.3);f1.frequency.linearRampToValueAtTime(900,t+d);
-  f2.type="bandpass";f2.Q.value=6;f2.frequency.setValueAtTime(2400,t);f2.frequency.linearRampToValueAtTime(3000,t+d*.4);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.06);g.gain.setValueAtTime(.45,t+d*.7);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(f1);o.connect(f2);o2.connect(f1);f1.connect(g);f2.connect(g);g.connect(a.destination);
-  [o,o2,v].forEach(x=>{x.start(t);x.stop(t+d+.05)})}catch{}}
+/* echte Katzengeräusche (28 Aufnahmen, zufällig, keine Wiederholung hintereinander) */
+const TicoSound=(()=>{let ctx=null;const N=28,urls=Array.from({length:N},(_,i)=>"snd/cat"+String(i+1).padStart(2,"0")+".mp3"),buf={},loading={};let bag=[],last=-1;
+  function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}}catch{}}if(ctx&&ctx.state==="suspended")ctx.resume();return ctx}
+  function load(i){if(buf[i]||loading[i])return loading[i];const a=ac();if(!a)return Promise.resolve();
+    return loading[i]=fetch(urls[i]).then(r=>r.arrayBuffer()).then(d=>new Promise((ok,no)=>a.decodeAudioData(d,ok,no))).then(b=>{buf[i]=b}).catch(()=>{loading[i]=null})}
+  function preload(){for(let i=0;i<N;i++)load(i)}
+  function next(){if(!bag.length){bag=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag[bag.length-1]===last)bag.unshift(bag.pop())}last=bag.pop();return last}
+  function play(i,o={}){const a=ac();if(!a)return;const go=()=>{const s=a.createBufferSource(),g=a.createGain();s.buffer=buf[i];s.playbackRate.value=o.rate||(.94+Math.random()*.14);g.gain.value=o.vol||1;s.connect(g).connect(a.destination);s.start()};
+    if(buf[i])go();else{const p=load(i);p&&p.then(()=>buf[i]&&go())}}
+  return{cat(o){preload();play(next(),o)},
+    squeak(vol=.12){const a=ac();if(!a)return;const t=a.currentTime;for(let k=0;k<2+(Math.random()*2|0);k++){const st=t+k*.075,o=a.createOscillator(),g=a.createGain(),f=3200+Math.random()*1400;
+      o.type="sine";o.frequency.setValueAtTime(f,st);o.frequency.exponentialRampToValueAtTime(f*1.35,st+.025);o.frequency.exponentialRampToValueAtTime(f*.8,st+.06);
+      g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(vol,st+.008);g.gain.exponentialRampToValueAtTime(.0001,st+.065);o.connect(g).connect(a.destination);o.start(st);o.stop(st+.08)}},
+    ctx:ac,preload}})();
+window.TicoSound=TicoSound;
+function meow(){TicoSound.cat()}
 window.meow=meow;
+document.addEventListener("pointerdown",function first(){TicoSound.ctx();TicoSound.preload();document.removeEventListener("pointerdown",first)},{once:true});
 const GAL=[["wave","Was guckst du? 👀"],["paws","Hallo! 👋"],["sit","Tico sitzt brav"],["back","Bauch kraulen?"],["sleep","Schläfchen 💤"],["peek","Kuckuck!"]];
 $("gallery").innerHTML=GAL.map(([f,t])=>`<button data-g="${f}"><img src="img/tico-${f}.svg" alt="${t}" loading="lazy">${t}</button>`).join("");
 $("gallery").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const long=b.dataset.g==="back"||Math.random()<.3;meow(long);
@@ -796,7 +803,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=14"></script>
-<script src="game.js?v=14"></script>
+<script src="tico3d.js?v=15"></script>
+<script src="game.js?v=15"></script>
 </body>
 </html>

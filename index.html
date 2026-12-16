@@ -342,6 +342,13 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 </div>
 <div class="toast" id="toast"></div>
 
+<script>
+/* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
+window.APP_VERSION="14";
+(function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
+  if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
+ check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
+</script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -789,7 +796,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=1"></script>
-<script src="game.js?v=8"></script>
+<script src="tico3d.js?v=14"></script>
+<script src="game.js?v=14"></script>
 </body>
 </html>

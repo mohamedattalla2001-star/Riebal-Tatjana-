@@ -163,6 +163,15 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .who button{border:0;border-radius:22px;padding:18px 8px;font:400 22px Pacifico,cursive;color:#fff;background:linear-gradient(135deg,#ff5c8a,#c79bff);box-shadow:0 5px 0 #c22a5c}
 .sync{font-size:12px;color:var(--soft);font-weight:800;text-align:center;margin-top:18px}
+#game{position:fixed;inset:0;z-index:55;background:light-dark(#ffe6ef,#2a0d1e);display:none;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}
+#game.on{display:block}
+#gCanvas{width:100%;height:100%;display:block;touch-action:none}
+.gtop{position:absolute;top:calc(68px + env(safe-area-inset-top));right:16px;display:flex;gap:8px}
+.gtop button{width:44px;height:44px;border-radius:50%;border:0;background:#fffc;font-size:18px;font-weight:900;color:#5a1736}
+.gpanel{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,380px);background:var(--card);border-radius:24px;padding:16px;text-align:center;box-shadow:0 8px 30px #0004;display:none}
+.gpanel.on{display:block}
+.gpanel b{font-size:20px}.gpanel p{margin:6px 0 12px;font-weight:700;font-size:14px}
+.gmsg{color:var(--deep)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -207,6 +216,11 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
       <b style="font-size:17px">💗 Liebesbriefchen für heute</b>
       <p id="loveLine" style="margin:6px 0 10px;font-weight:700"></p>
       <button class="btn soft" id="loveBtn">Noch eins ✨</button>
+    </div>
+    <div class="card gcard">
+      <b style="font-size:17px">🎮 Rettet Mimi!</b>
+      <p style="margin:6px 0 10px;font-weight:700">Mimi ist verletzt 🩹 Verjagt zu zweit die frechen Ratten, bevor sie zu ihr kommen!</p>
+      <button class="btn lilac" id="gOpen">Spielen 🐾</button>
     </div>
   </section>
 
@@ -309,6 +323,12 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 </div></div>
 
 <div class="big" id="yay"><div class="box"><div id="yayArt"></div><p id="yayTxt"></p><button class="btn" id="yayOk">Aww 💕</button></div></div>
+<div id="game">
+  <canvas id="gCanvas"></canvas>
+  <div class="gtop"><button id="gMute" aria-label="Ton an/aus">🔊</button><button id="gClose" aria-label="Spiel schließen">✕</button></div>
+  <div class="gpanel" id="gLobby"><b>Rettet Mimi! 🩹</b><p>Wisch mit dem Finger – deine Katze läuft hin. Berühr die Ratten, um sie zu verjagen. 90 Sekunden durchhalten!</p><p id="gMsg" class="gmsg"></p><button class="btn" id="gStart">Los geht's! 💖</button></div>
+  <div class="gpanel" id="gEnd"><b id="gEndT"></b><p id="gEndS"></p><div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="gAgain">Nochmal 🐾</button><button class="btn soft" id="gBack">Zurück</button></div></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
@@ -707,6 +727,7 @@ $("copyTopic").onclick=async()=>{try{await navigator.clipboard.writeText($("topi
 $("testPush").onclick=async()=>{if(!topicBase)return toast("Erst den Code eingeben");toast("Sende…");const r=await push("😽 Miau, "+me+"!","So sehen eure Date-Mitteilungen aus 💕",true);
   toast(r==="ok"?"✅ Gesendet! Kommt in ntfy an? Wenn nicht: Thema in ntfy prüfen":"❌ Senden ging nicht ("+r+"). Probier es mit mobilen Daten statt WLAN.")};
 
+window.RT={get me(){return me},get base(){return base},other,toast};
 /* ---------- start ---------- */
 dates=loc.dates;notes=loc.notes;
 tick();render();renderPlaces();
@@ -715,5 +736,6 @@ else if(!store.get("rt_code",""))$("codeBox").classList.add("on");
 connect();
 }
 </script>
+<script src="game.js?v=1"></script>
 </body>
 </html>

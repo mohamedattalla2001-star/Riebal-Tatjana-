@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Nur wer den geheimen Liebescode kennt, kennt den Pfad zu euren Daten.
     match /couples/{code}/{coll}/{item} {
-      allow read, write: if code.size() == 64 && (coll == 'dates' || coll == 'notes');
+      allow read, write: if code.size() == 64 && (coll == 'dates' || coll == 'notes' || coll == 'game');
     }
   }
 }

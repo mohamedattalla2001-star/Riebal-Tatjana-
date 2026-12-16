@@ -126,17 +126,29 @@ h3 .pill{margin-left:auto}
 #camGo:active{transform:scale(.92);background:#fff9}
 .camrow.after{display:none;gap:12px;justify-content:center}.camrow.after .btn{min-width:130px}
 #cam.shot .camrow.live,#cam.shot .camf,#cam.shot .camtop #camFlip{display:none}#cam.shot .camrow.after{display:flex}
-#camCap{display:none;position:absolute;left:0;right:0;top:58%;border:0;background:#0008;color:#fff;font:600 20px Fredoka,sans-serif;text-align:center;padding:10px}
-#cam.shot #camCap{display:block}#camCap::placeholder{color:#fffa}
+#camCapOLD{display:none;position:absolute;left:0;right:0;top:58%;border:0;background:#0008;color:#fff;font:600 20px Fredoka,sans-serif;text-align:center;padding:10px}
+#cam{height:100dvh}
+#camDraw{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none}#cam.shot #camDraw{display:block}
+#capWrap{position:absolute;left:0;right:0;top:60%;display:flex;align-items:center;background:#0009;z-index:2}
+#capWrap[hidden]{display:none}#camCap{flex:1;border:0;background:transparent;color:#fff;font:600 20px Fredoka,sans-serif;text-align:center;padding:10px 4px;min-width:0}#camCap::placeholder{color:#fffa}
+.caph{padding:10px 14px;color:#fff;font-size:20px;cursor:ns-resize;touch-action:none}#capX{border:0;background:none;color:#fff;font-size:18px;padding:10px 14px}
+.camtools{position:absolute;right:12px;top:calc(72px + env(safe-area-inset-top));display:none;flex-direction:column;gap:10px;align-items:center;z-index:3}
+#cam.shot .camtools{display:flex}
+.camtools button{width:46px;height:46px;border-radius:50%;border:0;background:#0006;color:#fff;font:700 18px Fredoka,sans-serif;backdrop-filter:blur(8px)}
+.camtools button.on{background:#fff;color:#111}
+#tCols{display:none;flex-direction:column;gap:8px}#cam.draw #tCols{display:flex}
+#tCols i{width:26px;height:26px;border-radius:50%;border:3px solid #fff;display:block;cursor:pointer}#tCols i.on{transform:scale(1.25)}
 .msg.snapm{padding:6px}.msg.snapm small{padding:2px 6px 4px}
 .snap{display:flex;align-items:center;gap:10px;border:2px solid currentColor;border-radius:14px;background:transparent;color:inherit;font:700 14px Nunito,sans-serif;padding:10px 14px;cursor:pointer;width:100%;text-align:left}
 .snap .si{font-size:20px}.snap.new{background:var(--nose);border-color:var(--nose);color:#111;animation:glow 1.6s ease-in-out infinite}
 .vthumb{width:100%;aspect-ratio:1;border-radius:12px;background:#111;color:#fff;display:grid;place-items:center;font-size:34px;cursor:pointer}
 .galgrid figure{cursor:pointer}
-#pv video{max-width:100%;max-height:78vh;border-radius:16px;background:#000}
+#pvBox{position:relative;height:min(78vh,calc(100vw*var(--ar-inv,1.78)));aspect-ratio:var(--ar,.5625);max-width:100%;border-radius:16px;overflow:hidden;background:#000}
+#pvBox[hidden]{display:none}#pvBox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#pvOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #pv .pvload{display:none;font-size:42px;animation:spin 1s linear infinite}#pv.loading .pvload{display:block}#pv.loading .pvbar{display:none}
-#camPlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}#camPlay.mirror{transform:scaleX(-1)}
-#cam.vid #camShot{display:none}#cam.vid #camPlay{display:block}#cam.vid #camCap{display:none!important}
+#camPlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#camV,#camShot,#camPlay{width:100vw;height:100dvh}#camPlay.mirror{transform:scaleX(-1)}
+#cam.vid #camShot{display:none}#cam.vid #camPlay{display:block}
 .camhint{position:absolute;left:0;right:0;bottom:calc(170px + env(safe-area-inset-bottom));text-align:center;color:#fffc;font:700 13px Nunito,sans-serif;text-shadow:0 1px 4px #000}
 #cam.shot .camhint,#cam.rec .camhint{display:none}
 #camGo{--p:0;background:conic-gradient(#ff3b5c calc(var(--p)*360deg),#fff4 0)}
@@ -387,12 +399,14 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
     <p id="gMsg" class="gmsg" style="margin:10px 0 0"></p></div>
   <div class="gpanel" id="gEnd"><b id="gEndT"></b><p id="gEndS"></p><div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="gAgain">Nochmal 🐾</button><button class="btn soft" id="gBack">Zurück</button></div></div>
 </div>
-<div id="pv"><img id="pvImg" alt="Snap" hidden><video id="pvVid" playsinline controls loop hidden></video><div class="pvload">🐾</div><div class="pvbar"><button class="btn" id="pvStar">⭐ In Galerie</button><button class="btn soft" id="pvUnstar" hidden>✖️ Aus Galerie</button><button class="btn" id="pvSave">⬇️ Aufs iPhone</button><button class="btn soft" id="pvClose">Schließen</button></div></div>
+<div id="pv"><img id="pvImg" alt="Snap" hidden><div id="pvBox" hidden><video id="pvVid" playsinline loop></video><img id="pvOv" alt=""></div><div class="pvload">🐾</div><div class="pvbar"><button class="btn" id="pvStar">⭐ In Galerie</button><button class="btn soft" id="pvUnstar" hidden>✖️ Aus Galerie</button><button class="btn" id="pvSave">⬇️ Aufs iPhone</button><button class="btn soft" id="pvClose">Schließen</button></div></div>
 <div class="sheet" id="galSheet"><div class="panel"><h2>🖼️ Unsere Galerie</h2><div class="galgrid" id="galGrid"></div><div class="btns"><button type="button" class="btn wide" id="galClose">Schließen</button></div></div></div>
 <div id="cam">
   <video id="camV" playsinline muted autoplay></video><canvas id="camShot"></canvas><video id="camPlay" playsinline loop></video><div class="camhint">Tippen = Foto · Halten = Video</div>
   <div class="camtop"><button id="camX" aria-label="Schließen">✕</button><button id="camFlip" aria-label="Kamera wechseln">🔄</button></div>
-  <input id="camCap" maxlength="60" placeholder="Text aufs Foto…">
+  <canvas id="camDraw"></canvas>
+  <div id="capWrap" hidden><span class="caph" id="capH">⠿</span><input id="camCap" maxlength="60" placeholder="Text…"><button id="capX" aria-label="Text entfernen">✕</button></div>
+  <div class="camtools"><button id="tText" aria-label="Text">Aa</button><button id="tDraw" aria-label="Zeichnen">✏️</button><div id="tCols"></div><button id="tUndo" aria-label="Rückgängig">↶</button></div>
   <div class="cambot">
     <div class="camf" id="camF"></div>
     <div class="camrow live"><button class="camside" id="camLib" aria-label="Mediathek">🖼️</button><button id="camGo" aria-label="Foto machen"></button><span class="camside" style="visibility:hidden"></span></div>
@@ -403,7 +417,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="29";
+window.APP_VERSION="30";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -711,7 +725,7 @@ async function loadMedia(id){if(mediaCache[id])return mediaCache[id];const col=a
   if(v.data){mediaCache[id]={kind:"photo",url:v.data};return mediaCache[id]}
   const parts=await Promise.all(Array.from({length:v.n},(_,i)=>col.doc(id+"_c"+i).get().then(x=>x.data().d)));
   const bin=atob(parts.join("")),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-  mediaCache[id]={kind:"video",url:URL.createObjectURL(new Blob([u8],{type:v.mime||"video/mp4"})),mime:v.mime||"video/mp4"};return mediaCache[id]}
+  mediaCache[id]={kind:"video",url:URL.createObjectURL(new Blob([u8],{type:v.mime||"video/mp4"})),mime:v.mime||"video/mp4",ov:v.ov||"",ar:+v.ar||0};return mediaCache[id]}
 function loadPhotos(){document.querySelectorAll("img.thumb[data-id]").forEach(async el=>{if(el.dataset.done)return;el.dataset.done=1;try{const m=await loadMedia(el.dataset.id);if(m.kind==="photo")el.src=m.url}catch(e){}})}
 function shrink(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight,m=1280;
     const c=document.createElement("canvas");let q=.78,data="";for(let k=0;k<6;k++){const s=Math.min(1,m/Math.max(w,h));c.width=Math.round(w*s);c.height=Math.round(h*s);
@@ -721,11 +735,11 @@ function blobB64(b){return new Promise((ok,no)=>{const r=new FileReader();r.onlo
 async function sendPhotoData(data){const id=uid();mediaCache[id]={kind:"photo",url:data};stickBottom=true;
   const w1=(await photoCol()).doc(id).set({data,by:me,created:Date.now()}),w2=base.collection("notes").doc(uid()).set({text:"📷 Snap",img:id,kind:"photo",by:me,created:Date.now(),opened:false});
   Promise.all([w1,w2]).then(()=>{toast("Snap gesendet ✅");push("📷 Neuer Snap von "+me,"Tippe hier, um ihn anzusehen 💕")}).catch(()=>toast("Senden ging nicht 😿"))}
-async function sendVideoBlob(blob){if(blob.size>5.5e6)return toast("Video ist zu groß (max. ca. 15 Sekunden) 😿");
+async function sendVideoBlob(blob,ov,ar){if(blob.size>5.5e6)return toast("Video ist zu groß (max. ca. 15 Sekunden) 😿");
   toast("Video wird gesendet… 🎬");const id=uid(),b64=await blobB64(blob),n=Math.ceil(b64.length/CH),col=await photoCol(),mime=(blob.type||"video/mp4").split(";")[0];
-  mediaCache[id]={kind:"video",url:URL.createObjectURL(blob),mime};stickBottom=true;
+  mediaCache[id]={kind:"video",url:URL.createObjectURL(blob),mime,ov:ov||"",ar:ar||0};stickBottom=true;
   const ws=[];for(let i=0;i<n;i++)ws.push(col.doc(id+"_c"+i).set({d:b64.slice(i*CH,(i+1)*CH)}));
-  ws.push(col.doc(id).set({kind:"video",mime,n,by:me,created:Date.now()}));
+  ws.push(col.doc(id).set(Object.assign({kind:"video",mime,n,by:me,created:Date.now()},ov?{ov,ar}:{})));
   ws.push(base.collection("notes").doc(uid()).set({text:"🎬 Video-Snap",img:id,kind:"video",by:me,created:Date.now(),opened:false}));
   Promise.all(ws).then(()=>{toast("Video gesendet ✅");push("🎬 Neues Video von "+me,"Tippe hier, um es anzusehen 💕")}).catch(()=>toast("Video senden ging nicht 😿"))}
 $("photoIn").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;if(!me)return $("whoBox").classList.add("on");
@@ -753,12 +767,13 @@ function camOpen(){if(!me)return $("whoBox").classList.add("on");if(!base)return
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("photoIn").click();return}
   $("cam").className="on";$("camCap").value="";CAM.video=null;camFilter();camStart()}
 function camClose(){camStopRec(true);camStop();$("cam").className="";$("camPlay").pause&&$("camPlay").pause()}
-function camSnap(){const v=$("camV");if(!v.videoWidth)return;const c=$("camShot"),w=v.videoWidth,h=v.videoHeight,s=Math.min(1,1280/Math.max(w,h));
-  c.width=Math.round(w*s);c.height=Math.round(h*s);const x=c.getContext("2d");x.save();
-  if(CAM.facing==="user"){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,0,0,c.width,c.height);x.restore();
+function camSnap(){const v=$("camV");if(!v.videoWidth)return;const c=$("camShot"),vw=v.videoWidth,vh=v.videoHeight,A=innerWidth/innerHeight;
+  let sw=vw,sh=vw/A;if(sh>vh){sh=vh;sw=vh*A}const sx=(vw-sw)/2,sy=(vh-sh)/2,s=Math.min(1,1280/Math.max(sw,sh));
+  c.width=Math.round(sw*s);c.height=Math.round(sh*s);const x=c.getContext("2d");x.save();
+  if(CAM.facing==="user"){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);x.restore();
   if(CAM.f){const im=x.getImageData(0,0,c.width,c.height);pixFilter(im.data,CAM.f);x.putImageData(im,0,0)}
   $("cam").classList.add("flash");setTimeout(()=>$("cam").classList.remove("flash"),180);
-  CAM.video=null;$("cam").classList.add("shot");$("cam").classList.remove("vid");camStop()}
+  CAM.video=null;$("cam").classList.add("shot");$("cam").classList.remove("vid");drawReset();camStop()}
 async function camStartRec(){if(!window.MediaRecorder||!CAM.stream)return camSnap();
   let tracks=[...CAM.stream.getVideoTracks()];try{const mic=await navigator.mediaDevices.getUserMedia({audio:true});CAM.mic=mic;tracks=tracks.concat(mic.getAudioTracks())}catch(e){}
   const ms=new MediaStream(tracks),types=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp8,opus","video/webm"],type=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
@@ -767,34 +782,55 @@ async function camStartRec(){if(!window.MediaRecorder||!CAM.stream)return camSna
   CAM.rec.onstop=()=>{if(CAM.mic){CAM.mic.getTracks().forEach(t=>t.stop());CAM.mic=null}if(CAM.cancel){CAM.cancel=false;return}
     const blob=new Blob(CAM.chunks,{type:(CAM.rec.mimeType||type||"video/mp4").split(";")[0]});CAM.video=blob;
     const p=$("camPlay");p.src=URL.createObjectURL(blob);p.classList.toggle("mirror",CAM.facing==="user");p.play().catch(()=>{});
-    $("cam").classList.add("shot","vid");camStop()};
+    $("cam").classList.add("shot","vid");drawReset();camStop()};
   CAM.rec.start(250);CAM.recT=performance.now();$("cam").classList.add("rec");
   const tick=()=>{if(!CAM.rec||CAM.rec.state!=="recording")return;const p=(performance.now()-CAM.recT)/15000;$("camGo").style.setProperty("--p",Math.min(1,p));if(p>=1)camStopRec();else requestAnimationFrame(tick)};tick()}
 function camStopRec(cancel){$("cam").classList.remove("rec");$("camGo").style.setProperty("--p",0);if(CAM.rec&&CAM.rec.state==="recording"){CAM.cancel=!!cancel;CAM.rec.stop()}}
 // Auslöser: kurz = Foto, lang = Video
 {const g=$("camGo");g.addEventListener("pointerdown",e=>{e.preventDefault();CAM.hold=setTimeout(()=>{CAM.hold=0;camStartRec()},350)});
  const up=()=>{if(CAM.hold){clearTimeout(CAM.hold);CAM.hold=0;camSnap()}else camStopRec()};g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);g.addEventListener("contextmenu",e=>e.preventDefault())}
-function camCaption(c){const t=$("camCap").value.trim();if(!t)return c.toDataURL("image/jpeg",.8);
-  const o=document.createElement("canvas");o.width=c.width;o.height=c.height;const x=o.getContext("2d");x.drawImage(c,0,0);
-  const bh=Math.round(Math.max(c.width,c.height)*.065),y=Math.round(c.height*.6);x.fillStyle="rgba(0,0,0,.55)";x.fillRect(0,y,c.width,bh);
-  x.fillStyle="#fff";x.font=`600 ${Math.round(bh*.55)}px Fredoka,Nunito,system-ui,sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,c.width/2,y+bh/2,c.width*.92);
-  return o.toDataURL("image/jpeg",.8)}
+/* Zeichnen + verschiebbarer Text */
+const DCOL=["#ffffff","#111111","#ff9fb4","#ffd84a","#4fb3e8","#ff3b5c","#4dff88"];let DRAW={on:false,col:"#ff9fb4",strokes:[],cur:null},capY=.6;
+$("tCols").innerHTML=DCOL.map(c=>`<i style="background:${c}" data-c="${c}"></i>`).join("");
+function drawSize(){const c=$("camDraw"),d=Math.min(2,devicePixelRatio||1);c.width=innerWidth*d;c.height=innerHeight*d;drawRedraw()}
+function drawReset(){DRAW.strokes=[];DRAW.cur=null;DRAW.on=false;$("cam").classList.remove("draw");$("tDraw").classList.remove("on");capY=.6;$("capWrap").style.top="60%";$("capWrap").hidden=true;$("camCap").value="";drawSize()}
+function drawRedraw(){const c=$("camDraw"),x=c.getContext("2d"),k=c.width/innerWidth;x.clearRect(0,0,c.width,c.height);x.lineCap=x.lineJoin="round";
+  for(const st of DRAW.strokes){x.strokeStyle=st.c;x.lineWidth=6*k;x.beginPath();st.p.forEach(([a,b],i)=>i?x.lineTo(a*k,b*k):x.moveTo(a*k,b*k));if(st.p.length===1)x.lineTo(st.p[0][0]*k+.1,st.p[0][1]*k);x.stroke()}}
+$("camDraw").addEventListener("pointerdown",e=>{if(!DRAW.on)return;e.preventDefault();$("camDraw").setPointerCapture(e.pointerId);DRAW.cur={c:DRAW.col,p:[[e.clientX,e.clientY]]};DRAW.strokes.push(DRAW.cur);drawRedraw()});
+$("camDraw").addEventListener("pointermove",e=>{if(!DRAW.cur)return;DRAW.cur.p.push([e.clientX,e.clientY]);drawRedraw()});
+["pointerup","pointercancel"].forEach(ev=>$("camDraw").addEventListener(ev,()=>{DRAW.cur=null}));
+$("tDraw").onclick=()=>{DRAW.on=!DRAW.on;$("tDraw").classList.toggle("on",DRAW.on);$("cam").classList.toggle("draw",DRAW.on);$("tCols").querySelectorAll("i").forEach(i=>i.classList.toggle("on",i.dataset.c===DRAW.col))};
+$("tCols").onclick=e=>{const i=e.target.closest("[data-c]");if(!i)return;DRAW.col=i.dataset.c;$("tCols").querySelectorAll("i").forEach(z=>z.classList.toggle("on",z===i))};
+$("tUndo").onclick=()=>{DRAW.strokes.pop();drawRedraw()};
+$("tText").onclick=()=>{$("capWrap").hidden=false;$("camCap").focus()};
+$("capX").onclick=()=>{$("camCap").value="";$("capWrap").hidden=true};
+{let dy=null;$("capH").addEventListener("pointerdown",e=>{e.preventDefault();$("capH").setPointerCapture(e.pointerId);dy=e.clientY-$("capWrap").getBoundingClientRect().top});
+ $("capH").addEventListener("pointermove",e=>{if(dy===null)return;capY=Math.max(.08,Math.min(.85,(e.clientY-dy)/innerHeight));$("capWrap").style.top=(capY*100)+"%"});
+ ["pointerup","pointercancel"].forEach(ev=>$("capH").addEventListener(ev,()=>{dy=null}))}
+addEventListener("resize",()=>{if($("cam").classList.contains("shot"))drawSize()});
+function hasOverlay(){return DRAW.strokes.length>0||($("camCap").value.trim()&&!$("capWrap").hidden)}
+function makeOverlay(W,H){const o=document.createElement("canvas");o.width=W;o.height=H;const x=o.getContext("2d");x.drawImage($("camDraw"),0,0,W,H);
+  const t=$("capWrap").hidden?"":$("camCap").value.trim();if(t){const bh=Math.round(H*.055),y=Math.round(capY*H);x.fillStyle="rgba(0,0,0,.55)";x.fillRect(0,y,W,bh);
+    x.fillStyle="#fff";x.font=`600 ${Math.round(bh*.55)}px Fredoka,Nunito,system-ui,sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,W/2,y+bh/2,W*.92)}return o}
+function camCaption(c){if(!hasOverlay())return c.toDataURL("image/jpeg",.8);const o=document.createElement("canvas");o.width=c.width;o.height=c.height;const x=o.getContext("2d");
+  x.drawImage(c,0,0);x.drawImage(makeOverlay(c.width,c.height),0,0);return o.toDataURL("image/jpeg",.8)}
 $("camBtn").onclick=camOpen;$("camX").onclick=camClose;
 $("camFlip").onclick=()=>{CAM.facing=CAM.facing==="user"?"environment":"user";camStart()};
-$("camRetake").onclick=()=>{$("cam").classList.remove("shot","vid");$("camPlay").pause();CAM.video=null;camStart()};
+$("camRetake").onclick=()=>{$("cam").classList.remove("shot","vid","draw");$("camPlay").pause();CAM.video=null;drawReset();camStart()};
 $("camLib").onclick=()=>{camClose();$("photoIn").click()};
 $("camF").onclick=e=>{const b=e.target.closest("[data-cf]");if(b){CAM.f=+b.dataset.cf;camFilter()}};
 {let sx=null;$("camV").addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});$("camV").addEventListener("touchend",e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;sx=null;
   if(Math.abs(d)>50){CAM.f=(CAM.f+(d<0?1:CF.length-1))%CF.length;camFilter()}},{passive:true})}
-$("camSend").onclick=async()=>{const vid=CAM.video,data=vid?null:camCaption($("camShot"));camClose();
-  try{if(vid)await sendVideoBlob(vid);else{toast("Snap wird gesendet… 📷");await sendPhotoData(data)}}catch(e){toast("Senden ging nicht 😿")}};
+$("camSend").onclick=async()=>{const vid=CAM.video,A=innerWidth/innerHeight;let data=null,ov="",ar=0;
+  if(vid){if(hasOverlay()){const W=720,H=Math.round(720/A);ov=makeOverlay(W,H).toDataURL("image/png");ar=A}}else data=camCaption($("camShot"));camClose();
+  try{if(vid)await sendVideoBlob(vid,ov,ar);else{toast("Snap wird gesendet… 📷");await sendPhotoData(data)}}catch(e){toast("Senden ging nicht 😿")}};
 
 /* ---------- Snap ansehen (Vollbild), Galerie, Speichern ---------- */
 let pvId="",pvKind="photo";
-async function openSnap(id,kind,noteId){pvId=id;pvKind=kind||"photo";const img=$("pvImg"),vid=$("pvVid");img.hidden=true;vid.hidden=true;vid.pause();
+async function openSnap(id,kind,noteId){pvId=id;pvKind=kind||"photo";const img=$("pvImg"),vid=$("pvVid");img.hidden=true;$("pvBox").hidden=true;vid.pause();
   $("pv").classList.add("on","loading");const isS=saved.some(g=>g.img===id);$("pvStar").hidden=isS;$("pvUnstar").hidden=!isS;
   try{const m=await loadMedia(id);$("pv").classList.remove("loading");
-    if(m.kind==="video"){vid.src=m.url;vid.hidden=false;vid.play().catch(()=>{})}else{img.src=m.url;img.hidden=false}
+    if(m.kind==="video"){const box=$("pvBox"),ar=m.ar||(9/16);box.style.setProperty("--ar",ar);box.style.setProperty("--ar-inv",1/ar);$("pvOv").src=m.ov||"";$("pvOv").hidden=!m.ov;vid.src=m.url;box.hidden=false;vid.play().catch(()=>{})}else{img.src=m.url;img.hidden=false}
     if(noteId&&base){const n=notes.find(x=>x.id===noteId);if(n&&n.by!==me&&!n.opened)base.collection("notes").doc(noteId).update({opened:true}).catch(()=>{})}}
   catch(e){$("pv").classList.remove("on","loading");toast("Snap konnte nicht geladen werden 😿")}}
 function closeSnap(){$("pv").classList.remove("on","loading");$("pvVid").pause()}
@@ -1054,7 +1090,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=29"></script>
-<script src="game.js?v=29"></script>
+<script src="tico3d.js?v=30"></script>
+<script src="game.js?v=30"></script>
 </body>
 </html>

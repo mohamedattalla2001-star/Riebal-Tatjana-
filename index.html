@@ -633,11 +633,10 @@ const myTopic=()=>topicBase+"-"+(me||"").toLowerCase();
 const theirTopic=()=>topicBase+"-"+other().toLowerCase();
 function push(title,message,toMe){
   if(!topicBase||!me)return Promise.resolve("kein Code");
-  // Einfachster ntfy-Weg: GET /publish als Bild-Aufruf (kein CORS, kein Origin-Header)
-  const q=new URLSearchParams({message,title,tags:"heart,cat",click:location.href.split("#")[0].split("?")[0]});
-  const url="https://ntfy.sh/"+(toMe?myTopic():theirTopic())+"/publish?"+q;
-  return new Promise(res=>{const img=new Image();img.referrerPolicy="no-referrer";
-    const done=()=>res("ok");img.onload=done;img.onerror=done;setTimeout(done,4000);img.src=url});
+  const q=new URLSearchParams({title,tags:"heart,cat",click:location.href.split("#")[0].split("?")[0]});
+  // no-cors: Die Nachricht wird gesendet, auch wenn der Browser die Antwort von ntfy nicht lesen darf
+  return fetch("https://ntfy.sh/"+(toMe?myTopic():theirTopic())+"?"+q,{method:"POST",mode:"no-cors",body:message})
+    .then(()=>"ok").catch(e=>"keine Verbindung zu ntfy");
 }
 const nice=d=>parse(d.date).toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"})+" um "+d.time;
 
@@ -700,7 +699,7 @@ $("codeIn").onkeydown=e=>{if(e.key==="Enter")$("codeOk").click()};
 $("changeCode").onclick=()=>{$("codeIn").value="";$("codeErr").textContent="";$("codeBox").classList.add("on")};
 $("copyTopic").onclick=async()=>{try{await navigator.clipboard.writeText($("topic").textContent);toast("Kopiert! Jetzt in ntfy einfügen 🔔")}catch{toast("Bitte Thema markieren und kopieren")}};
 $("testPush").onclick=async()=>{if(!topicBase)return toast("Erst den Code eingeben");toast("Sende…");const r=await push("😽 Miau, "+me+"!","So sehen eure Date-Mitteilungen aus 💕",true);
-  toast(r==="ok"?"📨 Abgeschickt! Kommt in ein paar Sekunden eine Mitteilung von ntfy?":"❌ "+r)};
+  toast(r==="ok"?"✅ Gesendet! Kommt in ntfy an? Wenn nicht: Thema in ntfy prüfen":"❌ Senden ging nicht ("+r+"). Probier es mit mobilen Daten statt WLAN.")};
 
 /* ---------- start ---------- */
 dates=loc.dates;notes=loc.notes;

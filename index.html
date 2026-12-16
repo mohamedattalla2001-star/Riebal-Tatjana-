@@ -355,7 +355,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="23";
+window.APP_VERSION="24";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -677,8 +677,8 @@ $("pv").onclick=e=>{if(e.target.id==="pv")$("pv").classList.remove("on")};
 $("pvSave").onclick=async()=>{const src=$("pvImg").src;try{const b=await (await fetch(src)).blob(),file=new File([b],"tico-foto-"+Date.now()+".jpg",{type:"image/jpeg"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
   const a=document.createElement("a");a.href=src;a.download=file.name;a.click()}catch(err){if(!(err&&err.name==="AbortError"))toast("Halte das Foto gedrückt → „In Fotos sichern“")}};
-async function sendNote(t){t=t.trim().slice(0,200);if(!t)return;if(!me)return $("whoBox").classList.add("on");$("noteIn").value="";await addNote({text:t,by:me,created:Date.now()})}
-function renderNotes(){setTimeout(loadPhotos,0);
+async function sendNote(t){t=t.trim().slice(0,200);if(!t)return;stickBottom=true;if(!me)return $("whoBox").classList.add("on");$("noteIn").value="";await addNote({text:t,by:me,created:Date.now()})}
+function renderNotes(){setTimeout(()=>{loadPhotos();chatBottom()},0);
   const l=[...notes].sort((a,b)=>a.created-b.created).slice(-40);
   $("notes").innerHTML=l.length?l.map(n=>`<div class="msg ${n.by===me?"mine":"their"}${n.img?" pic":""}"><small>${esc(n.by)} · ${new Date(n.created).toLocaleString("de-AT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small>${n.img?`<img class="photo" data-img="${esc(n.img)}" alt="Foto">`:esc(n.text)}</div>`).join(""):empty("Schreib das erste Herzchen 💌");
 }
@@ -687,8 +687,15 @@ function renderNotes(){setTimeout(loadPhotos,0);
 function go(p){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));
   document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));
   if(p==="places")renderPlaces();
-  if(p==="notes"){seen.n=Date.now();store.set("rt_seen",seen);render()}
-  scrollTo(0,0)}
+  if(p==="notes"){seen.n=Date.now();store.set("rt_seen",seen);render();chatBottom(true)}
+  else scrollTo(0,0)}
+// Chat: immer unten beginnen, bei neuen Nachrichten/Fotos unten bleiben
+let stickBottom=true;
+function chatOpen(){return $("p-notes").classList.contains("on")}
+function chatBottom(force){if(!chatOpen())return;if(force)stickBottom=true;if(!stickBottom)return;
+  const f=()=>scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"});f();requestAnimationFrame(f);setTimeout(f,120)}
+addEventListener("scroll",()=>{if(chatOpen())stickBottom=innerHeight+scrollY>=document.documentElement.scrollHeight-140},{passive:true});
+document.addEventListener("load",e=>{if(e.target.classList&&e.target.classList.contains("photo"))chatBottom()},true);
 $("nav").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.p)};
 // Dates als gesehen markieren, nachdem man sie auf Start gesehen hat
 function markDatesSeen(){setTimeout(()=>{seen.d=Date.now();store.set("rt_seen",seen)},5000)}
@@ -894,7 +901,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=23"></script>
-<script src="game.js?v=23"></script>
+<script src="tico3d.js?v=24"></script>
+<script src="game.js?v=24"></script>
 </body>
 </html>

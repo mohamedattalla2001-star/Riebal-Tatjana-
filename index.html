@@ -152,7 +152,14 @@ h3 .pill{margin-left:auto}
 .camhint{position:absolute;left:0;right:0;bottom:calc(170px + env(safe-area-inset-bottom));text-align:center;color:#fffc;font:700 13px Nunito,sans-serif;text-shadow:0 1px 4px #000}
 #cam.shot .camhint,#cam.rec .camhint{display:none}
 #camGo{--p:0;background:conic-gradient(#ff3b5c calc(var(--p)*360deg),#fff4 0)}
-#cam.rec #camGo{transform:scale(1.15);border-color:#ff3b5c}
+
+.cammode{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));display:flex;gap:4px;background:#0006;border-radius:999px;padding:4px;backdrop-filter:blur(8px);z-index:2}
+.cammode button{border:0;border-radius:999px;padding:8px 16px;font:800 14px Nunito,sans-serif;background:transparent;color:#fff}.cammode button.on{background:#fff;color:#111}
+#cam.shot .cammode,#cam.rec .cammode{display:none}#cam.vmode .camf{visibility:hidden}
+#cam.vmode #camGo{background:#ff3b5c;border-color:#fff}
+#cam.rec #camGo{background:#fff4;border-color:#ff3b5c;position:relative}
+#cam.rec #camGo::after{content:"";position:absolute;inset:22px;border-radius:6px;background:#ff3b5c}
+#cam.rec::before{content:"● REC";position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#fff;background:#ff3b5c;border-radius:999px;padding:4px 12px;font:800 13px Nunito,sans-serif;z-index:3}
 /* tico page */
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .gallery button{border:1px solid var(--line);background:var(--bg2);border-radius:20px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 14px Fredoka,sans-serif;position:relative}
@@ -402,7 +409,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 <div id="pv"><img id="pvImg" alt="Snap" hidden><div id="pvBox" hidden><video id="pvVid" playsinline loop></video><img id="pvOv" alt=""></div><div class="pvload">🐾</div><div class="pvbar"><button class="btn" id="pvStar">⭐ In Galerie</button><button class="btn soft" id="pvUnstar" hidden>✖️ Aus Galerie</button><button class="btn" id="pvSave">⬇️ Aufs iPhone</button><button class="btn soft" id="pvClose">Schließen</button></div></div>
 <div class="sheet" id="galSheet"><div class="panel"><h2>🖼️ Unsere Galerie</h2><div class="galgrid" id="galGrid"></div><div class="btns"><button type="button" class="btn wide" id="galClose">Schließen</button></div></div></div>
 <div id="cam">
-  <video id="camV" playsinline muted autoplay></video><canvas id="camShot"></canvas><video id="camPlay" playsinline loop></video><div class="camhint">Tippen = Foto · Halten = Video</div>
+  <video id="camV" playsinline muted autoplay></video><canvas id="camShot"></canvas><video id="camPlay" playsinline loop></video><div class="cammode"><button id="modeP" class="on">📷 Foto</button><button id="modeV">🎬 Video</button></div>
   <div class="camtop"><button id="camX" aria-label="Schließen">✕</button><button id="camFlip" aria-label="Kamera wechseln">🔄</button></div>
   <canvas id="camDraw"></canvas>
   <div id="capWrap" hidden><span class="caph" id="capH">⠿</span><input id="camCap" maxlength="60" placeholder="Text…"><button id="capX" aria-label="Text entfernen">✕</button></div>
@@ -417,7 +424,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="30";
+window.APP_VERSION="31";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -765,7 +772,7 @@ async function camStart(){camStop();try{CAM.stream=await navigator.mediaDevices.
 function camStop(){if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}}
 function camOpen(){if(!me)return $("whoBox").classList.add("on");if(!base)return toast("Snaps brauchen Internet + euren Code 💞");
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("photoIn").click();return}
-  $("cam").className="on";$("camCap").value="";CAM.video=null;camFilter();camStart()}
+  $("cam").className="on";$("camCap").value="";CAM.video=null;setMode(camMode);camFilter();camStart()}
 function camClose(){camStopRec(true);camStop();$("cam").className="";$("camPlay").pause&&$("camPlay").pause()}
 function camSnap(){const v=$("camV");if(!v.videoWidth)return;const c=$("camShot"),vw=v.videoWidth,vh=v.videoHeight,A=innerWidth/innerHeight;
   let sw=vw,sh=vw/A;if(sh>vh){sh=vh;sw=vh*A}const sx=(vw-sw)/2,sy=(vh-sh)/2,s=Math.min(1,1280/Math.max(sw,sh));
@@ -786,9 +793,13 @@ async function camStartRec(){if(!window.MediaRecorder||!CAM.stream)return camSna
   CAM.rec.start(250);CAM.recT=performance.now();$("cam").classList.add("rec");
   const tick=()=>{if(!CAM.rec||CAM.rec.state!=="recording")return;const p=(performance.now()-CAM.recT)/15000;$("camGo").style.setProperty("--p",Math.min(1,p));if(p>=1)camStopRec();else requestAnimationFrame(tick)};tick()}
 function camStopRec(cancel){$("cam").classList.remove("rec");$("camGo").style.setProperty("--p",0);if(CAM.rec&&CAM.rec.state==="recording"){CAM.cancel=!!cancel;CAM.rec.stop()}}
-// Auslöser: kurz = Foto, lang = Video
-{const g=$("camGo");g.addEventListener("pointerdown",e=>{e.preventDefault();CAM.hold=setTimeout(()=>{CAM.hold=0;camStartRec()},350)});
- const up=()=>{if(CAM.hold){clearTimeout(CAM.hold);CAM.hold=0;camSnap()}else camStopRec()};g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);g.addEventListener("contextmenu",e=>e.preventDefault())}
+// Modus wählen: Foto oder Video. Video: 1x tippen = Start, nochmal = Stopp
+let camMode="photo";
+function setMode(m){camMode=m;$("cam").classList.toggle("vmode",m==="video");$("modeP").classList.toggle("on",m==="photo");$("modeV").classList.toggle("on",m==="video")}
+$("modeP").onclick=()=>{if(!(CAM.rec&&CAM.rec.state==="recording"))setMode("photo")};
+$("modeV").onclick=()=>{if(!(CAM.rec&&CAM.rec.state==="recording"))setMode("video")};
+$("camGo").addEventListener("click",e=>{e.preventDefault();if(camMode==="photo")return camSnap();
+  if(CAM.rec&&CAM.rec.state==="recording")camStopRec();else camStartRec()});
 /* Zeichnen + verschiebbarer Text */
 const DCOL=["#ffffff","#111111","#ff9fb4","#ffd84a","#4fb3e8","#ff3b5c","#4dff88"];let DRAW={on:false,col:"#ff9fb4",strokes:[],cur:null},capY=.6;
 $("tCols").innerHTML=DCOL.map(c=>`<i style="background:${c}" data-c="${c}"></i>`).join("");
@@ -1090,7 +1101,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=30"></script>
-<script src="game.js?v=30"></script>
+<script src="tico3d.js?v=31"></script>
+<script src="game.js?v=31"></script>
 </body>
 </html>

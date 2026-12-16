@@ -633,14 +633,15 @@ const myTopic=()=>topicBase+"-"+(me||"").toLowerCase();
 const theirTopic=()=>topicBase+"-"+other().toLowerCase();
 function push(title,message,toMe){
   if(!topicBase||!me)return Promise.resolve("kein Code");
-  // GET /publish (genau so getestet), mit Zufallswert gegen Zwischenspeicher; Erfolg nur, wenn ntfy eine Nachrichten-ID zurückgibt
-  const q=new URLSearchParams({message,title,tags:"heart,cat",priority:"high",click:location.href.split("#")[0].split("?")[0],nc:Date.now()+Math.random().toString(36).slice(2)});
-  const url="https://ntfy.sh/"+(toMe?myTopic():theirTopic())+"/publish?"+q;
+  // POST an ntfy.sh/<thema> (offizieller Weg laut ntfy-Doku), Titel/Tags als Parameter, Text im Body
+  const q=new URLSearchParams({title,tags:"heart,cat",priority:"high",click:location.href.split("#")[0].split("?")[0]});
+  const url="https://ntfy.sh/"+(toMe?myTopic():theirTopic())+"?"+q;
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
-  return fetch(url,{cache:"no-store",signal:ctl.signal})
-    .then(async r=>{if(!r.ok)return "ntfy-Fehler "+r.status+(r.status===429?" (zu viele Nachrichten, kurz warten)":"");
-      const j=await r.json().catch(()=>null);return j&&j.id?"ok":"ntfy hat nicht bestätigt"})
-    .catch(()=>"ntfy nicht erreichbar – Internet prüfen")
+  return fetch(url,{method:"POST",body:message,cache:"no-store",signal:ctl.signal})
+    .then(async r=>{const j=await r.json().catch(()=>null);
+      if(r.ok&&j&&j.id)return "ok";
+      return "ntfy-Fehler "+r.status+(j&&j.code?" / "+j.code+" "+(j.error||""):"")})
+    .catch(e=>"ntfy nicht erreichbar ("+(e&&e.name||"Fehler")+")")
     .finally(()=>clearTimeout(t));
 }
 const nice=d=>parse(d.date).toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"})+" um "+d.time;

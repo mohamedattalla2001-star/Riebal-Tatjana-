@@ -632,8 +632,10 @@ async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncod
 const myTopic=()=>topicBase+"-"+(me||"").toLowerCase();
 const theirTopic=()=>topicBase+"-"+other().toLowerCase();
 function push(title,message,toMe){
-  if(!topicBase||!me)return;
-  fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:toMe?myTopic():theirTopic(),title,message,tags:["heart","cat"],click:location.href.split("#")[0]})}).catch(()=>{});
+  if(!topicBase||!me)return Promise.resolve("kein Code");
+  const q=new URLSearchParams({title,tags:"heart,cat",click:location.href.split("#")[0].split("?")[0]});
+  return fetch("https://ntfy.sh/"+(toMe?myTopic():theirTopic())+"?"+q,{method:"POST",body:message})
+    .then(r=>r.ok?"ok":"Fehler "+r.status).catch(e=>"keine Verbindung zu ntfy");
 }
 const nice=d=>parse(d.date).toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"})+" um "+d.time;
 
@@ -667,7 +669,7 @@ async function connect(){
     base=firebase.firestore().collection("couples").doc(await sha("couple:"+code));
   }catch(e){$("sync").textContent=OFF;return}
   $("sync").textContent="Verbinde…";
-      unsub.push(base.collection("dates").onSnapshot({includeMetadataChanges:true},snap=>{
+  unsub.push(base.collection("dates").onSnapshot({includeMetadataChanges:true},snap=>{
     $("sync").textContent=snap.metadata.fromCache?"📴 Offline – wird synchronisiert, sobald Internet da ist":"💞 Synchron mit "+other();
     const list=snap.docs.map(s=>{const v=clean(s.data());return{id:s.id,place:String(v.place||""),date:String(v.date||""),time:String(v.time||""),note:String(v.note||""),mood:String(v.mood||""),by:String(v.by||""),status:String(v.status||"vorgeschlagen"),created:+v.created||0}}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d.date));
     if(!firstD){
@@ -695,7 +697,8 @@ $("codeOk").onclick=()=>{const c=$("codeIn").value.trim().toLowerCase();
 $("codeIn").onkeydown=e=>{if(e.key==="Enter")$("codeOk").click()};
 $("changeCode").onclick=()=>{$("codeIn").value="";$("codeErr").textContent="";$("codeBox").classList.add("on")};
 $("copyTopic").onclick=async()=>{try{await navigator.clipboard.writeText($("topic").textContent);toast("Kopiert! Jetzt in ntfy einfügen 🔔")}catch{toast("Bitte Thema markieren und kopieren")}};
-$("testPush").onclick=()=>{if(!topicBase)return toast("Erst den Code eingeben");push("😽 Miau, "+me+"!","So sehen eure Date-Mitteilungen aus 💕",true);toast("Test geschickt – schau in ntfy 🔔")};
+$("testPush").onclick=async()=>{if(!topicBase)return toast("Erst den Code eingeben");toast("Sende…");const r=await push("😽 Miau, "+me+"!","So sehen eure Date-Mitteilungen aus 💕",true);
+  toast(r==="ok"?"✅ Gesendet! Kommt in ntfy an? Wenn nicht: Thema in ntfy prüfen":"❌ Senden ging nicht ("+r+"). Probier es mit mobilen Daten statt WLAN.")};
 
 /* ---------- start ---------- */
 dates=loc.dates;notes=loc.notes;

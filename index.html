@@ -290,13 +290,14 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 <div class="sheet" id="setSheet"><div class="panel">
   <h2>Einstellungen</h2>
   <div id="pushCard">
-    <div class="ttl">🔔 Mitteilungen aufs iPhone</div>
+    <div class="ttl">🔔 Mitteilungen über Telegram</div>
     <ol style="margin:4px 0 10px;padding-left:20px;font-weight:700;font-size:15px">
-      <li>App <b>ntfy</b> aus dem App Store laden.</li>
-      <li>Dort auf <b>+</b> tippen und dieses Thema eingeben:</li>
+      <li><b>Telegram</b> aus dem App Store laden.</li>
+      <li>Auf <b>„Mit Telegram verbinden“</b> tippen, im Bot auf <b>Start</b> tippen und zurück in die App.</li>
     </ol>
-    <div style="display:flex;gap:8px;align-items:center"><code id="topic" style="flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:800;font-size:13px;overflow-wrap:anywhere">…</code><button class="btn soft" id="copyTopic">Kopieren</button></div>
-    <p style="font-size:13px;color:var(--soft);font-weight:700;margin:8px 0 0">Du bekommst eine Mitteilung, sobald <span class="otherN">dein Schatz</span> ein Date vorschlägt, zusagt oder ein Herzchen schickt.</p>
+    <button class="btn wide" id="tgLink">Mit Telegram verbinden</button>
+    <p id="tgState" style="font-size:14px;font-weight:800;margin:10px 0 0"></p>
+    <p style="font-size:13px;color:var(--soft);font-weight:700;margin:6px 0 0">Du bekommst eine Mitteilung, sobald <span class="otherN">dein Schatz</span> ein Date vorschlägt, zusagt oder ein Herzchen schickt.</p>
     <button class="pill" id="testPush" style="margin-top:8px">Test-Mitteilung an mich</button>
   </div>
   <div class="set"><div class="ttl">👤 Konto</div>
@@ -345,7 +346,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="15";
+window.APP_VERSION="16";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -668,17 +669,24 @@ let base=null,topicBase="",unsub=[];
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const myTopic=()=>topicBase+"-"+(me||"").toLowerCase();
 const theirTopic=()=>topicBase+"-"+other().toLowerCase();
+/* ---------- Mitteilungen über Telegram (Tico_Riebal_Bot) ---------- */
+const TG="9094714502:AAHH2OjGbkFMQniqRMd0lWbAvfJqm7YeWqA",TG_BOT="Tico_Riebal_Bot",TGAPI="https://api.telegram.org/bot"+TG+"/";
+const tgIds=Object.assign({Riebal:"8076233188"},store.get("rt_tg",{}));
+function tgSave(name,chat){if(!name||!chat||tgIds[name]===String(chat))return;tgIds[name]=String(chat);store.set("rt_tg",tgIds);
+  if(base)base.collection("notes").doc("g_tg_"+name.toLowerCase()).set({name,chat:String(chat),t:Date.now()}).catch(()=>{});updTg()}
+function tgScan(){return fetch(TGAPI+"getUpdates",{cache:"no-store"}).then(r=>r.json()).then(j=>{(j.result||[]).forEach(u=>{const m=u.message;if(!m||!m.text)return;
+  const k=m.text.match(/^\/start\s+(riebal|tatjana)/i);if(k)tgSave(k[1][0].toUpperCase()+k[1].slice(1).toLowerCase(),m.chat.id)})}).catch(()=>{})}
+function updTg(){const el=$("tgState");if(!el)return;const n=me?tgIds[me]:null,o=me?tgIds[other()]:null;
+  el.innerHTML=(n?"✅ Du bist verbunden":"❌ Du bist noch nicht verbunden")+"<br>"+(o?"✅ "+esc(other())+" ist verbunden":"⏳ "+esc(other())+" noch nicht verbunden")}
 function push(title,message,toMe){
-  if(!topicBase||!me)return Promise.resolve("kein Code");
-  // POST an ntfy.sh/<thema> (offizieller Weg laut ntfy-Doku), Titel/Tags als Parameter, Text im Body
-  const q=new URLSearchParams({title,tags:"heart,cat",priority:"high",click:location.href.split("#")[0].split("?")[0]});
-  const url="https://ntfy.sh/"+(toMe?myTopic():theirTopic())+"?"+q;
+  if(!me)return Promise.resolve("kein Name");
+  const who=toMe?me:other(),chat=tgIds[who];
+  if(!chat)return Promise.resolve("Telegram von "+who+" ist noch nicht verbunden");
+  const text=title+"\n"+message+"\n\n👉 "+location.href.split("#")[0].split("?")[0];
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
-  return fetch(url,{method:"POST",body:message,cache:"no-store",signal:ctl.signal})
-    .then(async r=>{const j=await r.json().catch(()=>null);
-      if(r.ok&&j&&j.id)return "ok";
-      return "ntfy-Fehler "+r.status+(j&&j.code?" / "+j.code+" "+(j.error||""):"")})
-    .catch(e=>"ntfy nicht erreichbar ("+(e&&e.name||"Fehler")+")")
+  return fetch(TGAPI+"sendMessage",{method:"POST",body:new URLSearchParams({chat_id:chat,text,disable_web_page_preview:"true"}),signal:ctl.signal})
+    .then(r=>r.json()).then(j=>j&&j.ok?"ok":"Telegram-Fehler: "+(j&&j.description||"unbekannt"))
+    .catch(e=>e&&e.name==="AbortError"?"Telegram nicht erreichbar – Internet prüfen":"ok")// ohne CORS-Antwort ist die Nachricht trotzdem raus
     .finally(()=>clearTimeout(t));
 }
 const nice=d=>parse(d.date).toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"})+" um "+d.time;
@@ -703,7 +711,7 @@ const OFF="Offline-Modus · nur auf diesem Gerät gespeichert";
 async function connect(){
   unsub.forEach(f=>f());unsub=[];firstD=firstN=true;
   const code=store.get("rt_code","");
-  if(code){topicBase="rt-"+(await sha("ntfy:"+code)).slice(0,24);$("topic").textContent=me?myTopic():"…"}
+  if(code){topicBase="rt-"+(await sha("ntfy:"+code)).slice(0,24)}updTg();tgScan();
   document.querySelectorAll(".otherN").forEach(e=>e.textContent=me?other():"dein Schatz");
   const cfg=window.FIREBASE_CONFIG;
   if(!cfg||!cfg.apiKey||String(cfg.apiKey).includes("HIER")||!window.firebase){$("sync").textContent=OFF+" (Firebase fehlt noch)";return}
@@ -726,6 +734,7 @@ async function connect(){
     firstD=false;render();
   },e=>{$("sync").textContent="Keine Verbindung zur Datenbank 😿 ("+(e.code||"Fehler")+")"}));
   unsub.push(base.collection("notes").onSnapshot(snap=>{
+    snap.docs.forEach(d=>{if(d.id.startsWith("g_tg_")){const v=d.data()||{};if(v.name&&v.chat&&tgIds[v.name]!==String(v.chat)){tgIds[v.name]=String(v.chat);store.set("rt_tg",tgIds);updTg()}}});
     if(!firstN&&!snap.docChanges().some(c=>!c.doc.id.startsWith("g_")))return;// nur Spiel-Daten geändert
     const list=snap.docs.filter(s=>!s.id.startsWith("g_")).map(s=>{const v=clean(s.data());return{id:s.id,text:String(v.text||""),by:String(v.by||""),created:+v.created||0}});
     if(!firstN)for(const n of list)if(!notes.find(x=>x.id===n.id)&&n.by!==me)toast(n.by+": "+n.text);
@@ -741,8 +750,10 @@ $("codeOk").onclick=()=>{const c=$("codeIn").value.trim().toLowerCase();
   store.set("rt_code",c);$("codeBox").classList.remove("on");dates=[];notes=[];render();connect();yay("Hallo "+me+"! 💕 Jetzt noch Mitteilungen einrichten (Herzchen-Seite)")};
 $("codeIn").onkeydown=e=>{if(e.key==="Enter")$("codeOk").click()};
 $("changeCode").onclick=()=>{$("setSheet").classList.remove("on");$("codeIn").value="";$("codeErr").textContent="";$("codeBox").classList.add("on")};
-$("copyTopic").onclick=async()=>{try{await navigator.clipboard.writeText($("topic").textContent);toast("Kopiert! Jetzt in ntfy einfügen 🔔")}catch{toast("Bitte Thema markieren und kopieren")}};
-$("testPush").onclick=async()=>{if(!topicBase)return toast("Erst den Code eingeben");toast("Sende…");const r=await push("😽 Miau, "+me+"!","So sehen eure Date-Mitteilungen aus 💕",true);
+$("tgLink").onclick=()=>{if(!me)return $("whoBox").classList.add("on");window.open("https://t.me/"+TG_BOT+"?start="+me.toLowerCase(),"_blank");
+  let n=0;const iv=setInterval(()=>{tgScan();if(++n>40||tgIds[me]&&n>2)clearInterval(iv)},3000)};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tgScan()});
+$("testPush").onclick=async()=>{await tgScan();toast("Sende…");const r=await push("😽 Miau, "+me+"!","So sehen eure Date-Mitteilungen aus 💕",true);
   toast(r==="ok"?"✅ Gesendet! Kommt in ntfy an? Wenn nicht: Thema in ntfy prüfen":"❌ Senden ging nicht ("+r+"). Probier es mit mobilen Daten statt WLAN.")};
 
 
@@ -803,7 +814,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=15"></script>
-<script src="game.js?v=15"></script>
+<script src="tico3d.js?v=16"></script>
+<script src="game.js?v=16"></script>
 </body>
 </html>

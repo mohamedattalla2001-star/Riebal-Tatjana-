@@ -342,7 +342,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="19";
+window.APP_VERSION="20";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -539,7 +539,7 @@ function dateHTML(d){
       <div class="acts">
         ${canAnswer?`<button class="pill on" data-yes="${esc(d.id)}">Ja, gerne! 💖</button><button class="pill" data-no="${esc(d.id)}">Anderer Tag?</button>`:""}
         <a class="pill" href="${gmaps(d.place)}" target="_blank" rel="noopener" style="text-decoration:none">Karte</a>
-        ${d.by===me?`<button class="pill" data-del="${esc(d.id)}">Löschen</button>`:""}
+        <button class="pill" data-del="${esc(d.id)}">Löschen</button>
       </div></div></div>`;
 }
 const empty=t=>`<div class="empty">${CATSVG.replace("<svg",'<svg style="width:90px;display:block;margin:0 auto 6px"')}${t}</div>`;
@@ -588,7 +588,7 @@ document.addEventListener("click",async e=>{
   const y=e.target.closest("[data-yes]"),n=e.target.closest("[data-no]"),x=e.target.closest("[data-del]");
   if(y){await patch(y.dataset.yes,{status:"ja"});yay("Juhu! Date ist fix! 💖")}
   if(n){await patch(n.dataset.no,{status:"nein"});toast("Okay – schlag einen anderen Tag vor 💌");const d=dates.find(d=>d.id===n.dataset.no);if(d)openForm(d.place,"")}
-  if(x){await remove(x.dataset.del);toast("Gelöscht")}
+  if(x){const d=dates.find(v=>v.id===x.dataset.del);if(!confirm(d&&d.status==="ja"?"Dieses Date ist schon zugesagt. Wirklich löschen? "+other()+" bekommt eine Mitteilung.":"Date wirklich löschen?"))return;await remove(x.dataset.del);toast("Gelöscht 🗑️");if(d&&base)push("🗑️ "+me+" hat ein Date gelöscht",d.place+" · "+nice(d))}
 });
 
 /* ---------- form ---------- */
@@ -820,7 +820,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=19"></script>
-<script src="game.js?v=19"></script>
+<script src="tico3d.js?v=20"></script>
+<script src="game.js?v=20"></script>
 </body>
 </html>

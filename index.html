@@ -356,13 +356,13 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
     <p id="gMsg" class="gmsg" style="margin:10px 0 0"></p></div>
   <div class="gpanel" id="gEnd"><b id="gEndT"></b><p id="gEndS"></p><div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="gAgain">Nochmal 🐾</button><button class="btn soft" id="gBack">Zurück</button></div></div>
 </div>
-<div id="pv"><img id="pvImg" alt="Foto"><div class="pvbar"><button class="btn" id="pvStar">⭐ In Galerie</button><button class="btn" id="pvSave">⬇️ Aufs iPhone</button><button class="btn soft" id="pvClose">Schließen</button></div></div>
+<div id="pv"><img id="pvImg" alt="Foto"><div class="pvbar"><button class="btn" id="pvStar">⭐ In Galerie</button><button class="btn soft" id="pvUnstar" hidden>✖️ Aus Galerie</button><button class="btn" id="pvSave">⬇️ Aufs iPhone</button><button class="btn soft" id="pvClose">Schließen</button></div></div>
 <div class="sheet" id="galSheet"><div class="panel"><h2>🖼️ Unsere Galerie</h2><div class="galgrid" id="galGrid"></div><div class="btns"><button type="button" class="btn wide" id="galClose">Schließen</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="26";
+window.APP_VERSION="27";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -682,10 +682,13 @@ function renderGal(){$("galGrid").innerHTML=saved.length?saved.map(g=>`<figure><
 $("galBtn").onclick=()=>{renderGal();$("galSheet").classList.add("on")};
 $("galClose").onclick=()=>$("galSheet").classList.remove("on");
 $("galSheet").onclick=e=>{if(e.target.id==="galSheet")$("galSheet").classList.remove("on")};
+$("pvUnstar").onclick=async()=>{const id=$("pvImg").dataset.img;if(!id||!base)return;if(!confirm("Foto aus eurer Galerie entfernen? Im Chat bleibt es."))return;
+  saved=saved.filter(g=>g.img!==id);renderGal();$("pvUnstar").hidden=true;$("pvStar").hidden=false;
+  base.collection("notes").doc("g_saved_"+id).delete().catch(()=>{});toast("Aus der Galerie entfernt")};
 $("pvStar").onclick=async()=>{const id=$("pvImg").dataset.img;if(!id||!base)return;if(saved.some(g=>g.img===id))return toast("Ist schon in der Galerie ⭐");
-  base.collection("notes").doc("g_saved_"+id).set({img:id,savedBy:me,t:Date.now()}).catch(()=>{});toast("In eurer Galerie gespeichert ⭐")};
+  base.collection("notes").doc("g_saved_"+id).set({img:id,savedBy:me,t:Date.now()}).catch(()=>{});$("pvStar").hidden=true;$("pvUnstar").hidden=false;toast("In eurer Galerie gespeichert ⭐")};
 // Vollbild-Ansicht + Speichern
-document.addEventListener("click",e=>{const im=e.target.closest("img.photo");if(!im||!im.src)return;$("pvImg").src=im.src;$("pvImg").dataset.img=im.dataset.img||"";$("pvStar").hidden=saved.some(g=>g.img===im.dataset.img);$("pv").classList.add("on")});
+document.addEventListener("click",e=>{const im=e.target.closest("img.photo");if(!im||!im.src)return;$("pvImg").src=im.src;$("pvImg").dataset.img=im.dataset.img||"";const isS=saved.some(g=>g.img===im.dataset.img);$("pvStar").hidden=isS;$("pvUnstar").hidden=!isS;$("pv").classList.add("on")});
 $("pvClose").onclick=()=>$("pv").classList.remove("on");
 $("pv").onclick=e=>{if(e.target.id==="pv")$("pv").classList.remove("on")};
 $("pvSave").onclick=async()=>{const src=$("pvImg").src;try{const b=await (await fetch(src)).blob(),file=new File([b],"tico-foto-"+Date.now()+".jpg",{type:"image/jpeg"});
@@ -929,7 +932,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=26"></script>
-<script src="game.js?v=26"></script>
+<script src="tico3d.js?v=27"></script>
+<script src="game.js?v=27"></script>
 </body>
 </html>

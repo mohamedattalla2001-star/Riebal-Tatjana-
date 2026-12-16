@@ -634,7 +634,7 @@ const theirTopic=()=>topicBase+"-"+other().toLowerCase();
 function push(title,message,toMe){
   if(!topicBase||!me)return Promise.resolve("kein Code");
   // GET /publish (genau so getestet), mit Zufallswert gegen Zwischenspeicher; Erfolg nur, wenn ntfy eine Nachrichten-ID zurückgibt
-  const q=new URLSearchParams({message,title,tags:"heart,cat",click:location.href.split("#")[0].split("?")[0],nc:Date.now()+Math.random().toString(36).slice(2)});
+  const q=new URLSearchParams({message,title,tags:"heart,cat",priority:"high",click:location.href.split("#")[0].split("?")[0],nc:Date.now()+Math.random().toString(36).slice(2)});
   const url="https://ntfy.sh/"+(toMe?myTopic():theirTopic())+"/publish?"+q;
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
   return fetch(url,{cache:"no-store",signal:ctl.signal})

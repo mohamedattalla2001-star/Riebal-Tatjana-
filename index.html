@@ -161,6 +161,8 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 #visit .say{position:absolute;bottom:96%;left:50%;transform:translateX(-50%) scale(.8);background:var(--pri);color:var(--on);font:600 15px Fredoka,sans-serif;padding:6px 12px;border-radius:14px;white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
 #visit.on .say{opacity:1;transform:translateX(-50%) scale(1)}
+#visit.bye .wrap2{animation:vout .4s cubic-bezier(.5,-.4,.8,.6) forwards}
+@keyframes vout{to{opacity:0;transform:scale(.2) translateY(20px)}}
 /* Spiel */
 #game{position:fixed;inset:0;z-index:55;background:linear-gradient(180deg,#5fb4ff,#bfe6ff 60%,#ffe7f0);display:none;padding:0;overflow:hidden;height:100dvh}
 #game.on{display:block}
@@ -355,7 +357,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="24";
+window.APP_VERSION="25";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -859,7 +861,8 @@ const V={on:false,x:0,y:0,tx:0,ty:0,dir:1,until:0,caught:0,leaving:false,raf:0,p
 let vT=null;
 function vBounds(){return{w:innerWidth,h:innerHeight,top:90,bot:innerHeight-120}}
 function vPick(){const b=vBounds();V.tx=20+Math.random()*(b.w-160);V.ty=b.top+Math.random()*Math.max(40,b.bot-b.top-120)}
-function visit(){const v=$("visit");if(document.hidden||$("game").classList.contains("on")||document.querySelector(".sheet.on,.big.on")){vT=setTimeout(visit,15000);return}
+let lastTouch=Date.now();["pointerdown","touchstart","keydown","wheel"].forEach(ev=>addEventListener(ev,e=>{if(!(e.target&&e.target.closest&&e.target.closest("#visit")))lastTouch=Date.now()},{passive:true,capture:true}));
+function visit(){const v=$("visit"),idle=Date.now()-lastTouch;if(idle<4000&&!V.on){vT=setTimeout(visit,4000-idle+300);return}if(document.hidden||$("game").classList.contains("on")||document.querySelector(".sheet.on,.big.on")){vT=setTimeout(visit,15000);return}
   const b=vBounds(),fromLeft=Math.random()<.5;V.on=true;V.leaving=false;V.caught=0;V.x=fromLeft?-130:b.w+10;V.y=b.top+60+Math.random()*Math.max(40,b.bot-b.top-200);V.dir=fromLeft?1:-1;
   vPick();V.until=performance.now()+14000;v.querySelector("img").src="img/tico-"+(Math.random()<.5?"sit":"paws")+".svg";
   v.hidden=false;v.className="";void v.offsetWidth;v.querySelector(".say").textContent=SAYS[Math.random()*SAYS.length|0];setTimeout(()=>V.on&&v.classList.add("on"),700);
@@ -882,8 +885,10 @@ const vTrack=e=>{const p=e.touches?e.touches[0]:e;if(p){V.px=p.clientX;V.py=p.cl
 addEventListener("pointermove",vTrack,{passive:true});addEventListener("touchmove",vTrack,{passive:true});
 addEventListener("pointerdown",e=>{if(!e.target.closest("#visit"))vTrack(e)},{passive:true});
 addEventListener("pointerup",()=>{setTimeout(()=>{V.px=V.py=-999},250)},{passive:true});
-$("visit").addEventListener("pointerdown",e=>{e.stopPropagation();const said=meow();V.caught=performance.now()+1800;V.until=Math.max(V.until,performance.now()+4000);
-  const v=$("visit");v.querySelector(".say").textContent=said;v.classList.add("on");const r=v.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,14,["🤍","🐾","💕","✨"])});
+$("visit").addEventListener("pointerdown",e=>{e.stopPropagation();if(!V.on||V.bye)return;const said=meow();V.caught=performance.now()+5000;V.bye=true;
+  const v=$("visit");v.querySelector(".say").textContent=said;v.classList.add("on");const r=v.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,14,["🤍","🐾","💕","✨"]);
+  setTimeout(()=>v.classList.add("bye"),650);
+  setTimeout(()=>{V.on=false;V.bye=false;cancelAnimationFrame(V.raf);v.hidden=true;v.className="";lastTouch=Date.now();clearTimeout(vT);vT=setTimeout(visit,25000+Math.random()*35000)},1050)});
 vT=setTimeout(visit,7000);
 /* ---------- Schnellzugriff & Einstellungen ---------- */
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -901,7 +906,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=24"></script>
-<script src="game.js?v=24"></script>
+<script src="tico3d.js?v=25"></script>
+<script src="game.js?v=25"></script>
 </body>
 </html>

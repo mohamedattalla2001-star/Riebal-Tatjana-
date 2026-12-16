@@ -342,7 +342,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="18";
+window.APP_VERSION="19";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -666,7 +666,7 @@ async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncod
 const myTopic=()=>topicBase+"-"+(me||"").toLowerCase();
 const theirTopic=()=>topicBase+"-"+other().toLowerCase();
 /* ---------- Echte iPhone-Mitteilungen (Web-Push über eigenen Push-Server) ---------- */
-const PUSH_URL="";// Adresse des Cloudflare Workers, z.B. https://tico-push.xxx.workers.dev
+const PUSH_URL="https://tico-push.mohamed-attalla2001.workers.dev/";// Adresse des Cloudflare Workers, z.B. https://tico-push.xxx.workers.dev
 const VAPID_PUB="BLRmS_Hu1duk1BMN9Gh3DgIxj_9s7r2zFqVXE35dZd1yp0g0SDG4Ef0U04E218pFqyj_6C8K8Tn8iag9LZ2ZVSQ";
 const subs=store.get("rt_subs",{});
 const isStandalone=()=>window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
@@ -820,7 +820,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=18"></script>
-<script src="game.js?v=18"></script>
+<script src="tico3d.js?v=19"></script>
+<script src="game.js?v=19"></script>
 </body>
 </html>

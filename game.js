@@ -1,4 +1,4 @@
-/* Katzen-Rettung – 2 Spieler online (Firebase), Mimi beschützen */
+/* Katzen-Rettung – 2 Spieler online (Firebase), Tico beschützen */
 (function(){
 const W=360,H=600,CX=180,CY=330,DUR=90,HEARTS=5,BONK=36;
 const COL={Riebal:{fur:"#7cc4ff",dark:"#3d8fd6",name:"Riebal"},Tatjana:{fur:"#ff7a8f",dark:"#d63a57",name:"Tatjana"}};
@@ -93,7 +93,7 @@ function step(dt){const t=gameTime();
       const c=gameCol();if(c)c.doc("state").update({["k."+rt.id]:RT().me}).catch(()=>{});send(true)}}
   const h=hearts(t);if(h<lastHearts){SFX.hurt();shake=.35;for(let i=0;i<8;i++)parts.push({x:CX,y:CY-20,vx:(Math.random()-.5)*120,vy:-60-Math.random()*80,l:1,c:"💔"})}lastHearts=h;
   if(h<=0||t>=DUR){ended=true;const win=h>0;win?SFX.win():SFX.lose();
-    $("gEndT").textContent=win?"Mimi ist gerettet! 💖":"Oh nein… Mimi braucht euch nochmal 😿";
+    $("gEndT").textContent=win?"Tico ist gerettet! 💖":"Oh nein… Tico braucht euch nochmal 😿";
     $("gEndS").textContent="Ihr habt "+(myScore+their.score)+" Ratten verjagt ("+RT().me+": "+myScore+", "+RT().other()+": "+their.score+")";
     $("gEnd").classList.add("on");$("gLobby").classList.remove("on");send(true)}
 }
@@ -109,10 +109,10 @@ function draw(){const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.he
   cx.fillStyle=g;rr(0,0,W,H,26);cx.fill();cx.save();rr(0,0,W,H,26);cx.clip();
   cx.font="16px system-ui";cx.textAlign="center";cx.textBaseline="middle";
   [[40,120],[310,150],[60,520],[300,540],[180,140],[90,330],[280,330],[150,560]].forEach(([x,y],i)=>cx.fillText(i%2?"🌸":"🌼",x,y));
-  // Kissen + Mimi
+  // Kissen + Tico
   cx.fillStyle="#ffd6e4";ell(CX,CY+14,58,22);cx.fill();
   const t=gameTime(),h=state&&t>=0?hearts(t):HEARTS;
-  drawMimi(CX,CY,h);
+  drawTico(CX,CY,h);
   // Herzen
   cx.font="18px system-ui";let hs="";for(let i=0;i<HEARTS;i++)hs+=i<h?"❤️":"🤍";cx.fillText(hs,CX,CY-62);
   // Ratten
@@ -134,7 +134,7 @@ function draw(){const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.he
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 function ell(x,y,a,b){cx.beginPath();cx.ellipse(x,y,a,b,0,0,Math.PI*2)}
 function line(x1,y1,x2,y2,c,w){cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap="round";cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke()}
-function drawMimi(x,y,h){cx.save();cx.translate(x,y);
+function drawTico(x,y,h){cx.save();cx.translate(x,y);
   // Körper liegend
   cx.fillStyle="#fff";ell(14,6,40,22);cx.fill();cx.fillStyle="#222";ell(30,0,16,12);cx.fill();ell(4,16,10,6);cx.fill();
   // Schwanz

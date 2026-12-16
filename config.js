@@ -1,10 +1,9 @@
-// Hier kommt eure Firebase-Konfiguration hinein (Anleitung: ANLEITUNG.md, Schritt 1).
-// Diese Werte sind nicht geheim – geschützt werden eure Dates durch euren Liebescode.
+// Firebase-Konfiguration für Riebal & Tatjana.
 window.FIREBASE_CONFIG = {
-  apiKey: "HIER_EINFUEGEN",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyBp•••••••••••••••••••••••••••••••",
+  authDomain: "riebal-tatjana.firebaseapp.com",
+  projectId: "riebal-tatjana",
+  storageBucket: "riebal-tatjana.firebasestorage.app",
+  messagingSenderId: "167212939208",
+  appId: "1:167212939208:web:027c8281addc854eaef2fd"
 };

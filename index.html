@@ -634,8 +634,9 @@ const theirTopic=()=>topicBase+"-"+other().toLowerCase();
 function push(title,message,toMe){
   if(!topicBase||!me)return Promise.resolve("kein Code");
   const q=new URLSearchParams({title,tags:"heart,cat",click:location.href.split("#")[0].split("?")[0]});
-  return fetch("https://ntfy.sh/"+(toMe?myTopic():theirTopic())+"?"+q,{method:"POST",body:message})
-    .then(r=>r.ok?"ok":"Fehler "+r.status).catch(e=>"keine Verbindung zu ntfy");
+  // no-cors: Die Nachricht wird gesendet, auch wenn der Browser die Antwort von ntfy nicht lesen darf
+  return fetch("https://ntfy.sh/"+(toMe?myTopic():theirTopic())+"?"+q,{method:"POST",mode:"no-cors",body:message})
+    .then(()=>"ok").catch(e=>"keine Verbindung zu ntfy");
 }
 const nice=d=>parse(d.date).toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"})+" um "+d.time;
 

@@ -346,7 +346,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="16";
+window.APP_VERSION="17";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -754,7 +754,7 @@ $("tgLink").onclick=()=>{if(!me)return $("whoBox").classList.add("on");window.op
   let n=0;const iv=setInterval(()=>{tgScan();if(++n>40||tgIds[me]&&n>2)clearInterval(iv)},3000)};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tgScan()});
 $("testPush").onclick=async()=>{await tgScan();toast("Sende…");const r=await push("😽 Miau, "+me+"!","So sehen eure Date-Mitteilungen aus 💕",true);
-  toast(r==="ok"?"✅ Gesendet! Kommt in ntfy an? Wenn nicht: Thema in ntfy prüfen":"❌ Senden ging nicht ("+r+"). Probier es mit mobilen Daten statt WLAN.")};
+  toast(r==="ok"?"✅ Gesendet! Schau in Telegram 🔔":"❌ "+r)};
 
 
 /* ---------- Tico: Miau, Galerie, Besuche ---------- */

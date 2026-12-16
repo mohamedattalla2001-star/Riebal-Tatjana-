@@ -706,7 +706,8 @@ async function connect(){
     firstD=false;render();
   },e=>{$("sync").textContent="Keine Verbindung zur Datenbank 😿 ("+(e.code||"Fehler")+")"}));
   unsub.push(base.collection("notes").onSnapshot(snap=>{
-    const list=snap.docs.map(s=>{const v=clean(s.data());return{id:s.id,text:String(v.text||""),by:String(v.by||""),created:+v.created||0}});
+    if(!firstN&&!snap.docChanges().some(c=>!c.doc.id.startsWith("g_")))return;// nur Spiel-Daten geändert
+    const list=snap.docs.filter(s=>!s.id.startsWith("g_")).map(s=>{const v=clean(s.data());return{id:s.id,text:String(v.text||""),by:String(v.by||""),created:+v.created||0}});
     if(!firstN)for(const n of list)if(!notes.find(x=>x.id===n.id)&&n.by!==me)toast(n.by+": "+n.text);
     notes=list;firstN=false;
     if($("p-notes").classList.contains("on")){seen.n=Date.now();store.set("rt_seen",seen)}
@@ -777,6 +778,6 @@ connect();
 </script>
 <script src="lib/three.min.js"></script>
 <script src="tico3d.js?v=1"></script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

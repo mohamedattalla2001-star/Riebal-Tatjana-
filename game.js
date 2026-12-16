@@ -39,20 +39,20 @@ function gameTime(){return state&&state.start?(Date.now()-state.start)/1000:-1}
 function hearts(t){let h=HEARTS;for(const rt of rats){if(rt.reach<=t&&!isKilled(rt.id))h--}return Math.max(0,h)}
 
 /* ---------- Firebase ---------- */
-const gameCol=()=>RT().base?RT().base.collection("game"):null;
+const gameCol=()=>RT().base?RT().base.collection("notes"):null;// Spiel-Daten als g_… in "notes" (dort erlaubt die Datenbank schon Schreiben)
 function listen(){const c=gameCol();if(!c||unsub)return;
-  unsub=c.onSnapshot(snap=>{snap.docChanges().forEach(ch=>{const id=ch.doc.id,v=ch.doc.data()||{};
-      if(id==="state"){const fresh=!state||state.seed!==v.seed||state.start!==v.start;
+  const FP=firebase.firestore.FieldPath.documentId();unsub=c.where(FP,">=","g_").where(FP,"<","g_~").onSnapshot(snap=>{snap.docChanges().forEach(ch=>{const id=ch.doc.id,v=ch.doc.data()||{};
+      if(id==="g_state"){const fresh=!state||state.seed!==v.seed||state.start!==v.start;
         state={seed:+v.seed||0,start:+v.start||0,by:String(v.by||"")};kills=v.k&&typeof v.k==="object"?v.k:{};
         if(fresh){rats=state.seed?makeRats(state.seed):[];localKills={};myScore=0;ended=gameTime()>=DUR;lastHearts=HEARTS;beeped=gameTime()>1?-2:-1;parts=[];$("gEnd").classList.remove("on")}}
-      else if(id==="p_"+RT().other().toLowerCase()){their.dx=+v.x||240;their.dy=+v.y||470;their.t=+v.t||0;their.score=+v.score||0}
+      else if(id==="g_p_"+RT().other().toLowerCase()){their.dx=+v.x||240;their.dy=+v.y||470;their.t=+v.t||0;their.score=+v.score||0}
     });updLobby()},e=>{lobbyMsg("Keine Verbindung zum Spiel 😿 ("+(e.code||"Fehler")+")")})}
 function send(force){const c=gameCol(),me=RT().me;if(!c||!me)return;const now=Date.now();
   const moved=Math.abs(mine.x-sentX)+Math.abs(mine.y-sentY)>3;
   if(!force&&(now-lastSend<(moved?160:2500)))return;lastSend=now;sentX=mine.x;sentY=mine.y;
-  c.doc("p_"+me.toLowerCase()).set({x:Math.round(mine.x),y:Math.round(mine.y),t:now,score:myScore}).catch(()=>{})}
+  c.doc("g_p_"+me.toLowerCase()).set({x:Math.round(mine.x),y:Math.round(mine.y),t:now,score:myScore}).catch(()=>{})}
 function startGame(){const c=gameCol();if(!c)return;audio();
-  c.doc("state").set({seed:(Math.random()*2**31)|0,start:Date.now()+3500,by:RT().me,k:{}}).catch(e=>lobbyMsg("Start ging nicht 😿 ("+(e.code||"Fehler")+")"))}
+  c.doc("g_state").set({seed:(Math.random()*2**31)|0,start:Date.now()+3500,by:RT().me,k:{}}).catch(e=>lobbyMsg("Start ging nicht 😿 ("+(e.code||"Fehler")+")"))}
 
 /* ---------- UI ---------- */
 function lobbyMsg(t){$("gMsg").textContent=t}
@@ -98,7 +98,7 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;
       combo=now-lastBonk<1.6?combo+1:1;lastBonk=now;
       tone(300,90,.12,"square",.11);tone(1400+combo*180,2400+combo*220,.09,"sine",.12,.05);
       boom(p.x,p.y,combo);
-      const c=gameCol();if(c)c.doc("state").update({["k."+rt.id]:RT().me}).catch(()=>{});send(true)}}
+      const c=gameCol();if(c)c.doc("g_state").update({["k."+rt.id]:RT().me}).catch(()=>{});send(true)}}
   const h=hearts(t);if(h<lastHearts){SFX.hurt();shake=.35;heartBump=.5;for(let i=0;i<8;i++)parts.push({x:CX,y:CY-20,vx:(Math.random()-.5)*120,vy:-60-Math.random()*80,l:1,c:"💔"})}lastHearts=h;
   if(h<=0||t>=DUR){ended=true;const win=h>0;win?SFX.win():SFX.lose();
     if(win)for(let i=0;i<70;i++){const cols=["#ff5c8a","#7cc4ff","#ffcf40","#b58cff","#7be0a0"];parts.push({x:Math.random()*W,y:-10-Math.random()*120,vx:(Math.random()-.5)*60,vy:40+Math.random()*80,g:60,l:3.5,fade:.8,conf:cols[i%5],spin:(Math.random()-.5)*10})}

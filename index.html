@@ -110,6 +110,24 @@ h3 .pill{margin-left:auto}
 .galgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .galgrid figure{margin:0;position:relative}.galgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--chip);cursor:zoom-in}
 .galgrid figcaption{position:absolute;left:4px;bottom:4px;font:800 10px Nunito,sans-serif;background:#000a;color:#fff;border-radius:8px;padding:1px 6px}
+#cam{position:fixed;inset:0;z-index:90;background:#000;display:none;overflow:hidden}
+#cam.on{display:block}
+#camV,#camShot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#camV.mirror{transform:scaleX(-1)}#camShot{display:none}#cam.shot #camShot{display:block}#cam.shot #camV{display:none}
+#cam.flash::after{content:"";position:absolute;inset:0;background:#fff;animation:fl .18s ease-out}
+@keyframes fl{from{opacity:1}to{opacity:0}}
+.camtop{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between}
+.camtop button,.camside{width:48px;height:48px;border-radius:50%;border:0;background:#0006;color:#fff;font-size:20px;backdrop-filter:blur(8px);display:grid;place-items:center}
+.cambot{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}
+.camf{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:0 12px;scrollbar-width:none}.camf::-webkit-scrollbar{display:none}
+.cf{flex:none;border:0;border-radius:999px;padding:6px 14px;font:700 13px Nunito,sans-serif;background:#0006;color:#fff;backdrop-filter:blur(8px)}.cf.on{background:#fff;color:#111}
+.camrow{display:flex;align-items:center;justify-content:space-around;width:100%;max-width:420px}
+#camGo{width:78px;height:78px;border-radius:50%;border:6px solid #fff;background:#fff4;box-shadow:0 0 0 2px #0003}
+#camGo:active{transform:scale(.92);background:#fff9}
+.camrow.after{display:none;gap:12px;justify-content:center}.camrow.after .btn{min-width:130px}
+#cam.shot .camrow.live,#cam.shot .camf,#cam.shot .camtop #camFlip{display:none}#cam.shot .camrow.after{display:flex}
+#camCap{display:none;position:absolute;left:0;right:0;top:58%;border:0;background:#0008;color:#fff;font:600 20px Fredoka,sans-serif;text-align:center;padding:10px}
+#cam.shot #camCap{display:block}#camCap::placeholder{color:#fffa}
 /* tico page */
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .gallery button{border:1px solid var(--line);background:var(--bg2);border-radius:20px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 14px Fredoka,sans-serif;position:relative}
@@ -259,7 +277,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
     <div class="card">
       <div class="ttl">💬 Liebesnachrichten<button class="pill" id="galBtn" style="margin-left:auto">🖼️ Galerie</button></div>
       <div class="notes" id="notes"></div>
-      <div class="sendrow"><label class="btn soft camb" title="Foto senden">📷<input id="photoIn" type="file" accept="image/*" hidden></label><input id="noteIn" maxlength="200" placeholder="Schreib was Süßes…"><button class="btn" id="noteSend">Senden</button></div>
+      <div class="sendrow"><button class="btn soft camb" id="camBtn" title="Foto machen">📷</button><input id="photoIn" type="file" accept="image/*" hidden><input id="noteIn" maxlength="200" placeholder="Schreib was Süßes…"><button class="btn" id="noteSend">Senden</button></div>
       <div class="chips" id="quick"></div>
     </div>
   </section>
@@ -358,11 +376,21 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 </div>
 <div id="pv"><img id="pvImg" alt="Foto"><div class="pvbar"><button class="btn" id="pvStar">⭐ In Galerie</button><button class="btn soft" id="pvUnstar" hidden>✖️ Aus Galerie</button><button class="btn" id="pvSave">⬇️ Aufs iPhone</button><button class="btn soft" id="pvClose">Schließen</button></div></div>
 <div class="sheet" id="galSheet"><div class="panel"><h2>🖼️ Unsere Galerie</h2><div class="galgrid" id="galGrid"></div><div class="btns"><button type="button" class="btn wide" id="galClose">Schließen</button></div></div></div>
+<div id="cam">
+  <video id="camV" playsinline muted autoplay></video><canvas id="camShot"></canvas>
+  <div class="camtop"><button id="camX" aria-label="Schließen">✕</button><button id="camFlip" aria-label="Kamera wechseln">🔄</button></div>
+  <input id="camCap" maxlength="60" placeholder="Text aufs Foto…">
+  <div class="cambot">
+    <div class="camf" id="camF"></div>
+    <div class="camrow live"><button class="camside" id="camLib" aria-label="Mediathek">🖼️</button><button id="camGo" aria-label="Foto machen"></button><span class="camside" style="visibility:hidden"></span></div>
+    <div class="camrow after"><button class="btn soft" id="camRetake">↺ Nochmal</button><button class="btn" id="camSend">Senden ➤</button></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="27";
+window.APP_VERSION="28";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -674,9 +702,53 @@ function shrink(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.c
     URL.revokeObjectURL(u);ok(data)};img.onerror=no;img.src=u})}
 $("photoIn").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;if(!me)return $("whoBox").classList.add("on");
   if(!base)return toast("Fotos brauchen Internet + euren Code 💞");
-  try{toast("Foto wird gesendet… 📷");const data=await shrink(f),id=uid();photoCache[id]=data;
-    const w1=(await photoCol()).doc(id).set({data,by:me,created:Date.now()}),w2=base.collection("notes").doc(uid()).set({text:"📷 Foto",img:id,by:me,created:Date.now()});
-    Promise.all([w1,w2]).then(()=>{toast("Foto gesendet ✅");push("📷 "+me+" hat dir ein Foto geschickt","Tippe hier, um es anzusehen 💕")}).catch(()=>toast("Foto senden ging nicht 😿"))}catch(err){toast("Foto senden ging nicht 😿")}};
+  try{toast("Foto wird gesendet… 📷");await sendPhotoData(await shrink(f))}catch(err){toast("Foto senden ging nicht 😿")}};
+/* ---------- Snap-Kamera in der App ---------- */
+const CF=[["Normal","none"],["S/W","grayscale(1) contrast(1.15)"],["Warm","sepia(.35) saturate(1.4) brightness(1.05)"],["Rosa","saturate(1.3) hue-rotate(-12deg) brightness(1.08)"],["Kühl","saturate(1.1) hue-rotate(15deg) brightness(1.03)"],["Retro","sepia(.6) contrast(1.1) brightness(.95)"],["Traum","brightness(1.12) saturate(1.5) contrast(.9)"]];
+const CAM={stream:null,facing:"user",f:0,shot:null};
+$("camF").innerHTML=CF.map((f,i)=>`<button class="cf${i?"":" on"}" data-cf="${i}">${f[0]}</button>`).join("");
+// Filter pixelgenau (Safari kann canvas.filter nicht überall)
+function pixFilter(d,f){const cl=v=>v<0?0:v>255?255:v;for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2];const l=.299*r+.587*g+.114*b;
+  if(f===1){const v=cl((l-128)*1.15+128);r=g=b=v}
+  else if(f===2){const sr=.393*r+.769*g+.189*b,sg=.349*r+.686*g+.168*b,sb=.272*r+.534*g+.131*b;r=r*.65+sr*.35;g=g*.65+sg*.35;b=b*.65+sb*.35;r=l+(r-l)*1.4;g=l+(g-l)*1.4;b=l+(b-l)*1.4;r*=1.05;g*=1.05;b*=1.05}
+  else if(f===3){r=l+(r-l)*1.3+14;g=l+(g-l)*1.3+2;b=l+(b-l)*1.3+12;r*=1.06;g*=1.04;b*=1.06}
+  else if(f===4){r=l+(r-l)*1.1-6;g=l+(g-l)*1.1+2;b=l+(b-l)*1.1+16}
+  else if(f===5){const sr=.393*r+.769*g+.189*b,sg=.349*r+.686*g+.168*b,sb=.272*r+.534*g+.131*b;r=r*.4+sr*.6;g=g*.4+sg*.6;b=b*.4+sb*.6;r=((r-128)*1.1+128)*.95;g=((g-128)*1.1+128)*.95;b=((b-128)*1.1+128)*.95}
+  else if(f===6){r=l+(r-l)*1.5;g=l+(g-l)*1.5;b=l+(b-l)*1.5;r=((r-128)*.9+128)*1.12;g=((g-128)*.9+128)*1.12;b=((b-128)*.9+128)*1.12}
+  d[i]=cl(r);d[i+1]=cl(g);d[i+2]=cl(b)}}
+function camFilter(){const f=CF[CAM.f][1];$("camV").style.filter=f;$("camShot").style.filter="none";$("camF").querySelectorAll(".cf").forEach((b,i)=>b.classList.toggle("on",i===CAM.f))}
+async function camStart(){camStop();try{CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:CAM.facing,width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const v=$("camV");v.srcObject=CAM.stream;v.classList.toggle("mirror",CAM.facing==="user");await v.play().catch(()=>{})}
+  catch(e){toast("Kamera nicht erlaubt – nimm ein Foto aus der Mediathek 📁");camClose();$("photoIn").click()}}
+function camStop(){if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}}
+function camOpen(){if(!me)return $("whoBox").classList.add("on");if(!base)return toast("Fotos brauchen Internet + euren Code 💞");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("photoIn").click();return}
+  $("cam").classList.add("on");$("cam").classList.remove("shot");$("camCap").value="";camFilter();camStart()}
+function camClose(){camStop();$("cam").classList.remove("on","shot")}
+function camSnap(){const v=$("camV");if(!v.videoWidth)return;const c=$("camShot"),w=v.videoWidth,h=v.videoHeight,s=Math.min(1,1280/Math.max(w,h));
+  c.width=Math.round(w*s);c.height=Math.round(h*s);const x=c.getContext("2d");x.save();
+  if(CAM.facing==="user"){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,0,0,c.width,c.height);x.restore();
+  if(CAM.f){const im=x.getImageData(0,0,c.width,c.height);pixFilter(im.data,CAM.f);x.putImageData(im,0,0)}
+  $("cam").classList.add("flash");setTimeout(()=>$("cam").classList.remove("flash"),180);try{TicoSound.ctx()}catch{}
+  $("cam").classList.add("shot");camStop()}
+function camCaption(c){const t=$("camCap").value.trim();if(!t)return c.toDataURL("image/jpeg",.8);
+  const o=document.createElement("canvas");o.width=c.width;o.height=c.height;const x=o.getContext("2d");x.drawImage(c,0,0);
+  const bh=Math.round(Math.max(c.width,c.height)*.065),y=Math.round(c.height*.6);x.fillStyle="rgba(0,0,0,.55)";x.fillRect(0,y,c.width,bh);
+  x.fillStyle="#fff";x.font=`600 ${Math.round(bh*.55)}px Fredoka,Nunito,system-ui,sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(t,c.width/2,y+bh/2,c.width*.92);
+  return o.toDataURL("image/jpeg",.8)}
+async function sendPhotoData(data){const id=uid();photoCache[id]=data;stickBottom=true;
+  const w1=(await photoCol()).doc(id).set({data,by:me,created:Date.now()}),w2=base.collection("notes").doc(uid()).set({text:"📷 Foto",img:id,by:me,created:Date.now()});
+  Promise.all([w1,w2]).then(()=>{toast("Foto gesendet ✅");push("📷 "+me+" hat dir ein Foto geschickt","Tippe hier, um es anzusehen 💕")}).catch(()=>toast("Foto senden ging nicht 😿"))}
+$("camBtn").onclick=camOpen;$("camX").onclick=camClose;
+$("camFlip").onclick=()=>{CAM.facing=CAM.facing==="user"?"environment":"user";camStart()};
+$("camGo").onclick=camSnap;$("camRetake").onclick=()=>{$("cam").classList.remove("shot");camStart()};
+$("camLib").onclick=()=>{camClose();$("photoIn").click()};
+$("camF").onclick=e=>{const b=e.target.closest("[data-cf]");if(b){CAM.f=+b.dataset.cf;camFilter()}};
+// Wischen wechselt Filter
+{let sx=null;$("camV").addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});$("camV").addEventListener("touchend",e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;sx=null;
+  if(Math.abs(d)>50){CAM.f=(CAM.f+(d<0?1:CF.length-1))%CF.length;camFilter()}},{passive:true})}
+$("camSend").onclick=async()=>{const data=camCaption($("camShot"));camClose();toast("Foto wird gesendet… 📷");try{await sendPhotoData(data)}catch(e){toast("Foto senden ging nicht 😿")}};
+
 // Galerie: gespeicherte Fotos von euch beiden
 function renderGal(){$("galGrid").innerHTML=saved.length?saved.map(g=>`<figure><img class="photo" data-img="${esc(g.img)}" alt="Foto"><figcaption>⭐ ${esc(g.savedBy||"")}</figcaption></figure>`).join(""):`<p style="grid-column:1/-1;color:var(--soft);font-weight:700;text-align:center">Noch keine Fotos gespeichert.<br>Tippe ein Foto im Chat an → „⭐ In Galerie“.</p>`;loadPhotos()}
 $("galBtn").onclick=()=>{renderGal();$("galSheet").classList.add("on")};
@@ -932,7 +1004,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=27"></script>
-<script src="game.js?v=27"></script>
+<script src="tico3d.js?v=28"></script>
+<script src="game.js?v=28"></script>
 </body>
 </html>

@@ -38,32 +38,48 @@ const isKilled=id=>kills[id]!==undefined||localKills[id];
 function gameTime(){return state&&state.start?(Date.now()-state.start)/1000:-1}
 function hearts(t){let h=HEARTS;for(const rt of rats){if(rt.reach<=t&&!isKilled(rt.id))h--}return Math.max(0,h)}
 
-/* ---------- Firebase ---------- */
-const gameCol=()=>RT().base?RT().base.collection("notes"):null;// Spiel-Daten als g_… in "notes" (dort erlaubt die Datenbank schon Schreiben)
+/* ---------- Firebase: Räume mit 4-stelligem Code ---------- */
+let room=null,roomCol=null;const PID=(()=>{let v=localStorage.getItem("rt_pid");if(!v){v=Math.random().toString(36).slice(2,10);try{localStorage.setItem("rt_pid",v)}catch{}}return v})();
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+const gameCol=()=>roomCol;
+function resetGame(){state=null;rats=[];kills={};localKills={};myScore=0;ended=false;parts=[];their.seen=0;their.pid="";$("gEnd").classList.remove("on")}
+async function joinRoom(code){code=String(code||"").replace(/\D/g,"").slice(0,4);if(code.length!==4){lobbyMsg("Bitte 4 Ziffern eingeben");return}
+  if(!window.firebase||!firebase.apps||!firebase.apps.length){lobbyMsg("Keine Verbindung zur Datenbank 😿");return}
+  if(unsub){unsub();unsub=null}resetGame();
+  room=code;try{localStorage.setItem("rt_room",code)}catch{}
+  roomCol=firebase.firestore().collection("couples").doc(await sha("tico-room:"+code)).collection("notes");
+  listen();send(true);updLobby();SFX.meow()}
+function leaveRoom(){if(unsub){unsub();unsub=null}room=null;roomCol=null;try{localStorage.removeItem("rt_room")}catch{}resetGame();updLobby()}
 function listen(){const c=gameCol();if(!c||unsub)return;
-  const FP=firebase.firestore.FieldPath.documentId();unsub=c.where(FP,">=","g_").where(FP,"<","g_~").onSnapshot(snap=>{snap.docChanges().forEach(ch=>{const id=ch.doc.id,v=ch.doc.data()||{};
+  unsub=c.onSnapshot(snap=>{const now=Date.now();snap.docChanges().forEach(ch=>{const id=ch.doc.id,v=ch.doc.data()||{};
       if(id==="g_state"){const fresh=!state||state.seed!==v.seed||state.start!==v.start;
         state={seed:+v.seed||0,start:+v.start||0,by:String(v.by||"")};kills=v.k&&typeof v.k==="object"?v.k:{};
         if(fresh){rats=state.seed?makeRats(state.seed):[];localKills={};myScore=0;ended=gameTime()>=DUR;lastHearts=HEARTS;beeped=gameTime()>1?-2:-1;parts=[];$("gEnd").classList.remove("on")}}
-      else if(id==="g_p_"+RT().other().toLowerCase()){their.dx=+v.x||240;their.dy=+v.y||470;their.t=+v.t||0;their.score=+v.score||0}
+      else if(id.startsWith("g_p_")&&id!=="g_p_"+PID&&ch.type!=="removed"){
+        const fresh=ch.doc.metadata.hasPendingWrites?false:(now-(+v.t||0)<60000||!their.pid);
+        if(fresh&&(!their.pid||their.pid===id.slice(4)||now-their.seen>8000)){their.pid=id.slice(4);their.name=String(v.name||"Schatz");their.dx=+v.x||240;their.dy=+v.y||470;their.score=+v.score||0;
+          if(ch.type!=="added"||now-(+v.t||0)<15000)their.seen=now}}
     });updLobby()},e=>{lobbyMsg("Keine Verbindung zum Spiel 😿 ("+(e.code||"Fehler")+")")})}
 function send(force){const c=gameCol(),me=RT().me;if(!c||!me)return;const now=Date.now();
   const moved=Math.abs(mine.x-sentX)+Math.abs(mine.y-sentY)>3;
-  if(!force&&(now-lastSend<(moved?160:2500)))return;lastSend=now;sentX=mine.x;sentY=mine.y;
-  c.doc("g_p_"+me.toLowerCase()).set({x:Math.round(mine.x),y:Math.round(mine.y),t:now,score:myScore}).catch(()=>{})}
-function startGame(){const c=gameCol();if(!c)return;audio();
+  if(!force&&(now-lastSend<(moved?160:2000)))return;lastSend=now;sentX=mine.x;sentY=mine.y;
+  c.doc("g_p_"+PID).set({name:me,x:Math.round(mine.x),y:Math.round(mine.y),t:now,score:myScore}).catch(e=>lobbyMsg("Senden ging nicht 😿 ("+(e.code||"Fehler")+")"))}
+function startGame(){const c=gameCol();if(!c){lobbyMsg("Erst einen Raum erstellen oder beitreten");return}audio();
   c.doc("g_state").set({seed:(Math.random()*2**31)|0,start:Date.now()+3500,by:RT().me,k:{}}).catch(e=>lobbyMsg("Start ging nicht 😿 ("+(e.code||"Fehler")+")"))}
 
 /* ---------- UI ---------- */
 function lobbyMsg(t){$("gMsg").textContent=t}
-function partnerOnline(){return Date.now()-their.t<6000}
+function partnerOnline(){return !!their.pid&&Date.now()-their.seen<7000}
+const partnerName=()=>their.name||"dein Schatz";
 function updLobby(){const t=gameTime(),run=state&&t>-4&&t<DUR&&!ended;
   $("gLobby").classList.toggle("on",!run&&!$("gEnd").classList.contains("on"));
-  const o=RT().other?RT().other():"dein Schatz";
-  lobbyMsg(partnerOnline()?o+" ist da! 🐾 Bereit?":"Warte auf "+o+"… (Spiel auf ihrem Handy öffnen)")}
+  $("gNoRoom").hidden=!!room;$("gInRoom").hidden=!room;
+  if(room){$("gRoomCode").textContent=room;lobbyMsg(partnerOnline()?partnerName()+" ist im Raum! 🐾 Bereit?":"Warte auf deinen Schatz… Code weitergeben 💌")}
+  else lobbyMsg("")}
 function openGame(){if(!RT().me)return RT().toast&&RT().toast("Erst Namen wählen");
-  if(!RT().base)return RT().toast&&RT().toast("Spiel braucht Internet + euren Code 💞");
-  open=true;$("game").classList.add("on");document.body.style.overflow="hidden";resize();listen();send(true);updLobby();SFX.meow();
+  if(!window.firebase||!firebase.apps||!firebase.apps.length)return RT().toast&&RT().toast("Spiel braucht Internet + euren Code 💞");
+  open=true;$("game").classList.add("on");document.body.style.overflow="hidden";resize();
+  if(!room){const r=localStorage.getItem("rt_room");if(r)joinRoom(r)}else{listen();send(true)}updLobby();SFX.meow();
   cancelAnimationFrame(raf);let last=performance.now();
   const loop=now=>{if(!open)return;const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
 function closeGame(){open=false;$("game").classList.remove("on");document.body.style.overflow="";cancelAnimationFrame(raf)}
@@ -82,7 +98,7 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;
   const dx=mine.tx-mine.x,dy=mine.ty-mine.y,d=Math.hypot(dx,dy),sp=300*dt;
   if(d>1){const k=Math.min(1,sp/d);mine.x+=dx*k;mine.y+=dy*k;if(Math.abs(dx)>2)face.me=dx>0?1:-1;moving.me=Math.min(1,moving.me+dt*6)}else moving.me=Math.max(0,moving.me-dt*6);
   mine.x=Math.max(20,Math.min(W-20,mine.x));mine.y=Math.max(76,Math.min(H-24,mine.y));
-  if(moving.me>.5&&(trailT-=dt)<=0){trailT=.06;const c=COL[RT().me]||COL.Riebal;parts.push({x:mine.x+(Math.random()-.5)*14,y:mine.y+24,vx:0,vy:-12,g:0,l:.7,fade:1.6,dot:c.fur})}
+  if(moving.me>.5&&(trailT-=dt)<=0){trailT=.06;const c=COL[RT().me==="Tatjana"?"Tatjana":"Riebal"];parts.push({x:mine.x+(Math.random()-.5)*14,y:mine.y+24,vx:0,vy:-12,g:0,l:.7,fade:1.6,dot:c.fur})}
   // andere Katze weich hinterher
   const tdx=their.dx-their.x;if(Math.abs(tdx)>2)face.them=tdx>0?1:-1;moving.them=Math.min(1,Math.hypot(tdx,their.dy-their.y)/20);
   their.x+=tdx*Math.min(1,dt*9);their.y+=(their.dy-their.y)*Math.min(1,dt*9);
@@ -103,7 +119,7 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;
   if(h<=0||t>=DUR){ended=true;const win=h>0;win?SFX.win():SFX.lose();
     if(win)for(let i=0;i<70;i++){const cols=["#ff5c8a","#7cc4ff","#ffcf40","#b58cff","#7be0a0"];parts.push({x:Math.random()*W,y:-10-Math.random()*120,vx:(Math.random()-.5)*60,vy:40+Math.random()*80,g:60,l:3.5,fade:.8,conf:cols[i%5],spin:(Math.random()-.5)*10})}
     $("gEndT").textContent=win?"Tico ist gerettet! 💖":"Oh nein… Tico braucht euch nochmal 😿";
-    $("gEndS").textContent="Ihr habt "+(myScore+their.score)+" Ratten verjagt ("+RT().me+": "+myScore+", "+RT().other()+": "+their.score+")";
+    $("gEndS").textContent="Ihr habt "+(myScore+their.score)+" Ratten verjagt ("+RT().me+": "+myScore+", "+partnerName()+": "+their.score+")";
     $("gEnd").classList.add("on");$("gLobby").classList.remove("on");send(true)}
 }
 function boom(x,y,c){const s=["⭐","✨","💥","🌟"];for(let i=0;i<8;i++)parts.push({x,y,vx:(Math.random()-.5)*220,vy:(Math.random()-.8)*200,l:1,c:s[i%4]});
@@ -156,9 +172,9 @@ function draw(){if(G3)return draw3d();const rc=cv.getBoundingClientRect();cx.cle
     if(dc<120){cx.strokeStyle="rgba(255,60,90,"+(.35+.35*Math.sin(now*14))+")";cx.lineWidth=3;cx.beginPath();cx.arc(p.x,p.y,22,0,7);cx.stroke()}
     if(p.x<0||p.x>W||p.y<70||p.y>H)offs.push(p);else drawRat(p.x,p.y,p.ang,t)}
   // Katzen
-  const me=RT().me,o=RT().other?RT().other():"";
-  if(o&&partnerOnline())drawCat(their.x,their.y,COL[o]||COL.Tatjana,o,false,face.them,moving.them);
-  if(me)drawCat(mine.x,mine.y,COL[me]||COL.Riebal,me,true,face.me,moving.me);
+  const me=RT().me,mk=me==="Tatjana"?"Tatjana":"Riebal",ok=mk==="Tatjana"?"Riebal":"Tatjana";
+  if(partnerOnline())drawCat(their.x,their.y,COL[ok],partnerName(),false,face.them,moving.them);
+  if(me)drawCat(mine.x,mine.y,COL[mk],me,true,face.me,moving.me);
   // Partikel
   parts.forEach(p=>{cx.globalAlpha=Math.max(0,Math.min(1,p.l));
     if(p.dot){cx.fillStyle=p.dot;cx.beginPath();cx.arc(p.x,p.y,3*p.l+1,0,7);cx.fill()}
@@ -354,10 +370,10 @@ function poseCat(g,x,y,dirAng,mv,tt,show){g.visible=show;if(!show)return;const p
 const dirs={me:0,them:0};
 function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state&&t>=0&&!ended,h=state&&t>=0?hearts(t):HEARTS;
   // Katzen
-  const me=RT().me,o=RT().other?RT().other():"";
+  const me=RT().me,mk=me==="Tatjana"?"Tatjana":"Riebal";
   const mdx=mine.tx-mine.x,mdy=mine.ty-mine.y;if(Math.hypot(mdx,mdy)>3)dirs.me=Math.atan2(mdx,mdy);
   const odx=their.dx-their.x,ody=their.dy-their.y;if(Math.hypot(odx,ody)>3)dirs.them=Math.atan2(odx,ody);
-  for(const n in G3.cats){const isMe=n===me,isO=n===o&&partnerOnline();
+  for(const n in G3.cats){const isMe=n===mk,isO=!isMe&&partnerOnline();
     poseCat(G3.cats[n],isMe?mine.x:their.x,isMe?mine.y:their.y,isMe?dirs.me:dirs.them,isMe?moving.me:moving.them,now+(isMe?0:2),isMe||isO)}
   // Tico + Aura
   const br=(G3.tico.userData.base||1)*(1+Math.sin(now*2.2)*.025);G3.tico.scale.set(br,br,br);
@@ -379,8 +395,8 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   cx.font="16px system-ui";let hs="";for(let i=0;i<HEARTS;i++)hs+=i<h?"❤️":"🤍";cx.fillText(hs,hp.x,hp.y+hb);
   // Namensschilder
   const tag=(x,y,c,txt)=>{const p=proj(x,y,0);cx.font="900 11px system-ui";const w=cx.measureText(txt).width+14;cx.fillStyle=c;rr(p.x-w/2,p.y+8,w,16,8);cx.fill();cx.fillStyle="#fff";cx.fillText(txt,p.x,p.y+16.5)};
-  if(o&&partnerOnline())tag(their.x,their.y,(COL[o]||COL.Tatjana).dark,o);
-  if(me)tag(mine.x,mine.y,(COL[me]||COL.Riebal).dark,me+" ★");
+  if(partnerOnline())tag(their.x,their.y,COL[mk==="Tatjana"?"Riebal":"Tatjana"].dark,partnerName());
+  if(me)tag(mine.x,mine.y,COL[mk].dark,me+" ★");
   // Partikel
   parts.forEach(p=>{cx.globalAlpha=Math.max(0,Math.min(1,p.l));
     if(p.conf){const sx=p.x/W*rc.width,sy=p.y/H*rc.height;cx.save();cx.translate(sx,sy);cx.rotate(p.r||0);cx.fillStyle=p.conf;cx.fillRect(-5,-3,10,6);cx.restore();return}
@@ -409,7 +425,11 @@ function init(){cv=$("gCanvas");if(!cv)return;cx=cv.getContext("2d");setup3d();
   cv.addEventListener("pointerdown",e=>{cv.setPointerCapture?.(e.pointerId);go(e)});
   cv.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch")go(e)});
   $("gOpen").onclick=openGame;$("gClose").onclick=closeGame;
-  $("gStart").onclick=startGame;$("gAgain").onclick=startGame;$("gBack").onclick=()=>{$("gEnd").classList.remove("on");updLobby()};
+  $("gStart").onclick=startGame;
+  $("gCreate").onclick=()=>joinRoom(String(1000+Math.floor(Math.random()*9000)));
+  $("gJoin").onclick=()=>joinRoom($("gCode").value);$("gCode").onkeydown=e=>{if(e.key==="Enter")joinRoom($("gCode").value)};
+  $("gLeave").onclick=leaveRoom;
+  $("gShare").onclick=async()=>{const t="Komm in meine Tico-Lobby! Code: "+room;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(room);lobbyMsg("Code kopiert 📋")}}catch{}};$("gAgain").onclick=startGame;$("gBack").onclick=()=>{$("gEnd").classList.remove("on");updLobby()};
   $("gMute").onclick=()=>{muted=!muted;$("gMute").textContent=muted?"🔇":"🔊"};
   addEventListener("resize",()=>open&&resize());
   setInterval(()=>open&&updLobby(),1500)}

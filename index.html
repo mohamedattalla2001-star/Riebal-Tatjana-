@@ -325,7 +325,19 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 <div id="game">
   <canvas id="gCanvas"></canvas>
   <div class="gtop"><button id="gMute" aria-label="Ton an/aus">🔊</button><button id="gClose" aria-label="Spiel schließen">✕</button></div>
-  <div class="gpanel" id="gLobby"><b>Rettet Tico! 🩹</b><p>Wisch mit dem Finger – deine Katze läuft hin. Berühr die Ratten, um sie zu verjagen. 90 Sekunden durchhalten!</p><p id="gMsg" class="gmsg"></p><button class="btn" id="gStart">Los geht's!</button></div>
+  <div class="gpanel" id="gLobby"><b>Rettet Tico! 🩹</b>
+    <p>Wisch mit dem Finger – deine Katze läuft hin. Berühr die Ratten, um sie zu verjagen. 90 Sekunden durchhalten!</p>
+    <div id="gNoRoom">
+      <button class="btn wide" id="gCreate">Raum erstellen</button>
+      <div style="display:flex;gap:8px;margin-top:10px"><input id="gCode" inputmode="numeric" maxlength="4" placeholder="Code" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg2);font:600 20px Fredoka,sans-serif;text-align:center;letter-spacing:.2em"><button class="btn soft" id="gJoin">Beitreten</button></div>
+    </div>
+    <div id="gInRoom" hidden>
+      <div style="font-weight:800;font-size:13px;color:var(--soft)">Euer Raum-Code</div>
+      <div id="gRoomCode" style="font:700 44px/1.1 Fredoka,sans-serif;letter-spacing:.15em;margin:2px 0 6px">----</div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px"><button class="pill" id="gShare">Code teilen</button><button class="pill" id="gLeave">Raum verlassen</button></div>
+      <button class="btn wide" id="gStart">Los geht's!</button>
+    </div>
+    <p id="gMsg" class="gmsg" style="margin:10px 0 0"></p></div>
   <div class="gpanel" id="gEnd"><b id="gEndT"></b><p id="gEndS"></p><div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="gAgain">Nochmal 🐾</button><button class="btn soft" id="gBack">Zurück</button></div></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -778,6 +790,6 @@ connect();
 </script>
 <script src="lib/three.min.js"></script>
 <script src="tico3d.js?v=1"></script>
-<script src="game.js?v=6"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>

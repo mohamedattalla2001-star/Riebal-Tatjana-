@@ -50,7 +50,7 @@ let room=null,roomCol=null;const PID=(()=>{let v=localStorage.getItem("rt_pid");
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const gameCol=()=>roomCol;
 function resetGame(){state=null;rats=[];kills={};localKills={};myScore=0;ended=false;parts=[];their.seen=0;their.pid="";$("gEnd").classList.remove("on")}
-async function joinRoom(code){code=String(code||"").replace(/\D/g,"").slice(0,4);if(code.length!==4){lobbyMsg("Bitte 4 Ziffern eingeben");return}
+async function joinRoom(code){code=String(code||"").replace(/\D/g,"").slice(0,3);if(code.length!==3){lobbyMsg("Bitte 3 Ziffern eingeben");return}
   if(!window.firebase||!firebase.apps||!firebase.apps.length){lobbyMsg("Keine Verbindung zur Datenbank 😿");return}
   if(unsub){unsub();unsub=null}resetGame();
   room=code;try{localStorage.setItem("rt_room",code)}catch{}
@@ -86,7 +86,7 @@ function updLobby(){const t=gameTime(),run=state&&t>-4&&t<DUR&&!ended;
 function openGame(){if(!RT().me)return RT().toast&&RT().toast("Erst Namen wählen");
   if(!window.firebase||!firebase.apps||!firebase.apps.length)return RT().toast&&RT().toast("Spiel braucht Internet + euren Code 💞");
   open=true;$("game").classList.add("on");document.body.style.overflow="hidden";resize();
-  if(!room){const r=localStorage.getItem("rt_room");if(r)joinRoom(r)}else{listen();send(true)}updLobby();SFX.meow();
+  if(!room){const r=localStorage.getItem("rt_room");if(r&&r.length===3)joinRoom(r);else localStorage.removeItem("rt_room")}else{listen();send(true)}updLobby();SFX.meow();
   cancelAnimationFrame(raf);let last=performance.now();
   const loop=now=>{if(!open)return;const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
 function closeGame(){open=false;$("game").classList.remove("on");document.body.style.overflow="";cancelAnimationFrame(raf)}
@@ -383,6 +383,27 @@ function setup3d(){const T=window.THREE;if(!T)return;
   const rock=()=>{const g=new T.Group(),m=new T.Mesh(new T.DodecahedronGeometry(1.1),M(0x9aa0aa));m.scale.set(1.3,.7,1);m.position.y=.4;g.add(m);return g};
   const mush=()=>{const g=new T.Group(),st=new T.Mesh(new T.CylinderGeometry(.18,.22,.6,8),M(0xfff4e0));st.position.y=.3;g.add(st);const cap=new T.Mesh(new T.SphereGeometry(.45,12,8,0,Math.PI*2,0,Math.PI/2),M(0xff5a6a));cap.position.y=.6;g.add(cap);return g};
   deco(22,110,tree);deco(338,112,tree);deco(18,585,tree);deco(345,580,tree);deco(330,250,rock);deco(28,420,rock);deco(60,575,mush);deco(300,96,mush);deco(342,420,mush);
+  // ---- mehr Details: Hintergrund-Inseln, Wasserfall, Kratzbaum, Büsche, Lichterkette, Schmetterlinge
+  const isle=(x,y,z,sc)=>{const g=new T.Group(),top=new T.Mesh(new T.CylinderGeometry(6,4.5,2.4,9),M(0x86d49c));g.add(top);
+    const rockB=new T.Mesh(new T.ConeGeometry(4.6,6,9),M(0xb98b62));rockB.rotation.x=Math.PI;rockB.position.y=-4.2;g.add(rockB);
+    for(let i=0;i<3;i++){const t=tree();t.position.set(-3+i*3,1.2,(i%2)*1.5-.7);t.scale.setScalar(.7);g.add(t)}
+    g.position.set(x,y,z);g.scale.setScalar(sc);scene.add(g);return g};
+  const isles=[isle(-46,6,-70,1.4),isle(44,10,-85,1.1),isle(58,-2,-35,.8)];
+  const fall=new T.Mesh(new T.PlaneGeometry(4,9),new T.MeshBasicMaterial({color:0xbfe9ff,transparent:true,opacity:.75}));fall.position.set(10,-3.3,P3(0,H).z+1.35);scene.add(fall);
+  const fallFoam=new T.Mesh(new T.CircleGeometry(3.4,20),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6}));fallFoam.rotation.x=-Math.PI/2;fallFoam.position.set(10,-5.35,P3(0,H).z+3.2);scene.add(fallFoam);
+  const ctree=new T.Group();{const post=new T.Mesh(new T.CylinderGeometry(.55,.55,6,14),M(0xe7cfa6));post.position.y=3;ctree.add(post);
+    for(let i=0;i<6;i++){const rope=new T.Mesh(new T.TorusGeometry(.58,.07,6,16),M(0xcfae7c));rope.rotation.x=Math.PI/2;rope.position.y=1+i*.6;ctree.add(rope)}
+    const pl1=new T.Mesh(new T.CylinderGeometry(2,2,.4,20),M(0xf3ead9));pl1.position.y=6.1;ctree.add(pl1);
+    const pl2=new T.Mesh(new T.CylinderGeometry(1.4,1.4,.35,18),M(0xf3ead9));pl2.position.set(1.4,3.4,0);ctree.add(pl2);
+    const ball=new T.Mesh(new T.SphereGeometry(.4,12,10),M(0xff6b8a));ball.position.set(-1.2,5.2,0);ctree.add(ball);const str=new T.Mesh(new T.CylinderGeometry(.03,.03,.9,4),M(0x888888));str.position.set(-1.2,5.8,0);ctree.add(str);
+    const p0=P3(CX+92,CY-62);ctree.position.set(p0.x,0,p0.z);ctree.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(ctree)}
+  const bush=()=>{const g=new T.Group();for(let i=0;i<4;i++){const b=new T.Mesh(new T.IcosahedronGeometry(.9+r()*.5,0),M(i%2?0x3fae6a:0x56c47c));b.position.set((r()-.5)*2,.6+r()*.5,(r()-.5)*1.4);g.add(b)}
+    if(r()<.6){for(let k=0;k<3;k++){const f=new T.Mesh(new T.SphereGeometry(.18,8,6),M([0xff6b8a,0xffd84a,0xffffff][k]));f.position.set((r()-.5)*2,1.4,(r()-.5)*1.4);g.add(f)}}return g};
+  [[70,96],[150,96],[220,96],[290,96],[12,300],[350,360],[12,500],[350,520],[120,590],[250,592]].forEach(([x,y])=>deco(x,y,bush));
+  const lights=[];for(let i=0;i<17;i++){const p=P3(12+i*20.5,78);const l=new T.Mesh(new T.SphereGeometry(.22,8,6),new T.MeshBasicMaterial({color:[0xffd84a,0xff8fb1,0x7fe1ff][i%3]}));l.position.set(p.x+1,2.9+Math.sin(i*1.3)*.15,p.z);scene.add(l);lights.push(l)}
+  const flies=[];for(let i=0;i<5;i++){const g=new T.Group(),wm=new T.MeshBasicMaterial({color:[0xffb3d1,0xffe08a,0xb9a6ff,0x9fe6ff,0xffffff][i],side:T.DoubleSide});
+    const w1=new T.Mesh(new T.CircleGeometry(.45,10),wm),w2=w1.clone();w1.position.x=.42;w2.position.x=-.42;const bd=new T.Mesh(new T.CapsuleGeometry(.08,.5,4,6),M(0x333333));bd.rotation.z=Math.PI/2;
+    const p1=new T.Group(),p2=new T.Group();p1.add(w1);p2.add(w2);g.add(p1,p2,bd);g.userData={p1,p2,ph:i*1.7,cx:(r()-.5)*28,cz:(r()-.5)*40};scene.add(g);flies.push(g)}
   // Rattenkönig
   const boss=new T.Group();{const G=M(0x6e5a84),Pk=M(0xf7b6c8),gold=M(0xffc93c);
     const b=sh(sph(1.1,G,1,.8,1.35));b.position.y=.9;boss.add(b);const h=sh(sph(.75,G,1,.9,1.1));h.position.set(0,1.15,1.5);boss.add(h);
@@ -395,7 +416,7 @@ function setup3d(){const T=window.THREE;if(!T)return;
     boss.scale.setScalar(3);boss.visible=false;scene.add(boss)}
   const shield=new T.Mesh(new T.SphereGeometry(6.2,24,16),new T.MeshBasicMaterial({color:0x6fd8ff,transparent:true,opacity:.22,depthWrite:false}));shield.visible=false;scene.add(shield);
   const bossMats=[];boss.traverse(o=>{if(o.isMesh&&o.material.isMeshToonMaterial&&!bossMats.includes(o.material))bossMats.push(o.material)});
-  G3={T,ren,scene,cam,cats,rats3,tico,aura,c3,boss,shield,bossMats,clouds,foam,ray:new T.Raycaster(),plane:new T.Plane(new T.Vector3(0,1,0),0),v:new T.Vector3()};
+  G3={T,ren,scene,cam,cats,rats3,tico,aura,c3,boss,shield,bossMats,clouds,foam,isles,fall,fallFoam,lights,flies,ray:new T.Raycaster(),plane:new T.Plane(new T.Vector3(0,1,0),0),v:new T.Vector3()};
   }catch(e){G3=null}
 }
 function resize3d(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
@@ -443,6 +464,11 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
     G3.bossMats.forEach(m=>m.emissive&&m.emissive.setHex(bossFlash>0?0xff3030:0x000000))}
   G3.clouds.forEach((c,i)=>{c.position.x+=.01*(1+i%3);if(c.position.x>80)c.position.x=-80});
   G3.foam.material.opacity=.35+.15*Math.sin(now*1.5);
+  G3.isles.forEach((g,i)=>{g.position.y+=Math.sin(now*.6+i)*.006});
+  G3.fall.material.opacity=.6+.15*Math.sin(now*9);G3.fallFoam.scale.setScalar(1+.08*Math.sin(now*6));
+  G3.lights.forEach((l,i)=>{const k=.6+.4*Math.sin(now*3+i*.9);l.scale.setScalar(k)});
+  G3.flies.forEach(f=>{const u=f.userData,a=now*.5+u.ph;f.position.set(u.cx+Math.cos(a)*6,3+Math.sin(a*2.3)*1.2,u.cz+Math.sin(a*1.3)*5);f.rotation.y=-a;
+    const fl=Math.sin(now*22+u.ph)*1.1;u.p1.rotation.y=fl;u.p2.rotation.y=-fl});
   // Kamera-Wackeln
   const cb=G3.camBase;if(cb){let sx=0,sy=0;if(shake>0){shake-=1/60;sx=(Math.random()-.5)*.8;sy=(Math.random()-.5)*.8}G3.cam.position.set(cb.x+sx,cb.y+sy,cb.z)}
   G3.ren.render(G3.scene,G3.cam);
@@ -496,7 +522,7 @@ function init(){cv=$("gCanvas");if(!cv)return;cx=cv.getContext("2d");setup3d();
   cv.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch")go(e)});
   $("gOpen").onclick=openGame;$("gClose").onclick=closeGame;
   $("gStart").onclick=startGame;
-  $("gCreate").onclick=()=>joinRoom(String(1000+Math.floor(Math.random()*9000)));
+  $("gCreate").onclick=()=>joinRoom(String(100+Math.floor(Math.random()*900)));
   $("gJoin").onclick=()=>joinRoom($("gCode").value);$("gCode").onkeydown=e=>{if(e.key==="Enter")joinRoom($("gCode").value)};
   $("gLeave").onclick=leaveRoom;
   $("gShare").onclick=async()=>{const t="Komm in meine Tico-Lobby! Code: "+room;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(room);lobbyMsg("Code kopiert 📋")}}catch{}};$("gAgain").onclick=startGame;$("gBack").onclick=()=>{$("gEnd").classList.remove("on");updLobby()};

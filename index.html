@@ -145,10 +145,15 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 .who button{border:0;border-radius:20px;padding:18px 8px;font:600 20px Fredoka,sans-serif;color:var(--on);background:var(--pri)}
 .sync{font-size:12px;color:var(--soft);font-weight:800;text-align:center;margin-top:18px}
 /* Tico-Besuch */
-#visit{position:fixed;z-index:30;width:120px;cursor:pointer;transition:transform .6s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 6px 10px #0004)}
-#visit img{width:100%;display:block}
-#visit .say{position:absolute;bottom:92%;left:50%;transform:translateX(-50%);background:var(--pri);color:var(--on);font:600 15px Fredoka,sans-serif;padding:6px 12px;border-radius:14px;white-space:nowrap;opacity:0;transition:opacity .3s}
-#visit.on .say{opacity:1}
+#visit{position:fixed;left:0;top:0;z-index:30;width:120px;cursor:pointer;will-change:transform;touch-action:manipulation}
+#visit img{width:100%;display:block;filter:drop-shadow(0 6px 10px #0004);transition:transform .25s ease}
+#visit .wrap2{animation:vin .7s cubic-bezier(.2,1.5,.4,1) both}
+#visit.moving .wrap2{animation:vin .7s cubic-bezier(.2,1.5,.4,1) both,bob .42s ease-in-out .7s infinite}
+#visit.moving.fast .wrap2{animation:vin .7s cubic-bezier(.2,1.5,.4,1) both,bob .24s ease-in-out .7s infinite}
+@keyframes vin{from{opacity:0;transform:scale(.4) translateY(30px)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+#visit .say{position:absolute;bottom:96%;left:50%;transform:translateX(-50%) scale(.8);background:var(--pri);color:var(--on);font:600 15px Fredoka,sans-serif;padding:6px 12px;border-radius:14px;white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+#visit.on .say{opacity:1;transform:translateX(-50%) scale(1)}
 /* Spiel */
 #game{position:fixed;inset:0;z-index:55;background:linear-gradient(180deg,#5fb4ff,#bfe6ff 60%,#ffe7f0);display:none;padding:0;overflow:hidden;height:100dvh}
 #game.on{display:block}
@@ -319,7 +324,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 </div></div>
 
 <div class="big" id="yay"><div class="box"><div id="yayArt"></div><p id="yayTxt"></p><button class="btn" id="yayOk">Aww 💕</button></div></div>
-<div id="visit" hidden><div class="say"></div><img src="img/tico-peek.svg" alt="Tico"></div>
+<div id="visit" hidden><div class="say"></div><div class="wrap2"><img src="img/tico-sit.svg" alt="Tico"></div></div>
 <div id="game">
   <canvas id="gCanvas"></canvas><div id="gSafe"></div>
   <div class="gtop"><button id="gMute" aria-label="Ton an/aus">🔊</button><button id="gClose" aria-label="Spiel schließen">✕</button></div>
@@ -327,11 +332,11 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
     <p>Wisch mit dem Finger – deine Katze läuft hin. Berühr die Ratten, um sie zu verjagen. Nach 80 Sekunden kommt der 👑 <b style="font:inherit;font-weight:900">Rattenkönig</b> – sein Schild bricht nur, wenn ihr <b style="font:inherit;font-weight:900">beide gleichzeitig</b> bei ihm seid!</p>
     <div id="gNoRoom">
       <button class="btn wide" id="gCreate">Raum erstellen</button>
-      <div style="display:flex;gap:8px;margin-top:10px"><input id="gCode" inputmode="numeric" maxlength="4" placeholder="Code" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg2);font:600 20px Fredoka,sans-serif;text-align:center;letter-spacing:.2em"><button class="btn soft" id="gJoin">Beitreten</button></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><input id="gCode" inputmode="numeric" maxlength="3" placeholder="Code" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg2);font:600 20px Fredoka,sans-serif;text-align:center;letter-spacing:.2em"><button class="btn soft" id="gJoin">Beitreten</button></div>
     </div>
     <div id="gInRoom" hidden>
       <div style="font-weight:800;font-size:13px;color:var(--soft)">Euer Raum-Code</div>
-      <div id="gRoomCode" style="font:700 44px/1.1 Fredoka,sans-serif;letter-spacing:.15em;margin:2px 0 6px">----</div>
+      <div id="gRoomCode" style="font:700 44px/1.1 Fredoka,sans-serif;letter-spacing:.15em;margin:2px 0 6px">---</div>
       <div style="display:flex;gap:8px;justify-content:center;margin-bottom:10px"><button class="pill" id="gShare">Code teilen</button><button class="pill" id="gLeave">Raum verlassen</button></div>
       <button class="btn wide" id="gStart">Los geht's!</button>
     </div>
@@ -342,7 +347,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="20";
+window.APP_VERSION="21";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -513,8 +518,8 @@ $("hello").onclick=()=>$("whoBox").classList.add("on");
 
 /* ---------- cat ---------- */
 let catT;
-function pet(e){const c=$("cat");meow(Math.random()<.35);
-  const b=$("bubble");b.textContent=CAT_SAYS[Math.random()*CAT_SAYS.length|0];b.classList.add("on");
+function pet(e){const c=$("cat");const said=meow();
+  const b=$("bubble");b.textContent=said;b.classList.add("on");
   const r=c.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,12,["💕","😽","🐾","🤍","✨"]);
   c.animate([{transform:"rotate(0) scale(1)"},{transform:"rotate(-6deg) scale(1.06,.94)"},{transform:"rotate(6deg) scale(.96,1.05)"},{transform:"rotate(0) scale(1)"}],{duration:500});
   clearTimeout(catT);catT=setTimeout(()=>b.classList.remove("on"),2600)}
@@ -765,44 +770,79 @@ $("testPush").onclick=async()=>{toast("Sende…");const r=await push("😽 Miau,
 
 /* ---------- Tico: Miau, Galerie, Besuche ---------- */
 /* echte Katzengeräusche (28 Aufnahmen, zufällig, keine Wiederholung hintereinander) */
-const TicoSound=(()=>{let ctx=null;const N=28,urls=Array.from({length:N},(_,i)=>"snd/cat"+String(i+1).padStart(2,"0")+".mp3"),buf={},loading={};let bag=[],last=-1;
-  function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}}catch{}}if(ctx&&ctx.state==="suspended")ctx.resume();return ctx}
+const TicoSound=(()=>{let ctx=null,out=null;const N=28,urls=Array.from({length:N},(_,i)=>"snd/cat"+String(i+1).padStart(2,"0")+".mp3"),buf={},loading={};let bag=[],last=-1;
+  const LAB=["Meowii!", "Meooow!", "Meooow!", "Miiiau! 🥺", "Meowwwwwwiiii!", "Mi! 🐾", "Meowii!", "Meowii!", "Meooow!", "Meowii!", "Miiiau! 🥺", "Meowii!", "Mrrrow… 😼", "Meowii!", "Meowii!", "Meowii!", "Mew!", "Mrrrow… 😼", "Meowii!", "Meowii!", "Miiiau! 🥺", "Meooow!", "Meowwwwwwiiii!", "Meowwwwwwiiii!", "Miiiau! 🥺", "Mew!", "Miiiau! 🥺", "Meowii!"];
+  function ac(){if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch{}
+      // weiche Klangkette: sanfter Tiefpass, leichte Höhenabsenkung, Kompressor, ein Hauch Raumhall
+      const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=4200;lp.Q.value=.5;
+      const sh=ctx.createBiquadFilter();sh.type="highshelf";sh.frequency.value=2500;sh.gain.value=-5;
+      const comp=ctx.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.2;
+      const dry=ctx.createGain();dry.gain.value=.8;const wet=ctx.createGain();wet.gain.value=.16;
+      const conv=ctx.createConvolver();const len=Math.floor(ctx.sampleRate*.9),ir=ctx.createBuffer(2,len,ctx.sampleRate);
+      for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}conv.buffer=ir;
+      out=ctx.createGain();out.gain.value=.7;out.connect(lp);lp.connect(sh);sh.connect(comp);comp.connect(dry);comp.connect(conv);conv.connect(wet);dry.connect(ctx.destination);wet.connect(ctx.destination)}catch{}}
+    if(ctx&&ctx.state==="suspended")ctx.resume();return ctx}
   function load(i){if(buf[i]||loading[i])return loading[i];const a=ac();if(!a)return Promise.resolve();
     return loading[i]=fetch(urls[i]).then(r=>r.arrayBuffer()).then(d=>new Promise((ok,no)=>a.decodeAudioData(d,ok,no))).then(b=>{buf[i]=b}).catch(()=>{loading[i]=null})}
   function preload(){for(let i=0;i<N;i++)load(i)}
-  function next(){if(!bag.length){bag=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag[bag.length-1]===last)bag.unshift(bag.pop())}last=bag.pop();return last}
-  function play(i,o={}){const a=ac();if(!a)return;const go=()=>{const s=a.createBufferSource(),g=a.createGain();s.buffer=buf[i];s.playbackRate.value=o.rate||(.94+Math.random()*.14);g.gain.value=o.vol||1;s.connect(g).connect(a.destination);s.start()};
+  // 28 Miaus + 3x Schnurren, zufällig gemischt, nie dasselbe zweimal hintereinander
+  function next(){if(!bag.length){bag=[...Array(N+3).keys()];for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag[bag.length-1]===last)bag.unshift(bag.pop())}last=bag.pop();return last}
+  function play(i,o={}){const a=ac();if(!a)return;const go=()=>{const s=a.createBufferSource(),g=a.createGain(),t=a.currentTime,r=o.rate||(.97+Math.random()*.06),d=buf[i].duration/r,v=o.vol||.9;
+      s.buffer=buf[i];s.playbackRate.value=r;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+Math.max(.05,d-.12));g.gain.linearRampToValueAtTime(0,t+d);
+      s.connect(g).connect(out);s.start(t)};
     if(buf[i])go();else{const p=load(i);p&&p.then(()=>buf[i]&&go())}}
-  return{cat(o){preload();play(next(),o)},
+  function purr(){const a=ac();if(!a)return;const t=a.currentTime,d=1.8,n=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),x=n.getChannelData(0);let l=0;
+    for(let i=0;i<x.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;x[i]=l*3.5}
+    const src=a.createBufferSource();src.buffer=n;const lp=a.createBiquadFilter();lp.type="lowpass";lp.frequency.value=260;
+    const am=a.createGain();am.gain.value=.5;const lfo=a.createOscillator();lfo.frequency.value=24;const lg=a.createGain();lg.gain.value=.5;lfo.connect(lg).connect(am.gain);
+    const env=a.createGain();env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(.9,t+.3);env.gain.setValueAtTime(.9,t+d-.4);env.gain.linearRampToValueAtTime(0,t+d);
+    src.connect(lp).connect(am).connect(env).connect(out);src.start(t);lfo.start(t);src.stop(t+d);lfo.stop(t+d)}
+  return{cat(o){preload();const i=next();if(i>=N){purr();return "Prrrrr… 💕"}play(i,o);return LAB[i]},
     squeak(vol=.12){const a=ac();if(!a)return;const t=a.currentTime;for(let k=0;k<2+(Math.random()*2|0);k++){const st=t+k*.075,o=a.createOscillator(),g=a.createGain(),f=3200+Math.random()*1400;
       o.type="sine";o.frequency.setValueAtTime(f,st);o.frequency.exponentialRampToValueAtTime(f*1.35,st+.025);o.frequency.exponentialRampToValueAtTime(f*.8,st+.06);
       g.gain.setValueAtTime(.0001,st);g.gain.exponentialRampToValueAtTime(vol,st+.008);g.gain.exponentialRampToValueAtTime(.0001,st+.065);o.connect(g).connect(a.destination);o.start(st);o.stop(st+.08)}},
     ctx:ac,preload}})();
 window.TicoSound=TicoSound;
-function meow(){TicoSound.cat()}
+function meow(){return TicoSound.cat()}
 window.meow=meow;
 document.addEventListener("pointerdown",function first(){TicoSound.ctx();TicoSound.preload();document.removeEventListener("pointerdown",first)},{once:true});
 const GAL=[["wave","Was guckst du? 👀"],["paws","Hallo! 👋"],["sit","Tico sitzt brav"],["back","Bauch kraulen?"],["sleep","Schläfchen 💤"],["peek","Kuckuck!"]];
 $("gallery").innerHTML=GAL.map(([f,t])=>`<button data-g="${f}"><img src="img/tico-${f}.svg" alt="${t}" loading="lazy">${t}</button>`).join("");
-$("gallery").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const long=b.dataset.g==="back"||Math.random()<.3;meow(long);
+$("gallery").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const said=meow();
   b.querySelector("img").animate([{transform:"scale(1)"},{transform:"scale(1.12) rotate(-5deg)"},{transform:"scale(1)"}],{duration:450});
-  const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+40,10,["🤍","🐾","✨","💕"]);toast(long?"Meowwwwwwiiii! 🐾":"Meowii! 🐾")};
-// Tico schaut ab und zu vorbei
-const SAYS=["Meowii!","Meowwwwwwiiii!","Meow? 👀","Meowii 🤍","Prrrr…"];
+  const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+40,10,["🤍","🐾","✨","💕"]);toast(said)};
+// Tico kommt vorbei, läuft herum und flieht gemütlich vor deinem Finger – antippen = gefangen
+const SAYS=["Meowii!","Fang mich! 😼","Meow? 👀","Hihi 🐾","Prrrr…"];
+const V={on:false,x:0,y:0,tx:0,ty:0,dir:1,until:0,caught:0,leaving:false,raf:0,px:-999,py:-999,said:0};
 let vT=null;
-function visit(){const v=$("visit");if(document.hidden||$("game").classList.contains("on")||$("sheet").classList.contains("on")){vT=setTimeout(visit,15000);return}
-  const side=["bottom","left","right"][Math.random()*3|0],img=v.querySelector("img");
-  img.src="img/tico-"+(side==="bottom"?"peek":Math.random()<.5?"wave":"paws")+".svg";
-  v.hidden=false;v.className="";v.style.cssText="";
-  const pos=20+Math.random()*50;
-  if(side==="bottom"){Object.assign(v.style,{left:pos+"%",bottom:"calc(70px + env(safe-area-inset-bottom))",transform:"translateY(130%)"})}
-  else if(side==="left"){Object.assign(v.style,{left:"0",top:(25+Math.random()*35)+"%",transform:"translateX(-110%) rotate(20deg)"})}
-  else{Object.assign(v.style,{right:"0",top:(25+Math.random()*35)+"%",transform:"translateX(110%) rotate(-20deg)"})}
-  v.querySelector(".say").textContent=SAYS[Math.random()*SAYS.length|0];
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.transform=side==="bottom"?"translateY(25%)":side==="left"?"translateX(-25%) rotate(12deg)":"translateX(25%) rotate(-12deg)";setTimeout(()=>v.classList.add("on"),500)}));
-  setTimeout(()=>{v.classList.remove("on");v.style.transform=side==="bottom"?"translateY(130%)":side==="left"?"translateX(-110%)":"translateX(110%)";setTimeout(()=>v.hidden=true,700)},5200);
-  vT=setTimeout(visit,25000+Math.random()*35000)}
-$("visit").onclick=e=>{meow(Math.random()<.5);const r=$("visit").getBoundingClientRect();burst(r.left+r.width/2,r.top+30,10,["🤍","🐾","💕"]);$("visit").querySelector(".say").textContent=Math.random()<.5?"Meowwwwwwiiii!":"Meowii!"};
+function vBounds(){return{w:innerWidth,h:innerHeight,top:90,bot:innerHeight-120}}
+function vPick(){const b=vBounds();V.tx=20+Math.random()*(b.w-160);V.ty=b.top+Math.random()*Math.max(40,b.bot-b.top-120)}
+function visit(){const v=$("visit");if(document.hidden||$("game").classList.contains("on")||document.querySelector(".sheet.on,.big.on")){vT=setTimeout(visit,15000);return}
+  const b=vBounds(),fromLeft=Math.random()<.5;V.on=true;V.leaving=false;V.caught=0;V.x=fromLeft?-130:b.w+10;V.y=b.top+60+Math.random()*Math.max(40,b.bot-b.top-200);V.dir=fromLeft?1:-1;
+  vPick();V.until=performance.now()+14000;v.querySelector("img").src="img/tico-"+(Math.random()<.5?"sit":"paws")+".svg";
+  v.hidden=false;v.className="";void v.offsetWidth;v.querySelector(".say").textContent=SAYS[Math.random()*SAYS.length|0];setTimeout(()=>V.on&&v.classList.add("on"),700);
+  cancelAnimationFrame(V.raf);let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;vStep(dt,now);if(V.on)V.raf=requestAnimationFrame(loop)};V.raf=requestAnimationFrame(loop)}
+function vStep(dt,now){const v=$("visit"),b=vBounds();
+  if(!V.leaving&&now>V.until){V.leaving=true;V.tx=V.x<b.w/2?-200:b.w+80;V.ty=V.y;v.classList.remove("on")}
+  const cx=V.x+60,cy=V.y+60,dpx=cx-V.px,dpy=cy-V.py,dp=Math.hypot(dpx,dpy);
+  let speed=70;
+  if(V.caught>now)speed=0;
+  else if(dp<130&&!V.leaving){speed=165;const k=1/(dp||1);V.tx=Math.max(10,Math.min(b.w-130,V.x+dpx*k*120));V.ty=Math.max(b.top,Math.min(b.bot-110,V.y+dpy*k*120));
+    if(now-V.said>1500){V.said=now;v.querySelector(".say").textContent=["Nö! 😹","Fang mich!","Hihi 🐾","Zu langsam! 😼"][Math.random()*4|0];v.classList.add("on")}}
+  const dx=V.tx-V.x,dy=V.ty-V.y,d=Math.hypot(dx,dy);
+  if(d<6&&!V.leaving)vPick();
+  // weiches Abbremsen kurz vor dem Ziel
+  if(speed&&d>1){const sp=speed*Math.min(1,.35+d/90),k=Math.min(1,sp*dt/d);V.x+=dx*k;V.y+=dy*k;if(Math.abs(dx)>2)V.dir=dx>0?1:-1}
+  v.style.transform=`translate3d(${V.x}px,${V.y}px,0)`;v.querySelector("img").style.transform=`scaleX(${V.dir})`;
+  v.classList.toggle("moving",speed>0&&d>2);v.classList.toggle("fast",speed>100);
+  if(V.leaving&&(V.x<-180||V.x>b.w+60)){V.on=false;v.hidden=true;v.className="";vT=setTimeout(visit,25000+Math.random()*35000)}}
+const vTrack=e=>{const p=e.touches?e.touches[0]:e;if(p){V.px=p.clientX;V.py=p.clientY}};
+addEventListener("pointermove",vTrack,{passive:true});addEventListener("touchmove",vTrack,{passive:true});
+addEventListener("pointerdown",e=>{if(!e.target.closest("#visit"))vTrack(e)},{passive:true});
+addEventListener("pointerup",()=>{setTimeout(()=>{V.px=V.py=-999},250)},{passive:true});
+$("visit").addEventListener("pointerdown",e=>{e.stopPropagation();const said=meow();V.caught=performance.now()+1800;V.until=Math.max(V.until,performance.now()+4000);
+  const v=$("visit");v.querySelector(".say").textContent=said;v.classList.add("on");const r=v.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,14,["🤍","🐾","💕","✨"])});
 vT=setTimeout(visit,7000);
 /* ---------- Schnellzugriff & Einstellungen ---------- */
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -820,7 +860,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=20"></script>
-<script src="game.js?v=20"></script>
+<script src="tico3d.js?v=21"></script>
+<script src="game.js?v=21"></script>
 </body>
 </html>

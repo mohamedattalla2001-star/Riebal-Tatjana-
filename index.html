@@ -539,12 +539,12 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="49";
+window.APP_VERSION="50";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href),k="rt_upd_"+j.v,n=+(sessionStorage.getItem(k)||0);if(n>=4)return;sessionStorage.setItem(k,n+1);u.searchParams.set("v",j.v);u.searchParams.set("r",Date.now().toString(36));location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=49"></script>
+<script src="facts.js?v=50"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -1410,7 +1410,8 @@ $("visit").addEventListener("pointerdown",e=>{e.stopPropagation();if(!V.on||V.by
   const v=$("visit");v.querySelector(".say").textContent=said;v.classList.add("on");const r=v.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,14,["🤍","🐾","💕","✨"]);
   setTimeout(()=>v.classList.add("bye"),650);
   setTimeout(()=>{V.on=false;V.bye=false;cancelAnimationFrame(V.raf);v.hidden=true;v.className="";lastTouch=Date.now();clearTimeout(vT);vT=setTimeout(visit,25000+Math.random()*35000)},1050)});
-vT=setTimeout(visit,7000);
+// Tico-Besuche ausgeschaltet (Wunsch): er kommt nicht mehr vorbei
+$("visit").hidden=true;
 /* ---------- Schnellzugriff & Einstellungen ---------- */
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 $("setBtn").onclick=()=>$("setSheet").classList.add("on");
@@ -1427,7 +1428,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=49"></script>
-<script src="game.js?v=49"></script>
+<script src="tico3d.js?v=50"></script>
+<script src="game.js?v=50"></script>
 </body>
 </html>

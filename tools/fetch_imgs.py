@@ -6,7 +6,7 @@ def get(u):
         try:
             return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=40).read()
         except Exception as e:
-            time.sleep(5+i*10)
+            time.sleep(10+i*15)
     raise Exception("fail "+u)
 alltitles=json.load(open("tools/titles.json"))
 titles=[t for t in alltitles if not t.startswith("search:")]
@@ -40,7 +40,7 @@ for t in searches:
             ii=p.get("imageinfo",[{}])[0];fname=p["title"][5:]
             if ii.get("mime") in ("image/jpeg","image/png") and ii.get("width",0)>=400 and fname not in used:
                 res[t]={"src":ii.get("thumburl") or ii["url"],"file":fname};used.add(fname);break
-        time.sleep(6)
+        time.sleep(12)
     except Exception as e: print("SERR",t,e)
 out=dict(old)
 for n,(t,v) in enumerate(sorted(res.items())):
@@ -63,3 +63,4 @@ for n,(t,v) in enumerate(sorted(res.items())):
         print("ERR",t,e)
 json.dump(out,open("img/f/map.json","w"),ensure_ascii=False,indent=0)
 print(len(titles),"titles",len(out),"images")
+# retry 1797497085

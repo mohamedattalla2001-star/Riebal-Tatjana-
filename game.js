@@ -514,7 +514,7 @@ function useSkill(i,dir){const now=performance.now()/1000,t=gameTime();if(!state
     else if(i===1){dash=now+2.2;tone(400,1600,.2,"sine",.12);if(dir){const L=Math.hypot(dir.x,dir.y)||1;mine.tx=Math.max(30,Math.min(W-30,mine.x+dir.x/L*300));mine.ty=Math.max(30,Math.min(H-30,mine.y+dir.y/L*300))}
       for(let k=0;k<8;k++)parts.push({x:mine.x,y:mine.y,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,g:0,l:.5,fade:2,dot:"#b58cff"})}
     else{hp=Math.min(st.maxHp,hp+45);tone(523,784,.25,"triangle",.14);for(let k=0;k<10;k++)parts.push({x:mine.x+(Math.random()-.5)*30,y:mine.y,vx:0,vy:-50-Math.random()*40,g:0,l:1,c:"💚"})}}}
-function openUpgrade(now){const pool=UPG.map((u,i)=>i).sort(()=>Math.random()-.5).slice(0,3);upgOpen={until:now+9,pool};$("gUpT").textContent="⏸ Pause – hält "+UPG_LIFE+" s";
+function openUpgrade(now){const pool=UPG.map((u,i)=>i).filter(i=>!/Skills|Ultimate/.test(UPG[i].n+UPG[i].d)).sort(()=>Math.random()-.5).slice(0,3);upgOpen={until:now+9,pool};$("gUpT").textContent="Hält "+UPG_LIFE+" s";
   $("gUpList").innerHTML=pool.map((k,j)=>`<button data-up="${j}"><i>${UPG[k].e}</i><b>${UPG[k].n}</b><small>${UPG[k].d}</small></button>`).join("");$("gUp").classList.add("on");tone(523,1046,.25,"triangle",.14)}
 function pickUpgrade(j){if(!upgOpen)return;const k=upgOpen.pool[j],t=Math.max(0,gameTime());activeUp.push({k,until:t+UPG_LIFE});recalcStats(t);if(UPG[k].p)UPG[k].p();upgOpen=null;$("gUp").classList.remove("on");banner={txt:UPG[k].e+" "+UPG[k].n,l:1.4};tone(784,1568,.2,"triangle",.14)}
 

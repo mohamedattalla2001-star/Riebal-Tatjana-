@@ -228,6 +228,15 @@ nav .dot.on{display:grid}
 .songcard .sc{flex:1;min-width:0}.songcard b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.songcard span{display:block;font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .songcard em{display:inline-block;font-style:normal;font-size:12px;font-weight:900;margin-top:4px;background:#1ed760;color:#06210f;border-radius:999px;padding:2px 9px}
 .msg.songm{min-width:230px}
+.spcover{position:relative;width:108px;height:108px;flex:none}.spcover img{width:108px;height:108px}
+#spYtBox{position:absolute;inset:0;border-radius:12px;overflow:hidden;opacity:0;pointer-events:none}#spYtBox.on{opacity:1}#spYtBox iframe{width:100%;height:100%}
+#songPv.yt .spcover{width:192px;height:108px}#songPv.yt .spcover img{opacity:0}
+.sppick{display:none;margin-top:10px}#songPv.pick .sppick{display:block}.sphint{font-weight:800;font-size:13px;opacity:.85;margin-bottom:6px}
+.sppick input{width:100%;accent-color:#1ed760}.spsync{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:12px;font-weight:800}
+.spsync button{border:0;border-radius:999px;background:#fff2;color:#fff;font-weight:900;font-size:12px;padding:6px 10px}
+.spsend{display:none;margin-left:12px;border:0;border-radius:999px;background:#1ed760;color:#06210f;font-weight:900;padding:0 18px;height:52px;align-self:center}#songPv.pick .spsend{display:block}
+#songPv .spctl .spsend{width:auto;height:52px;border-radius:999px;background:#1ed760;color:#06210f;font-size:15px;padding:0 18px;white-space:nowrap}
+#spLines p.out{opacity:.25}#spLines p.win{opacity:.6}#spLines p.on{opacity:1;color:#fff;transform:scale(1.02);transform-origin:left}#spLines p{cursor:pointer}
 #songPv{position:fixed;inset:0;z-index:80;display:none;color:#fff;overflow:hidden;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom))}
 #songPv.on{display:flex}
 .spbg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.5) brightness(.55);transform:scale(1.2);z-index:-1}
@@ -504,9 +513,11 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
   <div id="songRes" class="songres"><p class="songhint">Such ein Lied – jedes Lied, das es online gibt. Dein Schatz hört dann 20 Sekunden davon mit Songtext.</p></div>
   <div class="btns"><button type="button" class="btn soft wide" id="songClose">Schließen</button></div></div></div>
 <div id="songPv"><div class="spbg" id="spBg"></div><button class="spx" id="spX" aria-label="Schließen">⌄</button>
-  <div class="sptop"><img id="spArt" alt=""><div class="spmeta"><b id="spT"></b><span id="spA"></span><small id="spFrom"></small></div></div>
-  <div class="spbar"><div class="sptrack"><i id="spProg"></i></div><div class="sptimes"><span id="spCur">0:00</span><span>0:20</span></div></div>
-  <div class="spctl"><button id="spPlay" aria-label="Abspielen">▶</button></div>
+  <div class="sptop"><div class="spcover"><img id="spArt" alt=""><div id="spYtBox"><div id="spYt"></div></div></div><div class="spmeta"><b id="spT"></b><span id="spA"></span><small id="spFrom"></small></div></div>
+  <div class="spbar"><div class="sptrack"><i id="spProg"></i></div><div class="sptimes"><span id="spCur">0:00</span><span id="spEnd">0:20</span></div></div>
+  <div class="sppick" id="spPick"><div class="sphint">👆 Tippe auf eine Textzeile oder schieb den Regler – das sind deine 20 Sekunden</div>
+    <input type="range" id="spRange" min="0" max="200" step="0.5" value="0"><div class="spsync"><button id="spEarly">Text früher</button><span id="spOff">Sync 0,0 s</span><button id="spLate">Text später</button></div></div>
+  <div class="spctl"><button id="spPlay" aria-label="Abspielen">▶</button><button id="spSend" class="spsend">Diese 20 Sek. senden 💌</button></div>
   <div class="splyr" id="spLyr"><div class="splh">Songtext</div><div id="spLines"></div></div>
   <audio id="spAudio" preload="auto" playsinline></audio></div>
 <div class="sheet" id="galSheet"><div class="panel"><h2>🖼️ Unsere Galerie</h2><div class="galgrid" id="galGrid"></div><div class="btns"><button type="button" class="btn wide" id="galClose">Schließen</button></div></div></div>
@@ -527,12 +538,12 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="46";
+window.APP_VERSION="47";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href),k="rt_upd_"+j.v,n=+(sessionStorage.getItem(k)||0);if(n>=4)return;sessionStorage.setItem(k,n+1);u.searchParams.set("v",j.v);u.searchParams.set("r",Date.now().toString(36));location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=46"></script>
+<script src="facts.js?v=47"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -1088,15 +1099,15 @@ $("pvUnstar").onclick=()=>{if(!pvId||!base)return;if(!confirm("Speichern aufhebe
   if(g){g.who=rest;if(!rest.length)saved=saved.filter(x=>x!==g)}renderGal();renderNotes();$("pvUnstar").hidden=true;$("pvStar").hidden=false;toast("Nicht mehr gespeichert")};
 /* ---------- Lieder empfehlen (Suche: iTunes-Katalog, 20-Sekunden-Vorschau, Songtext: LRCLIB) ---------- */
 function songClean(g){if(!g||typeof g!=="object")return null;const S2=x=>String(x||"").slice(0,300),u=x=>/^https:\/\//.test(String(x||""))?String(x):"";
-  const o={id:+g.id||0,t:S2(g.t),a:S2(g.a),al:S2(g.al),art:u(g.art),p:u(g.p),d:+g.d||0};return o.t&&o.p?o:null}
-function songTile(n){const g=n.song||{};return `<button class="songcard" data-song="${esc(n.id)}"><img src="${esc(g.art||"")}" alt="" loading="lazy"><div class="sc"><b>${esc(g.t)}</b><span>${esc(g.a)}</span><em>▶ 20 Sek. anhören</em></div></button>`}
+  const o={id:+g.id||0,t:S2(g.t),a:S2(g.a),al:S2(g.al),art:u(g.art),p:u(g.p),d:+g.d||0,s:Math.max(0,+g.s||0),off:Math.max(-10,Math.min(10,+g.off||0)),yt:/^[\w-]{11}$/.test(String(g.yt||""))?String(g.yt):""};return o.t&&o.p?o:null}
+function songTile(n){const g=n.song||{};return `<button class="songcard" data-song="${esc(n.id)}"><img src="${esc(g.art||"")}" alt="" loading="lazy"><div class="sc"><b>${esc(g.t)}</b><span>${esc(g.a)}</span><em>▶ 20 Sek. ab ${fmtS(g.s||0)}</em></div></button>`}
 function jsonp(url){return new Promise((ok,no)=>{const cb="itcb"+Math.random().toString(36).slice(2),sc=document.createElement("script");const to=setTimeout(()=>{cleanup();no(new Error("timeout"))},12000);
   function cleanup(){clearTimeout(to);delete window[cb];sc.remove()}window[cb]=d=>{cleanup();ok(d)};sc.onerror=()=>{cleanup();no(new Error("net"))};sc.src=url+"&callback="+cb;document.head.appendChild(sc)})}
 let songList=[],preAud=null,preId=null;
 async function songSearch(q){q=q.trim();if(!q)return;const box=$("songRes");box.innerHTML='<p class="songhint">Suche… 🎧</p>';
   try{const d=await jsonp("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&entity=song&limit=30&country=AT");
     songList=(d.results||[]).filter(r=>r.previewUrl).map(r=>({id:r.trackId,t:r.trackName,a:r.artistName,al:r.collectionName||"",art:(r.artworkUrl100||"").replace("100x100bb","600x600bb"),p:r.previewUrl,d:Math.round((r.trackTimeMillis||0)/1000)}));
-    box.innerHTML=songList.length?songList.map((g,i)=>`<div class="srow"><img src="${esc(g.art.replace("600x600bb","120x120bb"))}" alt="" loading="lazy"><div class="si"><b>${esc(g.t)}</b><span>${esc(g.a)}</span></div><button class="pre" data-pre="${i}">▶</button><button class="snd" data-snd="${i}">Senden 💌</button></div>`).join(""):'<p class="songhint">Nichts gefunden 😿 – probier einen anderen Namen.</p>'}
+    box.innerHTML=songList.length?songList.map((g,i)=>`<div class="srow"><img src="${esc(g.art.replace("600x600bb","120x120bb"))}" alt="" loading="lazy"><div class="si"><b>${esc(g.t)}</b><span>${esc(g.a)}</span></div><button class="pre" data-pre="${i}">▶</button><button class="snd" data-snd="${i}">Wählen 💌</button></div>`).join(""):'<p class="songhint">Nichts gefunden 😿 – probier einen anderen Namen.</p>'}
   catch(e){box.innerHTML='<p class="songhint">Suche gerade nicht möglich – Internet prüfen.</p>'}}
 function stopPre(){if(preAud){preAud.pause();preAud=null}document.querySelectorAll(".srow .pre").forEach(b=>b.textContent="▶");preId=null}
 $("songBtn").onclick=()=>{if(!me)return $("whoBox").classList.add("on");$("songSheet").classList.add("on");setTimeout(()=>$("songQ").focus(),250)};
@@ -1104,35 +1115,72 @@ $("songClose").onclick=()=>{stopPre();$("songSheet").classList.remove("on")};
 $("songForm").onsubmit=e=>{e.preventDefault();$("songQ").blur();songSearch($("songQ").value)};
 $("songRes").onclick=async e=>{const pb=e.target.closest("[data-pre]"),sb=e.target.closest("[data-snd]");
   if(pb){const i=+pb.dataset.pre;if(preId===i){stopPre();return}stopPre();preAud=new Audio(songList[i].p);preAud.play().catch(()=>{});preId=i;pb.textContent="⏸";const a=preAud;setTimeout(()=>{if(preAud===a)stopPre()},20000);return}
-  if(sb){const g=songList[+sb.dataset.snd];if(!g)return;stopPre();$("songSheet").classList.remove("on");stickBottom=true;
-    await addNote({text:"🎵 "+g.t+" – "+g.a,song:g,by:me,created:Date.now()});yay("Lied an "+other()+" geschickt 🎵")}};
-// Player
-const SP={aud:null,raf:0,lines:[],note:null};
+  if(sb){const g=songList[+sb.dataset.snd];if(!g)return;stopPre();$("songSheet").classList.remove("on");openSongUI(Object.assign({},g),true,"")}};
+// ===== Player: volle Lieder über YouTube (eigene 20-Sek.-Stelle), Songtext synchron (LRCLIB) =====
+const ytUrl=()=>PUSH_URL.replace(/\/?$/,"/")+"yt";
+const SP={g:null,lines:[],synced:false,yt:null,ytReady:false,cands:[],ci:0,s:0,off:0,pick:false,timer:0,aud:null,mode:"yt",userScroll:false,dur:0};
 function fmtS(x){x=Math.max(0,Math.floor(x));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")}
-async function loadLyrics(g){const box=$("spLines");box.innerHTML='<p class="on" style="opacity:.6">Songtext wird geladen…</p>';
-  const strip=t=>t.replace(/\[\d+:\d+(?:\.\d+)?\]\s?/g,"");
+let ytLoading=null;function ytApi(){if(window.YT&&YT.Player)return Promise.resolve();if(ytLoading)return ytLoading;
+  ytLoading=new Promise(ok=>{window.onYouTubeIframeAPIReady=()=>ok();const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.appendChild(sc)});return ytLoading}
+async function ytFind(g){try{const r=await fetch(ytUrl()+"?q="+encodeURIComponent(g.a+" "+g.t)+"&d="+(g.d||""));const j=await r.json();return(j&&j.items)||[]}catch{return[]}}
+async function loadLyrics(g){const box=$("spLines");box.innerHTML='<p class="on" style="opacity:.6">Songtext wird geladen…</p>';SP.lines=[];SP.synced=false;
   try{let j=null;const qs="track_name="+encodeURIComponent(g.t)+"&artist_name="+encodeURIComponent(g.a);
     try{const r=await fetch("https://lrclib.net/api/get?"+qs+"&album_name="+encodeURIComponent(g.al||"")+"&duration="+(g.d||""));if(r.ok)j=await r.json()}catch{}
-    if(!j||(!j.plainLyrics&&!j.syncedLyrics)){const r=await fetch("https://lrclib.net/api/search?"+qs);const arr=r.ok?await r.json():[];j=arr.find(x=>x.plainLyrics||x.syncedLyrics)||null}
-    if(SP.note!==g)return;
-    if(!j){box.innerHTML='<p class="on" style="opacity:.7">Für dieses Lied gibt es leider keinen Songtext 🎶</p>';SP.lines=[];return}
-    if(j.instrumental){box.innerHTML='<p class="on">♪ Instrumental ♪</p>';SP.lines=[];return}
-    const txt=j.plainLyrics||strip(j.syncedLyrics||"");SP.lines=txt.split("\n");
-    box.innerHTML=SP.lines.map(l=>l.trim()?`<p>${esc(l)}</p>`:'<p class="gap"></p>').join("")}
+    if(!j||!j.syncedLyrics){const r=await fetch("https://lrclib.net/api/search?"+qs);const arr=r.ok?await r.json():[];
+      const best=arr.filter(x=>x.syncedLyrics).sort((x,y)=>Math.abs((x.duration||0)-(g.d||0))-Math.abs((y.duration||0)-(g.d||0)))[0];j=best||j||arr.find(x=>x.plainLyrics)||null}
+    if(SP.g!==g)return;
+    if(!j){box.innerHTML='<p class="on" style="opacity:.7">Für dieses Lied gibt es leider keinen Songtext 🎶</p>';return}
+    if(j.instrumental){box.innerHTML='<p class="on">♪ Instrumental ♪</p>';return}
+    if(j.syncedLyrics){SP.synced=true;SP.lines=j.syncedLyrics.split("\n").map(l=>{const m=l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s?(.*)$/);return m?{t:+m[1]*60+ +m[2],x:m[3]}:null}).filter(Boolean)}
+    else SP.lines=(j.plainLyrics||"").split("\n").map(x=>({t:-1,x}));
+    box.innerHTML=SP.lines.map((l,i)=>l.x.trim()?`<p data-i="${i}">${esc(l.x)}</p>`:'<p class="gap"></p>').join("");markLyrics(SP.s)}
   catch(e){box.innerHTML='<p class="on" style="opacity:.7">Songtext gerade nicht verfügbar</p>'}}
-function openSong(n){const g=n.song;if(!g)return;SP.note=g;$("songPv").classList.add("on");$("spBg").style.backgroundImage=`url("${g.art}")`;$("spArt").src=g.art;$("spT").textContent=g.t;$("spA").textContent=g.a;
-  $("spFrom").textContent=(n.by===me?"Du hast es "+other():n.by+" hat es dir")+" empfohlen 💌";$("spLyr").scrollTop=0;loadLyrics(g);
-  const a=$("spAudio");a.src=g.p;a.currentTime=0;$("spProg").style.width="0%";$("spCur").textContent="0:00";playSong()}
-function playSong(){const a=$("spAudio");if(a.currentTime>=20)a.currentTime=0;a.play().then(()=>{$("spPlay").textContent="⏸"}).catch(()=>{$("spPlay").textContent="▶"});
-  cancelAnimationFrame(SP.raf);const tick=()=>{const t=a.currentTime;if(t>=20){a.pause();$("spPlay").textContent="↺";}
-    $("spProg").style.width=Math.min(100,t/20*100)+"%";$("spCur").textContent=fmtS(Math.min(20,t));
-    // Songtext läuft während der 20 Sekunden sanft mit
-    const ly=$("spLyr"),ps=[...$("spLines").querySelectorAll("p:not(.gap)")];if(ps.length&&!a.paused){const k=Math.min(ps.length-1,Math.floor(t/20*Math.min(ps.length,8)));ps.forEach((p,i)=>p.classList.toggle("on",i===k));
-      const el=ps[k];if(el&&!SP.userScroll)ly.scrollTop=Math.max(0,el.offsetTop-ly.offsetTop-ly.clientHeight*.3)}
-    if(!a.paused)SP.raf=requestAnimationFrame(tick)};SP.raf=requestAnimationFrame(tick)}
-$("spPlay").onclick=()=>{const a=$("spAudio");if(a.paused)playSong();else{a.pause();$("spPlay").textContent="▶"}};
-$("spX").onclick=()=>{$("spAudio").pause();cancelAnimationFrame(SP.raf);$("songPv").classList.remove("on");SP.note=null;SP.userScroll=false};
-$("spLyr").addEventListener("touchstart",()=>{SP.userScroll=true},{passive:true});
+function curLine(t){let k=-1;for(let i=0;i<SP.lines.length;i++){if(SP.lines[i].t<0)break;if(SP.lines[i].t+SP.off<=t+.05)k=i;else break}return k}
+function markLyrics(t,scroll){if(!SP.synced)return;const ps=$("spLines").querySelectorAll("p[data-i]"),k=curLine(t);
+  ps.forEach(p=>{const i=+p.dataset.i,lt=SP.lines[i].t+SP.off;p.classList.toggle("on",i===k);p.classList.toggle("win",lt>=SP.s-.5&&lt<SP.s+20);p.classList.toggle("out",lt<SP.s-.5||lt>=SP.s+20)});
+  if(scroll!==false&&!SP.userScroll){const el=$("spLines").querySelector(`p[data-i="${Math.max(0,k)}"]`)||$("spLines").querySelector("p.win");const ly=$("spLyr");if(el)ly.scrollTop=Math.max(0,el.offsetTop-ly.offsetTop-ly.clientHeight*.32)}}
+function now2(){return SP.mode==="yt"?(SP.yt&&SP.ytReady&&SP.yt.getCurrentTime?SP.yt.getCurrentTime():SP.s):($("spAudio").currentTime||0)}
+function setStart(v,seek){SP.s=Math.max(0,Math.min(Math.max(0,SP.dur-20),v));$("spRange").value=SP.s;$("spCur").textContent=fmtS(SP.s);$("spEnd").textContent=fmtS(SP.s+20);markLyrics(SP.s);
+  if(seek&&SP.mode==="yt"&&SP.ytReady){SP.yt.seekTo(SP.s,true)}}
+function stopTimer(){clearInterval(SP.timer);SP.timer=0}
+function tick(){const t=now2(),rel=t-SP.s;$("spProg").style.width=Math.max(0,Math.min(100,rel/20*100))+"%";$("spCur").textContent=fmtS(Math.max(SP.s,Math.min(SP.s+20,t)));markLyrics(t);
+  if(rel>=20){pauseSong();$("spPlay").textContent="↺"}}
+function playing(){return SP.mode==="yt"?(SP.yt&&SP.ytReady&&SP.yt.getPlayerState&&SP.yt.getPlayerState()===1):!$("spAudio").paused}
+function playSong(){SP.userScroll=false;const t=now2();
+  if(SP.mode==="yt"){if(!SP.ytReady)return;if(t<SP.s-.3||t>=SP.s+19.8)SP.yt.seekTo(SP.s,true);SP.yt.unMute&&SP.yt.unMute();SP.yt.playVideo()}
+  else{const a=$("spAudio");if(a.currentTime>=20)a.currentTime=0;a.play().catch(()=>{})}
+  $("spPlay").textContent="⏸";stopTimer();SP.timer=setInterval(tick,100)}
+function pauseSong(){if(SP.mode==="yt"){SP.ytReady&&SP.yt.pauseVideo()}else $("spAudio").pause();$("spPlay").textContent="▶";stopTimer()}
+function useYtCand(){const c=SP.cands[SP.ci];if(!c){toPreview();return}SP.dur=c.len||SP.g.d||200;$("spRange").max=Math.max(0,SP.dur-20);
+  $("songPv").classList.add("yt");$("spYtBox").classList.add("on");SP.ytReady=false;
+  ytApi().then(()=>{if(!SP.g)return;if(SP.yt){SP.yt.cueVideoById({videoId:c.id,startSeconds:SP.s});SP.ytReady=true;return}
+    SP.yt=new YT.Player("spYt",{videoId:c.id,width:192,height:108,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0,modestbranding:1,fs:0,start:Math.floor(SP.s)},
+      events:{onReady:()=>{SP.ytReady=true;SP.yt.seekTo(SP.s,true);SP.yt.pauseVideo&&setTimeout(()=>{if(!SP.timer)SP.yt.pauseVideo()},400)},
+        onStateChange:e=>{if(e.data===1&&!SP.timer){$("spPlay").textContent="⏸";SP.timer=setInterval(tick,100)}if(e.data===0)pauseSong()},
+        onError:()=>{SP.ci++;SP.ytReady=false;if(SP.cands[SP.ci]){SP.yt.cueVideoById({videoId:SP.cands[SP.ci].id,startSeconds:SP.s});SP.ytReady=true}else toPreview()}}})})}
+function toPreview(){SP.mode="pre";$("songPv").classList.remove("yt");$("spYtBox").classList.remove("on");SP.dur=30;$("spRange").max=10;if(SP.s>10)setStart(0);
+  const a=$("spAudio");a.src=SP.g.p;$("spFrom").textContent=SP.pick?"Nur Hörprobe verfügbar – wähl deine Stelle darin":$("spFrom").textContent;
+  // Bei der Hörprobe ist die Position im Lied unbekannt → Songtext nur ungefähr
+  SP.synced=false;$("spLines").querySelectorAll("p").forEach(p=>p.classList.remove("on","win","out"))}
+async function openSongUI(g,pick,from){SP.g=g;SP.pick=pick;SP.s=+g.s||0;SP.off=+g.off||0;SP.mode="yt";SP.cands=[];SP.ci=0;SP.dur=g.d||200;stopTimer();
+  const pv=$("songPv");pv.classList.add("on");pv.classList.toggle("pick",!!pick);pv.classList.remove("yt");$("spYtBox").classList.remove("on");
+  $("spBg").style.backgroundImage=`url("${g.art}")`;$("spArt").src=g.art;$("spT").textContent=g.t;$("spA").textContent=g.a;$("spFrom").textContent=from||"";
+  $("spOff").textContent="Sync "+SP.off.toFixed(1).replace(".",",")+" s";$("spRange").max=Math.max(0,SP.dur-20);setStart(SP.s);$("spProg").style.width="0%";$("spPlay").textContent="▶";$("spLyr").scrollTop=0;
+  loadLyrics(g);
+  if(g.yt){SP.cands=[{id:g.yt,len:g.d}];useYtCand()}
+  else if(pick){$("spFrom").textContent="Suche das ganze Lied…";SP.cands=await ytFind(g);if(SP.g!==g)return;$("spFrom").textContent=SP.cands.length?"Wähle deine 20 Sekunden 🎧":"Nur Hörprobe verfügbar";SP.cands.length?useYtCand():toPreview()}
+  else toPreview()}
+function openSong(n){const g=n.song;if(!g)return;openSongUI(g,false,(n.by===me?"Du hast es "+other():n.by+" hat es dir")+" empfohlen 💌")}
+function closeSong(){pauseSong();try{SP.yt&&SP.yt.destroy()}catch{}SP.yt=null;SP.ytReady=false;$("spYtBox").innerHTML='<div id="spYt"></div>';$("songPv").classList.remove("on","pick","yt");SP.g=null}
+$("spPlay").onclick=()=>{playing()?pauseSong():playSong()};
+$("spX").onclick=closeSong;
+$("spRange").oninput=e=>{pauseSong();setStart(+e.target.value,true)};
+$("spLines").onclick=e=>{const p=e.target.closest("p[data-i]");if(!p||!SP.pick||!SP.synced)return;pauseSong();setStart(SP.lines[+p.dataset.i].t+SP.off-.4,true);SP.userScroll=false;playSong()};
+$("spEarly").onclick=()=>{SP.off=Math.round((SP.off-.3)*10)/10;$("spOff").textContent="Sync "+SP.off.toFixed(1).replace(".",",")+" s";markLyrics(now2())};
+$("spLate").onclick=()=>{SP.off=Math.round((SP.off+.3)*10)/10;$("spOff").textContent="Sync "+SP.off.toFixed(1).replace(".",",")+" s";markLyrics(now2())};
+$("spSend").onclick=async()=>{const g=Object.assign({},SP.g,{s:Math.round(SP.s*10)/10,off:SP.off,yt:SP.mode==="yt"&&SP.cands[SP.ci]?SP.cands[SP.ci].id:""});closeSong();stickBottom=true;
+  await addNote({text:"🎵 "+g.t+" – "+g.a,song:g,by:me,created:Date.now()});yay("Lied an "+other()+" geschickt 🎵")};
+$("spLyr").addEventListener("touchstart",()=>{SP.userScroll=true;setTimeout(()=>SP.userScroll=false,4000)},{passive:true});
 $("notes").addEventListener("click",e=>{const b=e.target.closest("[data-song]");if(!b)return;const n=notes.find(x=>x.id===b.dataset.song);if(n)openSong(n)});
 async function sendNote(t){t=t.trim().slice(0,200);if(!t)return;stickBottom=true;if(!me)return $("whoBox").classList.add("on");$("noteIn").value="";await addNote({text:t,by:me,created:Date.now()})}
 function snapTile(n){const v=n.kind==="video",ic=v?"🎬":"📷",mine=n.by===me,sv=saved.find(g=>g.img===n.img);
@@ -1373,7 +1421,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=46"></script>
-<script src="game.js?v=46"></script>
+<script src="tico3d.js?v=47"></script>
+<script src="game.js?v=47"></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 /* Katzen-Rettung – 2 Spieler online (Firebase), Tico beschützen */
 (function(){
-const W=1600,H=2200,CX=800,CY=1100,DUR=1200,HEARTS=6,BONK=36,PAUSE=10;let mbDead=false,BOSS_HP=45,MB_HP=25,KILL_GOAL=200,MB_KILLS=100;
+const W=2400,H=2400,CX=1200,CY=1200,DUR=36000,HEARTS=6,BONK=36,PAUSE=10;let mbDead=false,BOSS_HP=45,MB_HP=25,KILL_GOAL=200,MB_KILLS=100;
 // Level: mehr Ratten nötig, schnellere Ratten, stärkere Bosse, mehr Bosse mit Fähigkeiten
-const LEVELS=[{goal:150,spd:1,hpM:1,eb:[]},{goal:200,spd:1.08,hpM:1.15,eb:["gift"]},{goal:250,spd:1.15,hpM:1.3,eb:["blitz","gift"],rage:1},
-  {goal:300,spd:1.22,hpM:1.5,eb:["gift","blitz","brut"],rage:1},{goal:350,spd:1.3,hpM:1.8,eb:["blitz","brut","gift","blitz"],rage:1}];
+const LEVELS=[{goal:150,spd:1,hpM:1,eb:["gift"],nm:"Leicht"},{goal:200,spd:1.08,hpM:1.15,eb:["blitz"],nm:"Normal"},{goal:250,spd:1.15,hpM:1.3,eb:["brut"],rage:1,nm:"Schwer"},
+  {goal:300,spd:1.22,hpM:1.5,eb:["blitz"],rage:1,nm:"Profi"},{goal:350,spd:1.3,hpM:1.8,eb:["brut"],rage:1,nm:"Albtraum"}];
 const LVN=()=>Math.max(1,Math.min(LEVELS.length,+(state&&state.lvl)||1)),LV=()=>LEVELS[LVN()-1];
 function applyLevel(){const L=LV();KILL_GOAL=L.goal;MB_KILLS=Math.round(L.goal*.35);BOSS_HP=Math.round(45*L.hpM);MB_HP=Math.round(25*L.hpM)}
 const bestLvl=()=>{try{return Math.max(1,+localStorage.getItem("rt_tico_lvl")||1)}catch(e){return 1}};
@@ -21,7 +21,7 @@ function ebMax(i){return Math.round(EBT[ebList()[i]].hp*LV().hpM)}
 function ebHP(i,t){return Math.max(0,Math.min(ebMax(i),ebMax(i)-ebHits(i)+ebHeal(i,t)))}
 function ebAlive(i,t){return t>=ebAt(i)&&ebHits(i)<ebMax(i)+ebHeal(i,t)}
 function ebShield(i,t){return ebList()[i]==="brut"&&((t-ebAt(i))%9)>6}
-function ebPos(i,t){const T0=ticoPos(),ty=ebList()[i],B=EBT[ty],e=t-ebAt(i);let a=(ebAng[i]||0)+e*.15,d=Math.max(B.minD,360-B.ap*e+7*ebHits(i));
+function ebPos(i,t){if(BS["e"+i])return{x:BS["e"+i].x,y:BS["e"+i].y,d:999};const T0=ticoPos(),ty=ebList()[i],B=EBT[ty],e=t-ebAt(i);let a=(ebAng[i]||0)+e*.15,d=Math.max(B.minD,360-B.ap*e+7*ebHits(i));
   if(ty==="blitz"){a=(ebAng[i]||0)+Math.floor(e/6)*1.9+e*.08}
   return{x:Math.max(40,Math.min(W-40,T0.x+Math.cos(a)*d)),y:Math.max(40,Math.min(H-40,T0.y+Math.sin(a)*d*.9)),d}}
 const BOSS_T=1e9,MB_T=1e9,MISSION_T=0,MISSION_END=1e9;// (alte Namen, nicht mehr zeitgesteuert)
@@ -56,28 +56,58 @@ function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math
 const RTYPE=[{hp:1,sp:1,sc:1.3,n:"Ratte"},{hp:3,sp:.7,sc:1.5,n:"Panzerratte"},{hp:1,sp:1.55,sc:1.05,n:"Flitzer"},{hp:2,sp:.8,sc:1.35,n:"Spuckratte"},{hp:2,sp:.95,sc:1.4,n:"Jäger"},{hp:1,sp:1.15,sc:1.2,n:"Bomber"}];
 let mbAng=0,houseSeq=[0,3,6];
 function makeRats(seed){const r=rng(seed),out=[];let t=2.5,i=0;const r2=rng(seed+7);bossAng=r2()*Math.PI*2;mbAng=r2()*Math.PI*2;houseSeq=pickHouses(r2);ebAng=[0,1,2,3,4].map(()=>r2()*Math.PI*2);
-  while(t<DUR){const ang=r()*Math.PI*2,roll=r();let ty=0;
-    if(t>10&&roll<.17)ty=2;else if(t>20&&roll<.32)ty=1;else if(t>32&&roll<.44)ty=3;else if(t>45&&roll<.57)ty=4;else if(t>60&&roll<.67)ty=5;
-    const sp=(Math.min(155,60+i*.6)+r()*16)*RTYPE[ty].sp;
-    out.push({id:i,s:t,ang,sp,wig:r()*6,ty,hp:RTYPE[ty].hp,x:null,y:null,gone:false,hold:0,fuse:0});
-    t+=Math.max(.38,1.25-t*.004)+r()*.35;i++}
   return out}
 const SAFE_N=3;// so viele Sicherheitsplätze nacheinander
 const HOUSES=[[170,200],[CX,150],[W-170,200],[W-150,CY],[W-170,H-200],[CX,H-150],[170,H-200],[150,CY]];
 function pickHouses(r){const out=[];let last=null;for(let k=0;k<SAFE_N;k++){let best=0,bs=-1;for(let j=0;j<HOUSES.length;j++){if(out.includes(j))continue;const d=last===null?1:Math.hypot(HOUSES[j][0]-HOUSES[last][0],HOUSES[j][1]-HOUSES[last][1]);const sc=d*(.6+r()*.8);if(sc>bs){bs=sc;best=j}}out.push(best);last=best}return out}
-const SV=()=>+(state&&state.saved)||0,safeDone=()=>SV()>=SAFE_N;
-const OBS=(()=>{const r=rng(4242),out=[];
-  const hitsPath=(x,y,w,h,m)=>{for(const [hx,hy] of HOUSES)for(let k=0;k<=40;k++){const px=CX+(hx-CX)*k/40,py=CY+(hy-CY)*k/40;if(px>x-m&&px<x+w+m&&py>y-m&&py<y+h+m)return true}return false};
-  const ok=(x,y,w,h,m)=>{if(x<50||y<50||x+w>W-50||y+h>H-50)return false;const cx0=x+w/2,cy0=y+h/2,rr=Math.hypot(w,h)/2;if(Math.hypot(cx0-CX,cy0-CY)<rr+210)return false;
-    if(HOUSES.some(([hx,hy])=>Math.hypot(cx0-hx,cy0-hy)<rr+110))return false;if(hitsPath(x,y,w,h,m))return false;
-    return !out.some(o=>x<o.x+o.w+m&&x+w>o.x-m&&y<o.y+o.h+m&&y+h>o.y-m)};
-  for(let k=0;k<400&&out.filter(o=>o.k==="b").length<20;k++){const w=100+Math.floor(r()*5)*20,h=100+Math.floor(r()*5)*20,x=Math.round(60+r()*(W-120-w)),y=Math.round(60+r()*(H-120-h)),z=55+Math.floor(r()*4)*15;
-    if(ok(x,y,w,h,60)){out.push({x,y,w,h,z,k:"b",c:Math.floor(r()*4)});
-      // Kisten als Treppe daneben
-      const side=Math.floor(r()*4),cs=44,cx1=side===0?x-cs:side===1?x+w:x+r()*(w-cs),cy1=side===2?y-cs:side===3?y+h:y+r()*(h-cs);
-      out.push({x:Math.round(cx1),y:Math.round(cy1),w:cs,h:cs,z:30,k:"c"})}}
-  for(let k=0;k<500&&out.filter(o=>o.k==="c").length<55;k++){const s0=36+Math.floor(r()*3)*8,x=Math.round(60+r()*(W-120)),y=Math.round(60+r()*(H-120)),z=r()<.3?52:28;if(ok(x,y,s0,s0,26))out.push({x,y,w:s0,h:s0,z,k:"c"})}
-  return out})();
+const SV=()=>+(state&&state.saved)||0,safeDone=()=>true;
+// Stadt: 12×12 Raster; jedes Feld ein Haus (Dächer zum Springen) oder ein freier Platz
+const CELL=200,NC=12;
+const CITY=(()=>{const r=rng(4242),out=[],plaza=new Set(),ar=[];const key=(i,j)=>i+","+j;
+  for(const [i,j] of [[5,5],[5,6],[6,5],[6,6]])plaza.add(key(i,j));// Start in der Mitte
+  // 3 Boss-Plätze (je 2×2 Felder) + 9 Kampf-Plätze (je 1 Feld)
+  const bossC=[[1,1],[9,2],[5,9]];bossC.forEach(([i,j],k)=>{for(const [a,b2] of [[0,0],[1,0],[0,1],[1,1]])plaza.add(key(i+a,j+b2));ar.push({x:(i+1)*CELL,y:(j+1)*CELL,r:230,k:"b"+(k+1)})});
+  const gangC=[[3,3],[8,4],[2,6],[10,7],[7,8],[3,10],[9,10],[6,2],[1,8]];gangC.forEach(([i,j],k)=>{plaza.add(key(i,j));ar.push({x:i*CELL+CELL/2,y:j*CELL+CELL/2,r:130,k:"g",n:k})});
+  for(let i=0;i<NC;i++)for(let j=0;j<NC;j++){if(plaza.has(key(i,j)))continue;const x0=i*CELL,y0=j*CELL;
+    if(r()<.12){// zwei kleine Häuser
+      const z1=40+Math.floor(r()*5)*20,z2=40+Math.floor(r()*5)*20;out.push({x:x0+28,y:y0+28,w:66,h:144,z:z1,k:"b",c:Math.floor(r()*4)});out.push({x:x0+106,y:y0+28,w:66,h:144,z:z2,k:"b",c:Math.floor(r()*4)})}
+    else{const w=118+Math.floor(r()*4)*14,h=118+Math.floor(r()*4)*14,x=Math.round(x0+(CELL-w)/2+(r()-.5)*16),y=Math.round(y0+(CELL-h)/2+(r()-.5)*16),z=40+Math.floor(r()*8)*20;
+      out.push({x,y,w,h,z,k:"b",c:Math.floor(r()*4)});
+      if(z>=100&&r()<.55){const side=Math.floor(r()*4),cs=40,cx1=side===0?x-cs:side===1?x+w:x+w/2-cs/2,cy1=side===2?y-cs:side===3?y+h:y+h/2-cs/2;out.push({x:Math.round(cx1),y:Math.round(cy1),w:cs,h:cs,z:34,k:"c"})}}}
+  // Fische: auf Dächern (oft hoch) und ein paar auf der Straße
+  const fish=[];const bl=out.filter(o=>o.k==="b");for(let k=0;k<200&&fish.length<34;k++){const o=bl[Math.floor(r()*bl.length)];if(fish.some(f=>f.o===o))continue;fish.push({o,x:o.x+o.w/2,y:o.y+o.h/2,z:o.z})}
+  for(let k=0;k<8;k++){const i=Math.floor(r()*NC),j=Math.floor(r()*NC);fish.push({x:i*CELL+(r()<.5?6:CELL-6),y:j*CELL+CELL/2,z:0})}
+  return{obs:out,ar,fish:fish.map(f=>({x:Math.round(f.x),y:Math.round(f.y),z:f.z}))}})();
+const OBS=CITY.obs,ARENAS=CITY.ar,FISH=CITY.fish;
+const arAt=i=>state&&state.ar&&state.ar[i]!==undefined?+state.ar[i]:null;
+let arSpawned={},arDoneFx={},BS={},fishFx={};
+function arenaRats(i,t0){const A=ARENAS[i],r=rng(9000+i*31+(state?state.seed:0)),out=[],L=LV();let n=A.k==="g"?Math.round((6+A.n*.6)*(.8+.25*LVN())):A.k==="b3"?10:5;
+  for(let k=0;k<n;k++){const roll=r();let ty=0;if(roll<.18)ty=2;else if(roll<.34)ty=1;else if(A.n>1&&roll<.46)ty=3;else if(A.n>3&&roll<.58)ty=4;else if(A.n>5&&roll<.66)ty=5;
+    const a=r()*Math.PI*2,d=A.r+60+r()*80;out.push({id:10000+i*100+k,s:t0+.6+k*.5,ang:a,sp:(80+r()*30)*RTYPE[ty].sp,wig:r()*6,ty,hp:Math.max(1,Math.round(RTYPE[ty].hp*(L.hpM>1.2?2:1))),x:A.x+Math.cos(a)*d,y:A.y+Math.sin(a)*d,gone:false,hold:0,fuse:0,ar:i})}
+  for(const rt of out)solid(rt,0,14);return out}
+function arenaDone(i){const A=ARENAS[i];if(arAt(i)===null)return false;
+  if(A.k==="b1")return mbDead||(state.mbAt&&mbHP()<=0);if(A.k==="b2")return ebHits(0)>=ebMax(0)+ebHeal(0,gameTime());if(A.k==="b3")return bossDead;
+  return rats.filter(rt=>rt.ar===i).every(rt=>isKilled(rt.id)||rt.gone)}
+const arLocked=i=>ARENAS[i].k==="b3"&&!(arenaDone(ARENAS.findIndex(a=>a.k==="b1"))&&arenaDone(ARENAS.findIndex(a=>a.k==="b2")));
+// Bosse laufen auf ihrem Platz der nächsten Katze hinterher
+function bossChase(key,A,sp,dt){const b=BS[key]||(BS[key]={x:A.x,y:A.y});let best=null,bd=1e9;const ppl=[{x:mine.x,y:mine.y,z:mine.z,ok:!ko}];if(partnerOnline())ppl.push({x:their.x,y:their.y,z:their.z||0,ok:!their.ko});
+  for(const p of ppl){if(!p.ok||p.z>40)continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd&&Math.hypot(p.x-A.x,p.y-A.y)<A.r+260){bd=d;best=p}}
+  const tx=best?best.x:A.x,ty=best?best.y:A.y,dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);if(d>(best?55:4)){b.x+=dx/d*sp*dt;b.y+=dy/d*sp*dt}
+  const ox=b.x-A.x,oy=b.y-A.y,od=Math.hypot(ox,oy);if(od>A.r+60){b.x=A.x+ox/od*(A.r+60);b.y=A.y+oy/od*(A.r+60)}return b}
+function stepArenas(t,now,dt){
+  ARENAS.forEach((A,i)=>{const t0=arAt(i);
+    if(t0===null){if(!ko&&!arLocked(i)&&Math.hypot(mine.x-A.x,mine.y-A.y)<A.r&&mine.z<60){const tt=+t.toFixed(2);state.ar=Object.assign({},state.ar,{[i]:tt});upd({["ar."+i]:tt});
+        if(A.k==="b1"){state.mbAt=tt+1;upd({mbAt:tt+1})}else if(A.k==="b2"){state.eb=Object.assign({},state.eb,{0:tt+1});upd({"eb.0":tt+1})}else if(A.k==="b3"){state.bossAt=tt+2;upd({bossAt:tt+2})}
+        banner={txt:A.k==="g"?"⚔️ Hinterhalt! Ratten-Bande!":A.k==="b3"?"FINALE: RATTENKÖNIG":"👹 BOSSKAMPF!",l:2,boss:1};shake=.4;tone(90,40,.6,"sawtooth",.16)}
+      else if(arLocked(i)&&Math.hypot(mine.x-A.x,mine.y-A.y)<A.r&&now>(arDoneFx.lk||0)){arDoneFx.lk=now+4;banner={txt:"🔒 Erst die 2 anderen Bosse besiegen",l:1.6}}
+      return}
+    if(!arSpawned[i]){arSpawned[i]=1;rats.push(...arenaRats(i,t0))}
+    if(A.k==="b1"&&mbAlive(t))bossChase("mb",A,72,dt);if(A.k==="b2"&&ebAlive(0,t))bossChase("e0",A,ebList()[0]==="blitz"?115:80,dt);if(A.k==="b3"&&bossAlive(t))bossChase("k",A,62,dt);
+    if(!arDoneFx[i]&&t>t0+3&&arenaDone(i)){arDoneFx[i]=1;if(A.k==="g"){banner={txt:"Kampf gewonnen! ✨",l:1.6};hp=Math.min(st.maxHp,hp+30);tone(660,1320,.3,"triangle",.14);if(!ended)openUpgrade(now)}}});
+  // Fische einsammeln
+  FISH.forEach((f,i)=>{if(state.fi&&state.fi[i])return;if(Math.hypot(mine.x-f.x,mine.y-f.y)<34&&Math.abs((mine.z||0)-f.z)<40){state.fi=Object.assign({},state.fi,{[i]:1});upd({["fi."+i]:1});hp=Math.min(st.maxHp,hp+15);
+    const n=Object.keys(state.fi).length;tone(880,1760,.15,"sine",.12);parts.push({x:f.x,y:f.y,vx:0,vy:-50,g:0,l:1,c:"🐟 "+n+"/"+FISH.length,txt:1,big:1});for(let k=0;k<10;k++)parts.push({x:f.x,y:f.y,vx:(Math.random()-.5)*160,vy:-40-Math.random()*100,l:.7,fade:2,dot:"#ffd35a"});
+    if(n%6===0&&!ended)openUpgrade(now)}})}
 // Boden-/Dachhöhe unter einem Punkt (für Füße auf Höhe z)
 function groundAt(x,y,z){let g=0;for(const o of OBS)if(x>o.x-4&&x<o.x+o.w+4&&y>o.y-4&&y<o.y+o.h+4&&z>=o.z-10&&o.z>g)g=o.z;return g}
 // aus Wänden herausschieben; gibt zurück ob eine Wand berührt wurde (für Wandsprung)
@@ -90,7 +120,7 @@ const PK=[{e:"🗡️",n:"Stahlkrallen"},{e:"🐟",n:"Fisch +40 HP"},{e:"⚡",n:
 function makePickups(seed){const r=rng(seed+99),out=[];let t=7,i=0;
   while(t<DUR-6){const a=r()*Math.PI*2,d=110+r()*160,v=r();out.push({id:i++,t,a,d,x:null,y:null,ty:v<.3?0:v<.58?1:v<.8?2:3});t+=7+r()*4}
   return out}
-function pkPlace(pk){if(pk.x===null){const T0=ticoPos();pk.x=Math.max(40,Math.min(W-40,T0.x+Math.cos(pk.a)*pk.d));pk.y=Math.max(40,Math.min(H-40,T0.y+Math.sin(pk.a)*pk.d));solid(pk,0,22)}return pk}
+function pkPlace(pk){if(pk.x===null){const T0=mine;pk.x=Math.max(40,Math.min(W-40,T0.x+Math.cos(pk.a)*pk.d));pk.y=Math.max(40,Math.min(H-40,T0.y+Math.sin(pk.a)*pk.d));solid(pk,0,22)}return pk}
 /* ---------- Tico: kann getragen werden (Position synchron) ---------- */
 let ticoSent=0;
 function ticoPos(){const tc=state&&state.tico;if(tc&&tc.c===PID&&carrying)return{x:mine.x,y:mine.y-6,c:PID};
@@ -105,17 +135,17 @@ function bossHits(){return sumMap(state&&state.bh,myBossHits)}
 const bossHP=()=>Math.max(0,BOSS_HP-bossHits());
 const bossAt=()=>state&&state.bossAt?+state.bossAt:1e9;
 function bossAlive(t){return t>=bossAt()&&bossHP()>0}
-function bossPos(t){const T0=ticoPos(),R0=340,d=Math.max(74,Math.min(R0,R0-24*(t-bossAt())+12*bossHits())),a=bossAng+(t-bossAt())*.22;
+function bossPos(t){if(BS.k)return{x:BS.k.x,y:BS.k.y,d:999};const T0=ticoPos(),R0=340,d=Math.max(74,Math.min(R0,R0-24*(t-bossAt())+12*bossHits())),a=bossAng+(t-bossAt())*.22;
   return{x:T0.x+Math.cos(a)*d,y:T0.y+Math.sin(a)*d*.9,d,ang:a}}
 let myMb=0;const mbHits=()=>sumMap(state&&state.mb,myMb),mbHP=()=>Math.max(0,MB_HP-mbHits());
 const mbAt=()=>state&&state.mbAt?+state.mbAt:1e9;
 function mbAlive(t){return t>=mbAt()&&mbHP()>0&&!(state&&state.mbx)}
-function mbPos(t){const T0=ticoPos(),e=t-mbAt(),dash=Math.floor(e/5)*34+((e%5)>4.3?((e%5)-4.3)/.7*34:0),d=Math.max(36,330-15*e-dash+9*mbHits()),a=mbAng+Math.sin(e*.4)*.35;
+function mbPos(t){if(BS.mb)return{x:BS.mb.x,y:BS.mb.y,d:999};const T0=ticoPos(),e=t-mbAt(),dash=Math.floor(e/5)*34+((e%5)>4.3?((e%5)-4.3)/.7*34:0),d=Math.max(36,330-15*e-dash+9*mbHits()),a=mbAng+Math.sin(e*.4)*.35;
   return{x:T0.x+Math.cos(a)*d,y:T0.y+Math.sin(a)*d*.9,d,ang:a,charging:(e%5)>4.3}}
 function ratPos(rt){return{x:rt.x,y:rt.y,ang:Math.atan2(rt.y-ticoPos().y,rt.x-ticoPos().x)}}
 const isKilled=id=>kills[id]!==undefined||localKills[id];
 const ratActive=(rt,t)=>rt.s<=t&&!rt.gone&&!isKilled(rt.id)&&rt.x!==null;
-const UPG_T=Array.from({length:30},(_,i)=>35+i*40);// alle 40 s ein Upgrade mit 10 s Pause
+const UPG_T=[];// keine Zwangspausen mehr (Upgrades nach Kämpfen)
 let pausedNow=false;
 function gameTime(){if(!state||!state.start)return -1;let t=(Date.now()-state.start)/1000;pausedNow=false;if(t<0)return t;
   for(const u of UPG_T){if(t<=u)break;if(t<u+PAUSE){pausedNow=true;pauseLeft=u+PAUSE-t;return u}t-=PAUSE}return t}
@@ -127,7 +157,7 @@ let pickups=[],localPk={},hp=100,ko=false,koUntil=0,revive=0,invuln=0,buff={claw
 const clawLvl=()=>Math.min(9,1+Math.floor(myScore/12));
 let ult=0,carrying=false,upgIdx=0,upgOpen=null,st=null,mbHitCd=0,reachedFx={};
 function baseStats(){return{maxHp:100,dmg:1,reach:0,spd:1,cd:1,ult:1,steal:0,thorns:false,magnet:0}}
-const SKILLS={Riebal:[{e:"🌀",n:"Wirbel",cd:7,c:"#6ad7ff",ic:"swirl",r:95,d:"Fläche"},{e:"😋",n:"Vielfraß",cd:14,c:"#ffb347",ic:"fangs",r:115,d:"Fläche · heilt"},{e:"🛡️",n:"Tico-Schild",cd:26,c:"#ffd35a",ic:"shield",tico:1,d:"Schützt Tico 6 s"}],
+const SKILLS={Riebal:[{e:"🌀",n:"Wirbel",cd:7,c:"#6ad7ff",ic:"swirl",r:95,d:"Fläche"},{e:"😋",n:"Vielfraß",cd:14,c:"#ffb347",ic:"fangs",r:115,d:"Fläche · heilt"},{e:"🛡️",n:"Team-Schild",cd:22,c:"#ffd35a",ic:"shield",r:60,d:"Euch beide 5 s"}],
   Tatjana:[{e:"😾",n:"Schrei",cd:12,c:"#ff6fa3",ic:"scream",r:160,d:"Große Fläche"},{e:"⚡",n:"Sprint",cd:6,c:"#b58cff",ic:"bolt",aim:1,d:"Ziehen = Richtung"},{e:"💚",n:"Heilen",cd:16,c:"#5dffa0",ic:"heal",r:46,d:"+45 Leben"}]};
 const ULT={n:"Katzensturm",c:"#ff7a3d",ic:"claw",r:420,d:"Alles in der Nähe"};
 const ICONS={swirl:'<path d="M12 12.5a1.2 1.2 0 1 1 1.3-1.4 2.8 2.8 0 1 1-3.6 3.4 4.6 4.6 0 1 1 7.3-4.6 6.6 6.6 0 1 1-11.4 5"/>',
@@ -137,7 +167,7 @@ const ICONS={swirl:'<path d="M12 12.5a1.2 1.2 0 1 1 1.3-1.4 2.8 2.8 0 1 1-3.6 3.
   bolt:'<path d="M13.5 2L4.5 13.5h6.5L10 22l9.5-12.5H13z"/>',
   heal:'<path d="M12 20.5s-8-4.8-8-10.6A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8 2.3c0 5.8-8 10.6-8 10.6z"/><path d="M12 10.5v5.5M9.3 13.2h5.4"/>',
   claw:'<path d="M6 3.5c2.6 4.6 3.2 10 1.8 16.5M11.3 2.5c2.8 5.6 3.3 11.5 1.5 18.5M16.6 3.5c2.6 4.6 3.1 10 1.6 16.5"/>'};
-let camDrag=null,jumps=1,onGround=true,coyote=0,wallHit=null,wallT=-9,wallKick=null,slamming=false,flipT=-9,jumpQ=0,dashQ=0,camYaw=0,camDragT=-9,rollCd=0,rollDir={x:0,y:1};
+let climbAt=-9,camDrag=null,jumps=1,onGround=true,coyote=0,wallHit=null,wallT=-9,wallKick=null,slamming=false,flipT=-9,jumpQ=0,dashQ=0,camYaw=0,camDragT=-9,rollCd=0,rollDir={x:0,y:1};
 let joy={id:0,vx:0,vy:0,m:0},aim=null,castFx=[],wasReady=[1,1,1,1],ticoUnderAttack=-9,ticoHurt=-9;const BITE_T=1.6;
 const mySK=()=>SKILLS[RT().me==="Tatjana"?"Tatjana":"Riebal"];
 const UPG=[{e:"🗡️",n:"Schärfere Krallen",d:"+1 Schaden pro Kratzer",f:s=>s.dmg++},{e:"🐾",n:"Lange Pfoten",d:"+12 Reichweite",f:s=>s.reach+=12},
@@ -174,7 +204,7 @@ let towerAim={};
 function resetFighter(){st=baseStats();camYaw=Math.PI;dirs.me=0;mine.z=0;mine.vz=0;onGround=true;jumps=1;slamming=false;bones=0;activeUp=[];towerCd={};towerShots=[];hp=100;ko=false;koUntil=0;revive=0;invuln=0;buff={claws:0,bolt:0};dash=0;cds=[0,0,0];ratHits={};hitCd={};biteCd=0;shots=[];shotCd={};slamT=0;slam=null;mbSlamT=0;mbSlam=null;localPk={};
   ult=0;carrying=false;upgIdx=0;upgOpen=null;myMb=0;mbHitCd=0;reachedFx={};const u=$("gUp");if(u)u.classList.remove("on")}
 resetFighter();
-function hurtMe(n,x,y){const now=performance.now()/1000;if(ko||invuln>now||dash>now||ended)return;hp=Math.max(0,hp-n);shake=Math.max(shake,.18);tone(220,110,.12,"sawtooth",.1);
+function hurtMe(n,x,y){const now=performance.now()/1000;if(ko||invuln>now||dash>now||ended||shieldOn())return;hp=Math.max(0,hp-n);shake=Math.max(shake,.18);tone(220,110,.12,"sawtooth",.1);
   parts.push({x:mine.x,y:mine.y-30,vx:(Math.random()-.5)*30,vy:-60,g:0,l:.9,c:"-"+n,txt:1,hurt:1});
   if(hp<=0){ko=true;koUntil=now+7;revive=0;mine.tx=mine.x;mine.ty=mine.y;if(carrying)dropTico();banner={txt:"K.O.! Partner rettet dich",l:2,boss:1};SFX.hurt();send(true)}}
 function upd(o){const c=gameCol();if(c)c.doc("g_state").update(o).catch(()=>{})}
@@ -198,9 +228,9 @@ function leaveRoom(){if(unsub){unsub();unsub=null}room=null;roomCol=null;try{loc
 function listen(){const c=gameCol();if(!c||unsub)return;
   unsub=c.onSnapshot(snap=>{const now=Date.now();snap.docChanges().forEach(ch=>{const id=ch.doc.id,v=ch.doc.data()||{};
       if(id==="g_state"){const fresh=!state||state.seed!==v.seed||state.start!==v.start;
-        const O=x=>x&&typeof x==="object"?x:{};state={seed:+v.seed||0,start:+v.start||0,by:String(v.by||""),host:String(v.host||""),lvl:+v.lvl||1,eb:O(v.eb),eh:O(v.eh),mbAt:+v.mbAt||0,bossAt:+v.bossAt||0,tw:O(v.tw),bh:O(v.bh),pk:O(v.pk),td:O(v.td),bd:+v.bd||0,sh:O(v.sh),mb:O(v.mb),mbx:+v.mbx||0,saved:+v.saved||0,sm:+v.sm||0,
+        const O=x=>x&&typeof x==="object"?x:{};state={seed:+v.seed||0,start:+v.start||0,by:String(v.by||""),host:String(v.host||""),lvl:+v.lvl||1,ar:O(v.ar),fi:O(v.fi),eb:O(v.eb),eh:O(v.eh),mbAt:+v.mbAt||0,bossAt:+v.bossAt||0,tw:O(v.tw),bh:O(v.bh),pk:O(v.pk),td:O(v.td),bd:+v.bd||0,sh:O(v.sh),mb:O(v.mb),mbx:+v.mbx||0,saved:+v.saved||0,sm:+v.sm||0,
           tico:carrying&&state&&state.tico&&state.tico.c===PID?state.tico:(v.tico&&typeof v.tico==="object"?{x:+v.tico.x||CX,y:+v.tico.y||CY,c:String(v.tico.c||"")}:{x:CX,y:CY,c:""})};kills=v.k&&typeof v.k==="object"?v.k:{};
-        applyLevel();if(fresh){myEh={};poison=[];bolts=[];rats=state.seed?makeRats(state.seed):[];pickups=state.seed?makePickups(state.seed):[];resetFighter();mbDead=false;wave=1;localKills={};myScore=0;myBossHits=0;bossDamage=0;bossDmgT=0;bossDead=false;bossWarned=0;ended=gameTime()>=DUR;lastHearts=HEARTS;beeped=gameTime()>1?-2:-1;parts=[];$("gEnd").classList.remove("on")}}
+        applyLevel();if(fresh){myEh={};poison=[];bolts=[];arSpawned={};arDoneFx={};BS={};rats=state.seed?makeRats(state.seed):[];pickups=state.seed?makePickups(state.seed):[];resetFighter();mbDead=false;wave=1;localKills={};myScore=0;myBossHits=0;bossDamage=0;bossDmgT=0;bossDead=false;bossWarned=0;ended=gameTime()>=DUR;lastHearts=HEARTS;beeped=gameTime()>1?-2:-1;parts=[];$("gEnd").classList.remove("on")}}
       else if(id.startsWith("g_p_")&&id!=="g_p_"+PID&&ch.type!=="removed"){
         const fresh=ch.doc.metadata.hasPendingWrites?false:(now-(+v.t||0)<60000||!their.pid);
         if(fresh&&(!their.pid||their.pid===id.slice(4)||now-their.seen>8000)){their.pid=id.slice(4);their.name=String(v.name||"Schatz");their.dx=+v.x||240;their.dy=+v.y||470;their.dz=+v.z||0;their.score=+v.score||0;their.hp=v.hp===undefined?100:+v.hp;their.ko=!!v.ko;
@@ -211,7 +241,7 @@ function send(force){const c=gameCol(),me=RT().me;if(!c||!me)return;const now=Da
   if(!force&&(now-lastSend<(moved?160:2000)))return;lastSend=now;sentX=mine.x;sentY=mine.y;sentZ=mine.z||0;
   c.doc("g_p_"+PID).set({name:me,x:Math.round(mine.x),y:Math.round(mine.y),z:Math.round(mine.z||0),t:now,score:myScore,hp:Math.round(hp),ko:ko}).catch(e=>lobbyMsg("Senden ging nicht 😿 ("+(e.code||"Fehler")+")"))}
 function startGame(){const c=gameCol();if(!c){lobbyMsg("Erst einen Raum erstellen oder beitreten");return}audio();
-  c.doc("g_state").set({seed:(Math.random()*2**31)|0,start:Date.now()+3500,by:RT().me,host:PID,lvl:pickLvl,eb:{},eh:{},k:{},tw:{},bh:{},pk:{},td:{},bd:0,sh:{},mb:{},mbx:0,saved:0,sm:0,tico:{x:CX,y:CY,c:""}}).catch(e=>lobbyMsg("Start ging nicht 😿 ("+(e.code||"Fehler")+")"))}
+  c.doc("g_state").set({seed:(Math.random()*2**31)|0,start:Date.now()+3500,by:RT().me,host:PID,lvl:pickLvl,ar:{},fi:{},eb:{},eh:{},k:{},tw:{},bh:{},pk:{},td:{},bd:0,sh:{},mb:{},mbx:0,saved:0,sm:0,tico:{x:CX,y:CY,c:""}}).catch(e=>lobbyMsg("Start ging nicht 😿 ("+(e.code||"Fehler")+")"))}
 
 /* ---------- UI ---------- */
 function lobbyMsg(t){$("gMsg").textContent=t}
@@ -223,7 +253,7 @@ function updLobby(){const t=gameTime(),run=state&&t>-4&&t<DUR&&!ended;
   if(room){$("gRoomCode").textContent=room;lobbyMsg(partnerOnline()?partnerName()+" ist im Raum! 🐾 Bereit?":"Warte auf deinen Schatz… Code weitergeben 💌")}
   else lobbyMsg("")}
 function renderLvls(){const el=$("gLvls");if(!el)return;const b=bestLvl();pickLvl=Math.min(pickLvl,b);
-  el.innerHTML=LEVELS.map((L,i)=>'<button data-lv="'+(i+1)+'"'+(i+1>b?' disabled':'')+(i+1===pickLvl?' class="on"':'')+'>'+(i+1>b?'🔒':'Lv'+(i+1))+'<small>'+L.goal+' 🐀'+(L.eb.length?' +'+L.eb.length+'👹':'')+'</small></button>').join('')}
+  el.innerHTML=LEVELS.map((L,i)=>'<button data-lv="'+(i+1)+'"'+(i+1>b?' disabled':'')+(i+1===pickLvl?' class="on"':'')+'>'+(i+1>b?'🔒':'Lv'+(i+1))+'<small>'+L.nm+'</small></button>').join('')}
 function openGame(){renderLvls();if(!RT().me)return RT().toast&&RT().toast("Erst Namen wählen");
   if(!window.firebase||!firebase.apps||!firebase.apps.length)return RT().toast&&RT().toast("Spiel braucht Internet + euren Code 💞");
   open=true;$("game").classList.add("on");document.body.style.overflow="hidden";resize();
@@ -245,8 +275,8 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;updSkills(now,t)
   if(heartBump>0)heartBump-=dt;if(banner){banner.l-=dt;if(banner.l<=0)banner=null}
   // Pause für die Upgrade-Wahl (für beide gleich lang)
   if(state&&pausedNow&&!ended){if(upgIdx<UPG_T.length&&t>=UPG_T[upgIdx]){upgIdx++;openUpgrade(now)}if(upgOpen){upgOpen.until=now+pauseLeft;$("gUpT").textContent="⏸ Pause – weiter in "+Math.ceil(pauseLeft)+" s"}mine.tx=mine.x;mine.ty=mine.y;return}
-  if(upgOpen)pickUpgrade(Math.floor(Math.random()*3));
-  if(state&&t>=0&&!ended){recalcStats(t);stepTowers(t,now)}
+  if(upgOpen&&now>upgOpen.until)pickUpgrade(Math.floor(Math.random()*3));
+  if(state&&t>=0&&!ended){recalcStats(t);stepArenas(t,now,dt)}
   // ---- Steuerung: Joystick relativ zur Kamera, Springen, Doppelsprung, Wandsprung, Rolle, Stampfer ----
   const cy0=Math.cos(camYaw),sy0=Math.sin(camYaw);let jx=0,jy=0;
   if(!ko&&joy.id&&joy.m>0){jx=joy.vx*joy.m;jy=joy.vy*joy.m}else if(!ko&&joy.km){jx=joy.kx;jy=joy.ky}
@@ -269,10 +299,14 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;updSkills(now,t)
   if(mvx||mvy){mine.x+=mvx*sp;mine.y+=mvy*sp;dirs.me=Math.atan2(mvx,mvy);if(Math.abs(mvx)>.1)face.me=mvx>0?1:-1;moving.me=Math.min(1,moving.me+dt*6)}else moving.me=Math.max(0,moving.me-dt*6);
   if(wallKick&&now-wallKick.t<.3){const k=1-(now-wallKick.t)/.3;mine.x+=wallKick.x*dt*k;mine.y+=wallKick.y*dt*k}
   mine.x=Math.max(20,Math.min(W-20,mine.x));mine.y=Math.max(20,Math.min(H-20,mine.y));
-  {const wh=solid(mine,mine.z,15);if(wh&&!onGround){wallHit=wh;wallT=now}}
+  let climbing=false;{const wh=solid(mine,mine.z,15);if(wh){wallHit=wh;wallT=now}
+    // Katze klettert: in die Wand drücken = hoch
+    const inL=Math.hypot(wdx,wdy);if(wh&&inL>.3&&!carrying&&!ko&&!slamming&&(wdx*wh.nx+wdy*wh.ny)/inL<-.45){climbing=true;onGround=false;mine.vz=Math.max(mine.vz,250*(st.spd||1));jumps=1;dirs.me=Math.atan2(-wh.nx,-wh.ny);climbAt=now;
+      if(Math.random()<.25)parts.push({x:mine.x-wh.nx*10,y:mine.y-wh.ny*10,vx:(Math.random()-.5)*30,vy:10,g:0,l:.4,fade:2,dot:"#c9b8ff"})}
+    else if(now-climbAt<.08&&mine.vz>0){mine.vz=Math.max(mine.vz,330)}}
   // Schwerkraft & Landung
   {const g0=groundAt(mine.x,mine.y,mine.z);
-    if(!onGround||mine.z>g0+1){if(onGround){onGround=false;coyote=now;jumps=carrying?0:1}mine.vz-=1250*dt;mine.z+=mine.vz*dt;
+    if(!onGround||mine.z>g0+1){if(onGround){onGround=false;coyote=now;jumps=carrying?0:1}if(!climbing)mine.vz-=1250*dt;mine.z+=mine.vz*dt;
       const g1=groundAt(mine.x,mine.y,mine.z-mine.vz*dt);if(mine.z<=g1){const fall=-mine.vz;mine.z=g1;mine.vz=0;onGround=true;jumps=1;
         if(slamming||fall>700){const R0=slamming?115:60;slamming=false;shake=Math.max(shake,slamming?.5:.3);castFx.push({c:"#ffd27a",t:now,r:R0,x:mine.x,y:mine.y});tone(90,40,.35,"sawtooth",.18);
           for(let k=0;k<14;k++){const a=k/14*6.28;parts.push({x:mine.x,y:mine.y,vx:Math.cos(a)*200,vy:Math.sin(a)*140,g:0,l:.5,fade:2,dot:"#e8dcc0"})}
@@ -294,8 +328,6 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;updSkills(now,t)
   // Ansagen / Phasen
   // Ziele: 200 Ratten, Tico in Sicherheit, Boss besiegen
   const kills=myScore+(partnerOnline()?their.score:0);
-  if(isHost()&&!state.mbAt&&kills>=MB_KILLS){state.mbAt=t;upd({mbAt:t})}
-  if(isHost()&&!state.bossAt&&kills>=KILL_GOAL){state.bossAt=t+3;upd({bossAt:t+3})}
   const w=t<mbAt()?1:!mbDead&&mbAlive(t)?2:t<bossAt()?3:4;if(w>wave){wave=w;banner={txt:["","","MINI-BOSS!","WEITER SO!","FINALE: RATTENKÖNIG"][w],l:2,boss:w===2||w===4};SFX.beep();tone(660,990,.2,"triangle",.14,.1);if(w===2||w===4){shake=.5;tone(90,40,.8,"sawtooth",.2)}}
   // ---- Ratten bewegen ----
   const ppl=[{x:mine.x,y:mine.y,me:1,ok:!ko}];if(partnerOnline())ppl.push({x:their.x,y:their.y,me:0,ok:!their.ko});
@@ -342,7 +374,6 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;updSkills(now,t)
     if(b.d<=40&&isHost()&&!state.mbx){upd({mbx:1,bd:(+state.bd||0)+2});state.mbx=1;banner={txt:"Koloss hat Tico erwischt!",l:2,boss:1}}}
   // ---- Elite-Bosse (je nach Level) ----
   ebList().forEach((ty,i)=>{const B=EBT[ty],th=Math.round(KILL_GOAL*(i+1)/(ebList().length+1)*.92);
-    if(isHost()&&(!state.eb||state.eb[i]===undefined)&&kills>=th){state.eb=Object.assign({},state.eb,{[i]:t});upd({["eb."+i]:t})}
     if(!ebAlive(i,t)){if(t>=ebAt(i)&&!ebFx[i+"d"]){ebFx[i+"d"]=1;const b=ebPos(i,t);banner={txt:B.n+" besiegt! 💪",l:1.8};for(let k=0;k<22;k++)parts.push({x:b.x,y:b.y,vx:(Math.random()-.5)*340,vy:(Math.random()-.8)*300,l:1.1,c:["💥","⭐",B.ico][k%3]});tone(120,40,.5,"sawtooth",.16);bones+=8}return}
     const b=ebPos(i,t),e=t-ebAt(i),dMe=Math.hypot(mine.x-b.x,mine.y-b.y);
     if(!ebFx[i]){ebFx[i]=1;banner={txt:B.n+": "+B.sub,l:2.2,boss:1};shake=.4;tone(90,40,.7,"sawtooth",.18)}
@@ -390,9 +421,9 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;updSkills(now,t)
   if(ko){const near=partnerOnline()&&!their.ko&&Math.hypot(their.x-mine.x,their.y-mine.y)<80;if(near)revive+=dt/1.8;
     if(revive>=1||now>koUntil){ko=false;hp=Math.round(st.maxHp*(near||revive>=1?.65:.45));invuln=now+1.5;banner={txt:revive>=1?"Gerettet!":"Wieder da!",l:1.2};tone(660,1320,.3,"triangle",.14);send(true)}}
   const h=hearts(t);if(h<lastHearts){SFX.hurt();shake=.35;heartBump=.5}lastHearts=h;
-  const won=bossDead&&safeDone()&&kills>=KILL_GOAL;
+  const won=bossDead;
   if(bossDead&&!safeDone()&&!ended&&now>(window.__nagT||0)){window.__nagT=now+6;banner={txt:"Bringt Tico noch ins Haus!",l:2}}
-  if(h<=0||t>=DUR||won){ended=true;const win=won;if(win){try{if(LVN()>=bestLvl()&&LVN()<LEVELS.length)localStorage.setItem("rt_tico_lvl",String(LVN()+1))}catch(e){}pickLvl=Math.min(bestLvl(),LVN()+1);renderLvls()}win?SFX.win():SFX.lose();if(carrying)dropTico();
+  if(won){ended=true;const win=won;if(win){try{if(LVN()>=bestLvl()&&LVN()<LEVELS.length)localStorage.setItem("rt_tico_lvl",String(LVN()+1))}catch(e){}pickLvl=Math.min(bestLvl(),LVN()+1);renderLvls()}win?SFX.win():SFX.lose();if(carrying)dropTico();
     if(win)for(let i=0;i<70;i++){const cols=["#ff5c8a","#7cc4ff","#ffcf40","#b58cff","#7be0a0"];parts.push({x:Math.random()*W,y:-10-Math.random()*120,vx:(Math.random()-.5)*60,vy:40+Math.random()*80,g:60,l:3.5,fade:.8,conf:cols[i%5],spin:(Math.random()-.5)*10})}
     $("gEndT").textContent=win?"SIEG in Level "+LVN()+"! 👑💖"+(LVN()<LEVELS.length?" Level "+(LVN()+1)+" frei!":""):h<=0?"Oh nein… Tico braucht euch nochmal 😿":"Zeit um 😿";
     $("gEndS").textContent="Ihr habt "+(myScore+their.score)+" Ratten verjagt ("+RT().me+": "+myScore+", "+partnerName()+": "+their.score+")"+(safeDone()?" · Tico gerettet 🏠":" · Tico "+SV()+"/"+SAFE_N+" Plätze");
@@ -415,7 +446,7 @@ function useSkill(i,dir){const now=performance.now()/1000,t=gameTime();if(!state
   if(me==="Riebal"){
     if(i===0){parts.push({x:mine.x,y:mine.y,l:.5,fade:2,g:0,vx:0,vy:0,ring:95});tone(180,900,.25,"sawtooth",.12);shake=.15;killArea(mine.x,mine.y,95,2,now,t)}
     else if(i===1){const n=killArea(mine.x,mine.y,115,99,now,t);hp=Math.min(st.maxHp,hp+4*n);tone(300,120,.3,"triangle",.14);for(let k=0;k<10;k++)parts.push({x:mine.x+(Math.random()-.5)*60,y:mine.y,vx:0,vy:-60,g:0,l:.9,c:["😋","🍗","💥"][k%3]});banner={txt:n?"Mampf! "+n+" Ratten":"Mampf…",l:1}}
-    else{upd({["sh."+PID]:Date.now()+6500});state.sh=Object.assign({},state.sh,{[PID]:Date.now()+6500});tone(523,1046,.3,"sine",.14);banner={txt:"Tico-Schild aktiv!",l:1.2}}}
+    else{upd({["sh."+PID]:Date.now()+6500});state.sh=Object.assign({},state.sh,{[PID]:Date.now()+6500});tone(523,1046,.3,"sine",.14);banner={txt:"Team-Schild aktiv!",l:1.2}}}
   else{
     if(i===0){parts.push({x:mine.x,y:mine.y,l:.6,fade:1.6,g:0,vx:0,vy:0,ring:160});tone(900,200,.4,"sawtooth",.16);shake=.3;killArea(mine.x,mine.y,160,2,now,t);
       if(mbAlive(t)&&Math.hypot(mbPos(t).x-mine.x,mbPos(t).y-mine.y)<180){myMb+=3;upd({["mb."+PID]:myMb})}for(let k=0;k<8;k++)parts.push({x:mine.x,y:mine.y-20,vx:(Math.random()-.5)*200,vy:-80,g:0,l:.8,c:"😾"})}
@@ -815,7 +846,16 @@ function setup3d(){const T=window.THREE;if(!T)return;const inObs=(x,y,m)=>OBS.so
     e.userData.body=body;e.userData.bub=bub;e.scale.setScalar(2.2);e.visible=false;scene.add(e);elites.push(e)}
   const shield=new T.Mesh(new T.IcosahedronGeometry(6.3,2),new T.MeshBasicMaterial({color:0x6fd8ff,wireframe:true,transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false}));shield.visible=false;scene.add(shield);
   const bossMats=[];boss.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial&&!bossMats.includes(o.material))bossMats.push(o.material)});
-  G3={T,ren,scene,cam,bld,cats,pk3,mboss,elites,moonL,flags,towers3,ticoRoot,house,basket,cushion,rats3,tico,aura,dome,runes,ticoLight,c3,boss,shield,bossMats,isles,lanterns,flies,fdat,water,ray:new T.Raycaster(),plane:new T.Plane(new T.Vector3(0,1,0),0),v:new T.Vector3()};
+  const arM=[],fishM=[];
+  ARENAS.forEach((A,i)=>{const g=new T.Group(),q=P3(A.x,A.y),col=A.k==="g"?0xff4d6d:A.k==="b3"?0xffcf40:0xb36bff;
+    const ring=new T.Mesh(new T.RingGeometry(A.r/U-.5,A.r/U,64),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.08;g.add(ring);
+    const fill=new T.Mesh(new T.CircleGeometry(A.r/U,48),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.08,depthWrite:false}));fill.rotation.x=-Math.PI/2;fill.position.y=.05;g.add(fill);
+    const beam=new T.Mesh(new T.CylinderGeometry(1.2,1.2,60,16,1,true),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.18,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));beam.position.y=30;g.add(beam);
+    g.position.set(q.x,0,q.z);g.userData={ring,fill,beam};scene.add(g);arM.push(g)});
+  {const fm=new T.MeshStandardMaterial({color:0xffc93c,emissive:0xff9d00,emissiveIntensity:.7,metalness:.6,roughness:.3});const glowF2=new T.SpriteMaterial({map:glowTex(T,"rgba(255,215,90,1)","rgba(255,160,0,0)"),blending:T.AdditiveBlending,depthWrite:false,transparent:true});
+    FISH.forEach(f=>{const g=new T.Group(),body=new T.Mesh(new T.SphereGeometry(.9,14,10),fm);body.scale.set(1.5,.85,.55);g.add(body);const tail=new T.Mesh(new T.ConeGeometry(.75,1.1,4),fm);tail.rotation.z=Math.PI/2;tail.position.x=-1.7;g.add(tail);
+      const gl=new T.Sprite(glowF2);gl.scale.set(5,5,1);g.add(gl);const q=P3(f.x,f.y);g.position.set(q.x,f.z/U+2.2,q.z);scene.add(g);fishM.push(g)})}
+  G3={T,ren,scene,cam,bld,arM,fishM,cats,pk3,mboss,elites,moonL,flags,towers3,ticoRoot,house,basket,cushion,rats3,tico,aura,dome,runes,ticoLight,c3,boss,shield,bossMats,isles,lanterns,flies,fdat,water,ray:new T.Raycaster(),plane:new T.Plane(new T.Vector3(0,1,0),0),v:new T.Vector3()};
   }catch(e){console.warn(e);G3=null}
 }
 function resize3d(){const r={width:cv.clientWidth,height:cv.clientHeight},dpr=Math.min(2,window.devicePixelRatio||1);
@@ -855,11 +895,14 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   for(const n in G3.cats){const isMe=n===mk,isO=!isMe&&partnerOnline();
     poseCat(G3.cats[n],isMe?mine.x:their.x,isMe?mine.y:their.y,isMe?dirs.me:dirs.them,isMe?moving.me:moving.them,now+(isMe?0:2),isMe||isO);
     const gC=G3.cats[n];gC.position.y=((isMe?mine.z:their.z)||0)/U;const ub=gC.userData.body;
-    if(isMe){const fl=now-flipT;ub.rotation.x=fl<.45?fl/.45*Math.PI*2:0;if(!onGround&&!slamming)ub.scale.y*=1.06;if(slamming)ub.rotation.x=Math.PI*.15}
+    if(isMe){const fl=now-flipT;ub.rotation.x=fl<.45?fl/.45*Math.PI*2:now-climbAt<.12?-1.15:0;if(!onGround&&!slamming)ub.scale.y*=1.06;if(slamming)ub.rotation.x=Math.PI*.15}
     if(gC.userData.ring)gC.userData.ring.visible=isMe?onGround:(their.z||0)<3}
   // Tico + Kuppel (kann getragen werden)
   const TP=ticoPos(),tq=P3(TP.x,TP.y),carried=!!TP.c;G3.ticoRoot.position.set(tq.x,carried?2.2:0,tq.z-(carried?.6:0));G3.basket.visible=G3.cushion.visible=G3.dome.visible=G3.aura.visible=!carried;
-  G3.house.visible=!!state;if(G3.house.visible){const hq=P3(housePos().x,housePos().y),fin=safeDone();G3.house.position.set(hq.x,0,hq.z);G3.house.scale.setScalar(SV()>=SAFE_N-1?1:.75);G3.house.userData.beacon.material.opacity=fin?.3:.5+.4*Math.sin(now*5);G3.house.userData.beacon.scale.setScalar(fin?1:1+.08*Math.sin(now*5))}
+  G3.ticoRoot.visible=false;G3.aura.visible=false;G3.house.visible=false;
+  G3.arM.forEach((g,i)=>{const A=ARENAS[i],done=state&&arenaDone(i),act=state&&arAt(i)!==null&&!done,lk=state&&arLocked(i);g.visible=!!state&&!done;if(!g.visible)return;const u=g.userData,pu=.5+.5*Math.sin(now*3+i);
+    u.ring.material.opacity=act?.9:.45+.2*pu;u.fill.material.opacity=act?.16:.06;u.beam.visible=!act;u.beam.material.opacity=lk?.05:.12+.1*pu;u.ring.material.color.setHex(lk?0x777799:A.k==="g"?0xff4d6d:A.k==="b3"?0xffcf40:0xb36bff)});
+  G3.fishM.forEach((g,i)=>{const on=!!state&&!(state.fi&&state.fi[i]);g.visible=on;if(on){g.rotation.y=now*1.8+i;g.position.y=FISH[i].z/U+2.2+Math.sin(now*2.5+i)*.35}});if(G3.house.visible){const hq=P3(housePos().x,housePos().y),fin=safeDone();G3.house.position.set(hq.x,0,hq.z);G3.house.scale.setScalar(SV()>=SAFE_N-1?1:.75);G3.house.userData.beacon.material.opacity=fin?.3:.5+.4*Math.sin(now*5);G3.house.userData.beacon.scale.setScalar(fin?1:1+.08*Math.sin(now*5))}
   G3.flags.forEach((g,k)=>{const on=!!state&&k<SV()&&k<SAFE_N-1;g.visible=on;if(on){const q=P3(housePos(k).x,housePos(k).y);g.position.set(q.x,0,q.z);g.userData.fl.rotation.y=Math.sin(now*3+k)*.3}});
   {const tws=state&&t>=0?towers(t):[];G3.towers3.forEach((g,k)=>{const w=tws[k];g.visible=!!w;if(!w)return;const q=P3(w.x,w.y),age=t-w.t0;g.position.set(q.x,0,q.z);const ud=g.userData,sc=(1.2+.12*w.l)*Math.min(1,age*3);g.scale.setScalar(sc);ud.roof.material.color.setHex(w.L.col);ud.b2.visible=ud.b3.visible=w.l>=3;
     ud.gem.visible=ud.gh.visible=w.l>=5;if(w.l>=5){ud.gem.rotation.y=now*2;ud.gem.position.y=ud.gh.position.y=7.2+Math.sin(now*3)*.3}const rr=w.L.r/U/sc;ud.rg.scale.set(rr,rr,1);ud.rg.material.color.setHex(w.L.col);
@@ -975,18 +1018,15 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   // --- HUD oben ---
   const gs=document.getElementById("gSafe")||{},ST=gs.offsetHeight||0,SL=gs.offsetWidth>1?gs.offsetWidth:0,SR=(document.getElementById("gSafeR")||{}).offsetWidth||0;cx.save();cx.translate(SL,ST);RW-=SL+SR;
   const pad=12,cw=Math.min(132,RW*.34);
-  // Tico-Gesundheit
-  if(now-ticoHurt<.4){cx.save();cx.translate(Math.sin(now*60)*4,0)}glass(pad,pad,cw,52);label("TICO",pad+14,pad+16,10,"rgba(255,255,255,.6)","left",800,1.5);
-  heartPath(pad+cw-22,pad+9,13);cx.fillStyle=h<=2?"#ff4d6d":"#ff7a9a";cx.fill();
-  const bw=cw-28,seg=bw/HEARTS;for(let i=0;i<HEARTS;i++){const on=i<h;rrect(pad+14+i*seg,pad+30,seg-4,10,5);
-    if(on){const g=cx.createLinearGradient(0,pad+30,0,pad+40);g.addColorStop(0,h<=2?"#ff6b85":"#6dffb0");g.addColorStop(1,h<=2?"#e0244c":"#1fcf7a");cx.fillStyle=g}else cx.fillStyle="rgba(255,255,255,.12)";cx.fill()}
-  if(now-ticoHurt<.4)cx.restore();
-  // Ring: Ratten-Fortschritt n/200
-  const kills=myScore+(partnerOnline()?their.score:0),tcx=RW/2,tcy=pad+28,tr=26,kf=Math.min(1,kills/KILL_GOAL);
+  // Leben (oben links)
+  glass(pad,pad,cw,52);label(ko?"K.O.":"LEBEN",pad+14,pad+16,10,ko?"#ff6b85":"rgba(255,255,255,.6)","left",800,1.5);label(Math.round(hp)+"",pad+cw-14,pad+16,11,"#fff","right",900);
+  {const f=Math.max(0,hp/st.maxHp),bw0=cw-28;rrect(pad+14,pad+30,bw0,10,5);cx.fillStyle="rgba(255,255,255,.12)";cx.fill();if(f>0){rrect(pad+14,pad+30,bw0*f,10,5);const g=cx.createLinearGradient(pad+14,0,pad+14+bw0,0);g.addColorStop(0,f<.3?"#ff4d6d":"#4dff9a");g.addColorStop(1,f<.3?"#ff8a5c":"#8fe8ff");cx.fillStyle=g;cx.fill()}}
+  // Ring: Fische
+  const kills=myScore+(partnerOnline()?their.score:0),nFi=state?Object.keys(state.fi||{}).length:0,tcx=RW/2,tcy=pad+28,tr=26,kf=Math.min(1,nFi/FISH.length);
   cx.save();cx.shadowColor="rgba(0,0,0,.35)";cx.shadowBlur=16;cx.beginPath();cx.arc(tcx,tcy,tr+6,0,7);cx.fillStyle="rgba(14,16,38,.62)";cx.fill();cx.restore();
   cx.beginPath();cx.arc(tcx,tcy,tr,0,7);cx.strokeStyle="rgba(255,255,255,.12)";cx.lineWidth=4;cx.stroke();
-  cx.beginPath();cx.arc(tcx,tcy,tr,-Math.PI/2,-Math.PI/2+Math.PI*2*kf);cx.strokeStyle=kf>=1?"#4dff9a":"#ff8fb8";cx.lineCap="round";cx.lineWidth=4;cx.stroke();cx.lineCap="butt";
-  label(String(Math.min(kills,KILL_GOAL)),tcx,tcy-3,15,"#fff","center",900);label("/"+KILL_GOAL,tcx,tcy+11,9,"rgba(255,255,255,.65)","center",800);
+  cx.beginPath();cx.arc(tcx,tcy,tr,-Math.PI/2,-Math.PI/2+Math.PI*2*kf);cx.strokeStyle="#ffd35a";cx.lineCap="round";cx.lineWidth=4;cx.stroke();cx.lineCap="butt";
+  label("🐟"+nFi,tcx,tcy-3,13,"#fff","center",900);label("/"+FISH.length,tcx,tcy+11,9,"rgba(255,255,255,.65)","center",800);
   // Punkte + Team
   glass(RW-pad-cw,pad,cw,52);label("RATTEN",RW-pad-cw+14,pad+16,10,"rgba(255,255,255,.6)","left",800,1.5);
   label(String(myScore+their.score),RW-pad-14,pad+16,15,"#fff","right",900);
@@ -1001,25 +1041,30 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
     if(B.f>0){rrect(x0,by+10,wd*Math.min(1,B.f),7,3.5);if(B.g){const g=cx.createLinearGradient(x0,0,x0+wd,0);g.addColorStop(0,"#ff2e63");g.addColorStop(1,"#ffb14a");cx.fillStyle=g}else cx.fillStyle=B.fc;cx.fill()}});
   // Ziele + Pfeil zum sicheren Haus
   if(state&&t>=0&&!ended){const by=LSB?pad+66:pad+66+bars.length*30,ok="✅",no="⬜";const OW=Math.min(420,RW-2*pad-52),ox0=RW>RH?(RW-OW)/2:pad;glass(ox0,by,OW,30,14);
-    const tx="Lv"+LVN()+"  "+(kills>=KILL_GOAL?ok:no)+" "+Math.min(kills,KILL_GOAL)+"/"+KILL_GOAL+" Ratten   "+(safeDone()?ok:no)+" Tico "+SV()+"/"+SAFE_N+" 🏠   "+(bossDead?ok:no)+" König";
+    const gA=ARENAS.map((A,i)=>i).filter(i=>ARENAS[i].k==="g"),gD=gA.filter(i=>arenaDone(i)).length,bA=ARENAS.map((A,i)=>i).filter(i=>/b[12]/.test(ARENAS[i].k)),bD=bA.filter(i=>arenaDone(i)).length;
+    const tx="⚔️ "+gD+"/"+gA.length+" Kämpfe   "+(bD>=2?ok:"👹")+" "+bD+"/2 Bosse   "+(bossDead?ok:"👑")+" König";
     label(tx,ox0+OW/2,by+15.5,OW<300?10.5:11.5,"#fff","center",800);
     cx.restore();cx.save();
     const pointTo=(wx,wy,col,ico)=>{const q=proj(wx,wy,1,true),m=24;if(!q.b&&q.x>m&&q.x<RW-m&&q.y>by+ST+40&&q.y<RH-90)return;const c0={x:RW/2,y:RH/2},ang=Math.atan2(q.y-c0.y,q.x-c0.x);
       const ex=Math.max(m,Math.min(RW-m,c0.x+Math.cos(ang)*RW)),ey=Math.max(by+ST+50,Math.min(RH-100,c0.y+Math.sin(ang)*RH));
       cx.save();cx.translate(ex,ey);cx.rotate(ang);cx.beginPath();cx.moveTo(14,0);cx.lineTo(-6,-10);cx.lineTo(-6,10);cx.closePath();cx.fillStyle=col;cx.shadowColor=col;cx.shadowBlur=10;cx.fill();cx.restore();label(ico,ex-Math.cos(ang)*20,ey-Math.sin(ang)*20,14,"#fff")};
+    {let bi=-1,bdd=1e9;ARENAS.forEach((A,i)=>{if(A.k!=="g"||arenaDone(i))return;const d=Math.hypot(A.x-mine.x,A.y-mine.y);if(d<bdd&&d>A.r){bdd=d;bi=i}});if(bi>=0)pointTo(ARENAS[bi].x,ARENAS[bi].y,"#ff4d6d","⚔️");
+      ARENAS.forEach((A,i)=>{if(A.k==="g"||arenaDone(i)||arLocked(i)||arAt(i)!==null)return;pointTo(A.x,A.y,A.k==="b3"?"#ffcf40":"#b36bff",A.k==="b3"?"👑":"👹")})}
     if(!safeDone()){const hz=housePos();if(carrying&&!proj(hz.x,hz.y,1).b){const a0=proj(mine.x,mine.y,1),a1=proj(hz.x,hz.y,1);cx.setLineDash([8,8]);cx.lineDashOffset=-now*30;cx.strokeStyle="rgba(255,210,122,.8)";cx.lineWidth=3;cx.beginPath();cx.moveTo(a0.x,a0.y);cx.lineTo(a1.x,a1.y);cx.stroke();cx.setLineDash([])}
       pointTo(hz.x,hz.y,"#ffd27a","🏠");if(!carrying&&!TP.c)pointTo(TP.x,TP.y,now-ticoUnderAttack<.4?"#ff2e63":"#ff8fb8","🐱")}
     if(ma){const q=mbPos(t);pointTo(q.x,q.y,"#9aa8c8","🛡")}
     if(ba)pointTo(bp.x,bp.y,"#ff2e63","👑");for(const E of els)pointTo(E.b.x,E.b.y,EBT[E.ty].c,EBT[E.ty].ico);
     // Mini-Karte
-    const LS=RW>RH,MW=LS?58:70,MH=MW*H/W,mx=pad,my=LS?pad+62:by+40;cx.globalAlpha=.9;rrect(mx-3,my-3,MW+6,MH+6,8);cx.fillStyle="rgba(14,16,38,.6)";cx.fill();rrect(mx,my,MW,MH,6);cx.fillStyle="rgba(63,143,94,.45)";cx.fill();
+    const LS=RW>RH,MW=84,MH=MW*H/W,mx=pad,my=LS?pad+62:by+40;cx.globalAlpha=.9;rrect(mx-3,my-3,MW+6,MH+6,8);cx.fillStyle="rgba(14,16,38,.6)";cx.fill();rrect(mx,my,MW,MH,6);cx.fillStyle="rgba(63,143,94,.45)";cx.fill();
     const mp=(x,y,c,r0)=>{cx.beginPath();cx.arc(mx+x/W*MW,my+y/H*MH,r0,0,7);cx.fillStyle=c;cx.fill()};
     for(const rt of rats)if(rt.x!==null&&!rt.gone&&ratActive(rt,t))mp(rt.x,rt.y,"rgba(255,90,90,.75)",1.2);
     for(let k=0;k<SV()&&k<SAFE_N;k++){const hk=housePos(k);mp(hk.x,hk.y,"#7dffb0",2.6)}if(!safeDone()){const hz=housePos();mp(hz.x,hz.y,"#ffd27a",3.8)}
     for(const w of towers(t))mp(w.x,w.y,"#ff9fc2",2)
-    mp(TP.x,TP.y,"#ff8fb8",3);if(partnerOnline())mp(their.x,their.y,"#c79bff",2.6);mp(mine.x,mine.y,"#fff",2.6);
+    cx.fillStyle="rgba(20,18,40,.55)";for(const o of OBS)if(o.k==="b")cx.fillRect(mx+o.x/W*MW,my+o.y/H*MH,o.w/W*MW,o.h/H*MH);
+    ARENAS.forEach((A,i)=>{if(arenaDone(i))return;mp(A.x,A.y,arLocked(i)?"#777799":A.k==="g"?"#ff4d6d":A.k==="b3"?"#ffcf40":"#b36bff",A.k==="g"?2.4:3.4)});
+    FISH.forEach((f,i)=>{if(!(state.fi&&state.fi[i]))mp(f.x,f.y,"#ffd35a",1.2)});if(partnerOnline())mp(their.x,their.y,"#c79bff",2.6);mp(mine.x,mine.y,"#fff",2.6);
     if(ma){const q=mbPos(t);mp(q.x,q.y,"#9aa8c8",3.5)}if(ba)mp(bp.x,bp.y,"#ff2e63",4);for(const E of els)mp(E.b.x,E.b.y,EBT[E.ty].c,3.5);cx.globalAlpha=1;
-    let cy2=my+MH+10;rrect(mx,cy2,MW,24,12);cx.fillStyle="rgba(14,16,38,.7)";cx.fill();label("🦴 "+bones,mx+MW/2,cy2+12.5,12,bones>=TW_COST?"#ffd27a":"#fff","center",900);cy2+=30;
+    let cy2=my+MH+10;
     for(const a of activeUp){const u=UPG[a.k],f=Math.max(0,(a.until-t)/UPG_LIFE);rrect(mx,cy2,MW,26,9);cx.fillStyle="rgba(14,16,38,.72)";cx.fill();
       rrect(mx+3,cy2+21,(MW-6)*f,3,1.5);cx.fillStyle=f<.2?"#ff5c7a":"#8fe8ff";cx.fill();label(u.e,mx+13,cy2+11.5,13,"#fff");label(Math.ceil(a.until-t)+"s",mx+MW-8,cy2+11.5,11,f<.2?"#ff8fa3":"#fff","right",800);cy2+=31}
     cx.restore();cx.save();cx.translate(SL,ST)}
@@ -1042,8 +1087,8 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
 }
 
 if(/debug/.test(location.search))window.__g={their,mine,get state(){return state},killAll(){rats.forEach(r=>localKills[r.id]=1)},bossPos:()=>bossPos(gameTime()),bossHP:()=>bossHP(),get hp(){return hp},set hp(v){hp=v},get ko(){return ko},useSkill,
-  sim(t,lv){state={seed:7,start:Date.now()-t*1000,by:'',host:PID,lvl:lv||1,eb:{},eh:{},mbAt:0,bossAt:0,tw:{},bh:{},pk:{},td:{},bd:0,sh:{},mb:{},mbx:0,saved:0,sm:0,tico:{x:CX,y:CY,c:""}};kills={};applyLevel();rats=makeRats(7);pickups=makePickups(7);resetFighter();myEh={};localKills={};rats.forEach(r=>{if(r.s<t-6)localKills[r.id]=1});ended=false;bossDead=false;mbDead=false;lastHearts=HEARTS;beeped=-2;wave=1;upgIdx=UPG_T.filter(x=>x<=t).length;$('gEnd').classList.remove('on');$('gLobby').classList.remove('on')},
-  get ult(){return ult},set ult(v){ult=v},toggleCarry,pickUpgrade,openUpgrade:()=>openUpgrade(performance.now()/1000),get carrying(){return carrying},ticoPos,get state(){return state},setScore(n){myScore=n},set bones(v){bones=v},get bones(){return bones},buildTower,get activeUp(){return activeUp},housePos:()=>housePos(),OBS,jump(){jumpQ=1},dash(){dashQ=1},set yaw(v){camYaw=v},get onG(){return onGround},get poison(){return poison},get bolts(){return bolts},ebHP:(i)=>ebHP(i,gameTime()),pull:()=>{const T0=ticoPos(),t=gameTime();rats.filter(r=>r.x!==null&&!r.gone&&!isKilled(r.id)&&r.s<=t).slice(0,4).forEach((r,i)=>{r.x=T0.x+Math.cos(i*1.6)*45;r.y=T0.y+Math.sin(i*1.6)*45})},dbg:()=>{const T0=ticoPos(),t=gameTime();return rats.filter(r=>r.x!==null&&!r.gone&&!isKilled(r.id)&&r.s<=t).map(r=>[r.id,r.ty,Math.round(Math.hypot(r.x-T0.x,r.y-T0.y)),r.bite===undefined?null:+(t-r.bite).toFixed(1)]).sort((a,b)=>a[2]-b[2]).slice(0,6)},get myScore(){return myScore},gt:()=>gameTime(),paused:()=>pausedNow,get bossDead(){return bossDead},get ended(){return ended}};
+  sim(t,lv){state={seed:7,start:Date.now()-t*1000,by:'',host:PID,lvl:lv||1,ar:{},fi:{},eb:{},eh:{},mbAt:0,bossAt:0,tw:{},bh:{},pk:{},td:{},bd:0,sh:{},mb:{},mbx:0,saved:0,sm:0,tico:{x:CX,y:CY,c:""}};kills={};applyLevel();arSpawned={};arDoneFx={};BS={};rats=makeRats(7);pickups=makePickups(7);resetFighter();myEh={};localKills={};rats.forEach(r=>{if(r.s<t-6)localKills[r.id]=1});ended=false;bossDead=false;mbDead=false;lastHearts=HEARTS;beeped=-2;wave=1;upgIdx=UPG_T.filter(x=>x<=t).length;$('gEnd').classList.remove('on');$('gLobby').classList.remove('on')},
+  get ult(){return ult},set ult(v){ult=v},toggleCarry,pickUpgrade,openUpgrade:()=>openUpgrade(performance.now()/1000),get carrying(){return carrying},ticoPos,get state(){return state},setScore(n){myScore=n},set bones(v){bones=v},get bones(){return bones},buildTower,get activeUp(){return activeUp},housePos:()=>housePos(),OBS,arenas:ARENAS,ratsN:()=>rats.filter(r=>ratActive(r,gameTime())).length,OBS,jump(){jumpQ=1},dash(){dashQ=1},set yaw(v){camYaw=v},get onG(){return onGround},get poison(){return poison},get bolts(){return bolts},ebHP:(i)=>ebHP(i,gameTime()),pull:()=>{const T0=ticoPos(),t=gameTime();rats.filter(r=>r.x!==null&&!r.gone&&!isKilled(r.id)&&r.s<=t).slice(0,4).forEach((r,i)=>{r.x=T0.x+Math.cos(i*1.6)*45;r.y=T0.y+Math.sin(i*1.6)*45})},dbg:()=>{const T0=ticoPos(),t=gameTime();return rats.filter(r=>r.x!==null&&!r.gone&&!isKilled(r.id)&&r.s<=t).map(r=>[r.id,r.ty,Math.round(Math.hypot(r.x-T0.x,r.y-T0.y)),r.bite===undefined?null:+(t-r.bite).toFixed(1)]).sort((a,b)=>a[2]-b[2]).slice(0,6)},get myScore(){return myScore},gt:()=>gameTime(),paused:()=>pausedNow,get bossDead(){return bossDead},get ended(){return ended}};
 /* ---------- Start ---------- */
 function init(){cv=$("gCanvas");if(!cv)return;cx=cv.getContext("2d");setup3d();
   const go=e=>{e.preventDefault();audio();const p=toWorld(e);mine.tx=p.x;mine.ty=p.y};

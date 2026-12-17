@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#111111">
 <title>Riebal &amp; Tatjana &lt;3</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png?v=62">
-<link rel="icon" href="icon.png?v=62">
+<link rel="apple-touch-icon" href="icon.png?v=63">
+<link rel="icon" href="icon.png?v=63">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -407,6 +407,37 @@ input,textarea,select{accent-color:#ff6fa3}
 .daysep{background:var(--chip);color:var(--soft)}
 #fact{border:1.5px solid var(--line);box-shadow:0 18px 44px #ff6fa333}
 .toast{border:1.5px solid var(--line)}
+
+/* ===== Unsere Lieder ===== */
+.plcard{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 4px;padding:12px;border-radius:24px;border:0;color:#fff;text-align:left;cursor:pointer;background:linear-gradient(135deg,#ff6fa3,#b27bff);box-shadow:0 12px 28px rgba(255,111,163,.35);position:relative;overflow:hidden}
+.plcard::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.28),transparent 55%);pointer-events:none}
+.plcov{width:68px;height:68px;border-radius:16px;flex:none;background:#ffd1e3 center/cover;box-shadow:0 6px 16px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:30px}
+.pli{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pli small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-weight:800}.pli b{font-size:18px}.pli span{font-size:13px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plgo{width:46px;height:46px;border-radius:50%;background:#fff;color:#ff5b95;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;box-shadow:0 6px 14px rgba(0,0,0,.2)}
+#plSheet{position:fixed;inset:0;z-index:39;color:#fff;background:#1a1024;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);pointer-events:none}#plSheet.on{transform:none;pointer-events:auto}
+.plbg{position:absolute;inset:0;background:linear-gradient(180deg,#b04b7d 0%,#3a1f4a 45%,#140c1c 100%) ;background-size:cover;transition:background .4s}
+.plbg.img::before{content:"";position:absolute;inset:0;background:inherit;filter:blur(40px) saturate(1.3);transform:scale(1.3);opacity:.6}
+.plbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,28,.2),rgba(20,12,28,.85) 45%,#140c1c 70%)}
+.plscroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+.pltop{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.plx{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:22px}
+.plhead{text-align:center;padding:14px 0 6px}.plhead h2{margin:16px 0 2px;font-size:26px;color:#fff}.plhead p{margin:0;opacity:.75;font-size:14px}
+.plbig{width:min(62vw,250px);aspect-ratio:1;margin:0 auto;border-radius:22px;background:linear-gradient(135deg,#ff8fb8,#c79bff) center/cover;box-shadow:0 24px 50px rgba(0,0,0,.5);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:84px}
+.plcam{position:absolute;right:10px;bottom:10px;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;z-index:2}
+.plytbox{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);aspect-ratio:16/9;display:none;background:#000}.plytbox.on{display:block}.plytbox iframe{width:100%!important;height:100%!important;pointer-events:none}
+.plbtns{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:16px}
+.plpa{width:64px;height:64px;border-radius:50%;border:0;background:#ff6fa3;color:#fff;font-size:24px;box-shadow:0 10px 26px rgba(255,111,163,.5)}.plpa:active,.plround:active{transform:scale(.92)}
+.plround{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-size:20px}.plround.on{border-color:#ff8fb8;color:#ff8fb8}
+.pllist{margin-top:14px}.plrow{display:flex;align-items:center;gap:12px;padding:8px 6px;border-radius:14px;cursor:pointer}.plrow:active{background:rgba(255,255,255,.08)}
+.plrow img{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:#2a1a33}.plrow .ri{flex:1;min-width:0}.plrow b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plrow span{font-size:12.5px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.plrow.cur b{color:#ff8fb8}.plrow .eq{display:none;color:#ff8fb8;font-size:14px}.plrow.cur .eq{display:inline}
+.plrow .rm{width:36px;height:36px;border-radius:50%;border:0;background:none;color:rgba(255,255,255,.5);font-size:16px;flex:none}
+.plempty{text-align:center;opacity:.75;padding:30px 20px;line-height:1.5}
+.plnow{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:none;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:rgba(60,30,70,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden}
+.plnow.on{display:flex}.plnow img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}.pln{flex:1;min-width:0}.pln b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pln span{font-size:12px;opacity:.7;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plnow button{width:38px;height:38px;border:0;background:none;color:#fff;font-size:19px;flex:none}#plPP{width:42px;height:42px;border-radius:50%;background:#fff;color:#1a1024;font-size:17px}
+.plprog{position:absolute;left:10px;right:10px;bottom:3px;height:3px;border-radius:2px;background:rgba(255,255,255,.18)}.plprog i{display:block;height:100%;width:0;border-radius:2px;background:#ff8fb8}
+#songPv .spctl .splove{background:rgba(255,255,255,.14);font-size:22px;width:52px;height:52px;align-self:center;margin-right:8px}
 </style>
 
 </head>
@@ -427,7 +458,7 @@ input,textarea,select{accent-color:#ff6fa3}
       <p id="heroPlace">Noch nichts geplant – schlag was Süßes vor!</p>
       <div class="count" id="heroCount"></div>
       <div class="bubble" id="bubble"></div>
-      <img class="cat" id="cat" src="img/tico-wave.svg?v=62" alt="Tico – antippen zum Miauen" role="button" tabindex="0">
+      <img class="cat" id="cat" src="img/tico-wave.svg?v=63" alt="Tico – antippen zum Miauen" role="button" tabindex="0">
     </div>
 
     <div class="quick">
@@ -436,6 +467,7 @@ input,textarea,select{accent-color:#ff6fa3}
       <button class="qa" data-go="places"><span>🎰</span>Date-Roulette</button>
       <button class="qa" data-go="tico"><span>🐾</span>Tico &amp; Spiel</button>
     </div>
+    <button class="plcard" id="plCard"><div class="plcov" id="plCov"></div><div class="pli"><small>Playlist</small><b>Unsere Lieder ❤️</b><span id="plCnt">Noch keine Lieder</span></div><span class="plgo">▶</span></button>
 
     <h3>Neu von <span id="otherName">dir</span></h3>
     <div id="fresh"></div>
@@ -503,7 +535,7 @@ input,textarea,select{accent-color:#ff6fa3}
   <!-- TICO -->
   <section class="page" id="p-tico">
     <div class="card gcard">
-      <img src="img/tico-paws.svg?v=62" alt="">
+      <img src="img/tico-paws.svg?v=63" alt="">
       <div><div class="ttl" style="margin:0">Rettet Tico! 🩹</div>
         <div style="font-size:14px;font-weight:700;opacity:.8">Tico ist verletzt – verjagt zu zweit die frechen Ratten. Jetzt in 3D!</div>
         <button class="btn" id="gOpen">Spielen 🐾</button></div>
@@ -565,7 +597,7 @@ input,textarea,select{accent-color:#ff6fa3}
 
 <!-- geheimer Code -->
 <div class="big" id="codeBox"><div class="box">
-  <img src="img/tico-peek.svg?v=62" alt="">
+  <img src="img/tico-peek.svg?v=63" alt="">
   <p>Euer geheimer Liebescode</p>
   <div style="font-size:14px;font-weight:700;color:var(--soft);margin:-8px 0 12px">Ihr müsst beide genau dieselben 3 Ziffern eingeben. Eure bisherigen Dates kommen automatisch mit.</div>
   <input id="codeIn" inputmode="numeric" maxlength="3" autocomplete="off" autocapitalize="off" placeholder="z.B. 427" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg2);font-size:16px;text-align:center">
@@ -575,13 +607,13 @@ input,textarea,select{accent-color:#ff6fa3}
 
 <!-- wer bin ich -->
 <div class="big" id="whoBox"><div class="box">
-  <img src="img/tico-sit.svg?v=62" alt="">
+  <img src="img/tico-sit.svg?v=63" alt="">
   <p>Wer bist du, Schatz?</p>
   <div class="who"><button data-me="Riebal">Riebal</button><button data-me="Tatjana">Tatjana</button></div>
 </div></div>
 
 <div class="big" id="yay"><div class="box"><div id="yayArt"></div><p id="yayTxt"></p><button class="btn" id="yayOk">Aww 💕</button></div></div>
-<div id="visit" hidden><div class="say"></div><div class="wrap2"><img src="img/tico-sit.svg?v=62" alt="Tico"></div></div>
+<div id="visit" hidden><div class="say"></div><div class="wrap2"><img src="img/tico-sit.svg?v=63" alt="Tico"></div></div>
 <div id="game">
   <canvas id="gCanvas"></canvas><div id="gSafe"></div><div id="gSafeR"></div>
   <div id="gJoy"><b></b><i></i></div><div id="gSkills"><div class="nm" id="gSkName"></div><div class="cx" id="gSkCx">✕</div><button class="sk" data-sk="0"></button><button class="sk" data-sk="1"></button><button class="sk" data-sk="2"></button><button class="sk ult" data-sk="3"></button></div>
@@ -613,9 +645,17 @@ input,textarea,select{accent-color:#ff6fa3}
   <div class="spbar"><div class="sptrack"><i id="spProg"></i></div><div class="sptimes"><span id="spCur">0:00</span><span id="spEnd">0:20</span></div></div>
   <div class="sppick" id="spPick"><div class="sphint">👆 Tippe auf eine Textzeile oder schieb den Regler – das sind deine 20 Sekunden</div>
     <input type="range" id="spRange" min="0" max="200" step="0.5" value="0"><div class="spsync"><button id="spEarly">Text früher</button><span id="spOff">Sync 0,0 s</span><button id="spLate">Text später</button></div></div>
-  <div class="spctl"><button id="spPlay" aria-label="Abspielen">▶</button><button id="spSend" class="spsend">Diese 20 Sek. senden 💌</button></div>
+  <div class="spctl"><button id="spLove" class="splove" aria-label="Zu Unsere Lieder">🤍</button><button id="spPlay" aria-label="Abspielen">▶</button><button id="spSend" class="spsend">Diese 20 Sek. senden 💌</button></div>
   <div class="splyr" id="spLyr"><div class="splh">Songtext</div><div id="spLines"></div></div><button id="spFollow" class="spfollow">⤓ Zur Stelle im Lied</button>
   <audio id="spAudio" preload="auto" playsinline></audio></div>
+<div id="plSheet"><div class="plbg" id="plBg"></div><div class="plscroll" id="plScroll">
+  <div class="pltop"><button class="plx" id="plX" aria-label="Schließen">⌄</button><span>Playlist</span><span style="width:40px"></span></div>
+  <div class="plhead"><div class="plbig" id="plBig"><div class="plytbox" id="plYtBox"><div id="plYt"></div></div><label class="plcam" title="Bild ändern">📷<input type="file" id="plImg" accept="image/*" hidden></label></div>
+    <h2>Unsere Lieder ❤️</h2><p id="plSub">Riebal &amp; Tatjana</p>
+    <div class="plbtns"><button id="plShuf" class="plround" aria-label="Zufällig">🔀</button><button id="plPlayAll" class="plpa" aria-label="Abspielen">▶</button><button id="plAdd" class="plround" aria-label="Lied hinzufügen">＋</button></div></div>
+  <div id="plList" class="pllist"></div><div style="height:120px"></div></div>
+  <div class="plnow" id="plNow"><img id="plNArt" alt=""><div class="pln"><b id="plNT"></b><span id="plNA"></span></div><button id="plPrev" aria-label="Zurück">⏮</button><button id="plPP" aria-label="Play/Pause">▶</button><button id="plNext" aria-label="Weiter">⏭</button><div class="plprog"><i id="plNP"></i></div></div>
+  <audio id="plAudio" playsinline preload="auto"></audio></div>
 <div class="sheet" id="galSheet"><div class="panel"><h2>🖼️ Unsere Galerie</h2><div class="galgrid" id="galGrid"></div><div class="btns"><button type="button" class="btn wide" id="galClose">Schließen</button></div></div></div>
 <div id="cam">
   <video id="camV" playsinline muted autoplay></video><canvas id="camShot"></canvas><video id="camPlay" playsinline loop></video><div class="cammode"><button id="modeP" class="on">📷 Foto</button><button id="modeV">🎬 Video</button></div>
@@ -630,16 +670,16 @@ input,textarea,select{accent-color:#ff6fa3}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div id="fact" role="dialog" aria-live="polite"><div class="fimg none" id="factImg"><img id="factPic" alt=""><a id="factCred" target="_blank" rel="noopener"></a></div><div class="fh"><img src="img/tico-peek.svg?v=62" alt=""><span id="factCat">Wusstest du?</span><button id="factX" aria-label="Schließen">✕</button></div><p id="factTxt"></p><div class="shops" id="factShops" hidden></div><div class="fr"><small id="factN"></small><button class="btn soft" id="factMore">Noch einer 🐾</button></div></div>
+<div id="fact" role="dialog" aria-live="polite"><div class="fimg none" id="factImg"><img id="factPic" alt=""><a id="factCred" target="_blank" rel="noopener"></a></div><div class="fh"><img src="img/tico-peek.svg?v=63" alt=""><span id="factCat">Wusstest du?</span><button id="factX" aria-label="Schließen">✕</button></div><p id="factTxt"></p><div class="shops" id="factShops" hidden></div><div class="fr"><small id="factN"></small><button class="btn soft" id="factMore">Noch einer 🐾</button></div></div>
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="62";
+window.APP_VERSION="63";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href),k="rt_upd_"+j.v,n=+(sessionStorage.getItem(k)||0);if(n>=4)return;sessionStorage.setItem(k,n+1);u.searchParams.set("v",j.v);u.searchParams.set("r",Date.now().toString(36));location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=62"></script>
+<script src="facts.js?v=63"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -807,7 +847,7 @@ function burst(x,y,n=10,set=BITS){
     document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}
 }
 document.addEventListener("click",e=>{if(e.target.closest("button,a,.day,#cat,input,textarea"))burst(e.clientX,e.clientY,6)});
-const CATSVG='<img src="img/tico-peek.svg?v=62" alt="">';
+const CATSVG='<img src="img/tico-peek.svg?v=63" alt="">';
 let tt;function toast(txt){const t=$("toast");t.innerHTML=CATSVG+"<span>"+esc(txt)+"</span>";t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3600);try{navigator.vibrate?.(80)}catch{}}
 function yay(txt,art){$("yayArt").innerHTML=art||CATSVG.replace("<svg",'<svg style="width:130px"');$("yayTxt").textContent=txt;$("yay").classList.add("on");
   const r=innerWidth/2,h=innerHeight/2;for(let i=0;i<3;i++)setTimeout(()=>burst(r,h,16),i*250)}
@@ -1222,14 +1262,76 @@ async function songSearch(q){q=q.trim();if(!q)return;const box=$("songRes");box.
   const key=g=>(g.a+" "+g.t).toLowerCase().replace(/[^a-z0-9äöüß]/g,"");const seen=new Set(A.map(key));
   const Yf=Y.filter(g=>!seen.has(key(g)));songList=[...A.slice(0,4),...Yf,...A.slice(4)];
   if(!songList.length){box.innerHTML='<p class="songhint">Nichts gefunden 😿 – probier Künstler + Titel.</p>';return}
-  box.innerHTML=songList.map((g,i)=>`<div class="srow"><img src="${esc(g.art.replace("600x600bb","120x120bb"))}" alt="" loading="lazy" style="${g.src==="yt"?"object-fit:cover":""}"><div class="si"><b>${esc(g.t)}</b><span>${g.src==="yt"?'<em class="ytb">YouTube</em> ':""}${esc(g.a)}${g.d?" · "+fmtS(g.d):""}</span></div>${g.p?`<button class="pre" data-pre="${i}">▶</button>`:""}<button class="snd" data-snd="${i}">Wählen 💌</button></div>`).join("")}
+  box.innerHTML=songList.map((g,i)=>`<div class="srow"><img src="${esc(g.art.replace("600x600bb","120x120bb"))}" alt="" loading="lazy" style="${g.src==="yt"?"object-fit:cover":""}"><div class="si"><b>${esc(g.t)}</b><span>${g.src==="yt"?'<em class="ytb">YouTube</em> ':""}${esc(g.a)}${g.d?" · "+fmtS(g.d):""}</span></div>${g.p?`<button class="pre" data-pre="${i}">▶</button>`:""}<button class="snd" data-snd="${i}">${songAddMode?"＋ Rein ❤️":"Wählen 💌"}</button></div>`).join("")}
 function stopPre(){if(preAud){preAud.pause();preAud=null}document.querySelectorAll(".srow .pre").forEach(b=>b.textContent="▶");preId=null}
-$("songBtn").onclick=()=>{if(!me)return $("whoBox").classList.add("on");$("songSheet").classList.add("on");setTimeout(()=>$("songQ").focus(),250)};
-$("songClose").onclick=()=>{stopPre();$("songSheet").classList.remove("on")};
+let songAddMode=false;
+$("songBtn").onclick=()=>{if(!me)return $("whoBox").classList.add("on");songAddMode=false;$("songSheet").querySelector("h2").textContent="🎵 Lied empfehlen";$("songSheet").classList.add("on");setTimeout(()=>$("songQ").focus(),250)};
+$("songClose").onclick=()=>{stopPre();$("songSheet").classList.remove("on");songAddMode=false};
 $("songForm").onsubmit=e=>{e.preventDefault();$("songQ").blur();songSearch($("songQ").value)};
 $("songRes").onclick=async e=>{const pb=e.target.closest("[data-pre]"),sb=e.target.closest("[data-snd]");
   if(pb){const i=+pb.dataset.pre;if(preId===i){stopPre();return}stopPre();preAud=new Audio(songList[i].p);preAud.play().catch(()=>{});preId=i;pb.textContent="⏸";const a=preAud;setTimeout(()=>{if(preAud===a)stopPre()},20000);return}
-  if(sb){const g=songList[+sb.dataset.snd];if(!g)return;stopPre();$("songSheet").classList.remove("on");openSongUI(Object.assign({},g),true,"")}};
+  if(sb){const g=songList[+sb.dataset.snd];if(!g)return;stopPre();if(songAddMode){sb.disabled=true;sb.textContent="✓ Drin";plAddSong(g);return}$("songSheet").classList.remove("on");openSongUI(Object.assign({},g),true,"")}};
+// ===== Unsere Lieder ❤️ – gemeinsame Playlist (in der Datenbank als notes/g_pl_*) =====
+const PL={list:[],cover:"",cur:-1,shuf:false,order:[],yt:null,ytReady:false,cands:[],ci:0,mode:"",timer:0,first:true,playing:false};
+const plKey=g=>(String(g.a||"")+" "+String(g.t||"")).toLowerCase().replace(/[^a-z0-9äöüß]/g,"");
+function plRead(snap){const list=[];let cover="";
+  snap.docs.forEach(d=>{if(d.id==="g_plcover"){cover=String((d.data()||{}).img||"");return}if(!d.id.startsWith("g_pl_"))return;const v=d.data()||{},g=songClean(v);if(!g)return;
+    list.push(Object.assign(g,{id:d.id,by:String(v.by||""),added:+v.added||0}))});
+  list.sort((a,b)=>a.added-b.added);
+  if(!PL.first)for(const g of list)if(!PL.list.find(x=>x.id===g.id)&&g.by&&g.by!==me&&Date.now()-g.added<600000)toast(g.by+" hat „"+g.t+"“ zu Unsere Lieder hinzugefügt ❤️");
+  const curId=PL.list[PL.cur]&&PL.list[PL.cur].id;PL.list=list;PL.cur=curId?list.findIndex(x=>x.id===curId):-1;PL.cover=cover;PL.first=false;plRender()}
+function plRender(){const n=PL.list.length,cv=PL.cover;
+  $("plCnt").textContent=n?n+(n===1?" Lied":" Lieder")+(PL.playing&&PL.list[PL.cur]?" · ▶ "+PL.list[PL.cur].t:""):"Noch keine Lieder – fügt eure ersten hinzu";
+  $("plCard").querySelector(".plgo").textContent=PL.playing?"❚❚":"▶";
+  for(const el of [$("plCov"),$("plBig")]){el.style.backgroundImage=cv?'url("'+cv+'")':"";el.firstChild&&el.firstChild.nodeType===3&&el.removeChild(el.firstChild);if(!cv)el.insertBefore(document.createTextNode("💞"),el.firstChild)}
+  $("plBg").style.backgroundImage=cv?'linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,0)),url("'+cv+'")':"";$("plBg").classList.toggle("img",!!cv);
+  const mins=Math.round(PL.list.reduce((a,g)=>a+(+g.d||200),0)/60);$("plSub").textContent="Riebal & Tatjana · "+n+(n===1?" Lied":" Lieder")+(n?" · ca. "+mins+" Min.":"");
+  $("plList").innerHTML=n?PL.list.map((g,i)=>`<div class="plrow${i===PL.cur?" cur":""}" data-pi="${i}"><img src="${esc((g.art||"").replace("600x600bb","120x120bb"))}" alt="" loading="lazy"><div class="ri"><b><span class="eq">♫ </span>${esc(g.t)}</b><span>${esc(g.a)} · von ${esc(g.by||"?")}</span></div><button class="rm" data-rm="${i}" aria-label="Entfernen">✕</button></div>`).join("")
+    :'<div class="plempty">Hier kommen eure Lieder rein 💞<br>Tippt auf <b>＋</b> und sucht jedes Lied, das ihr wollt.</div>';
+  const lv=$("spLove");if(lv&&SP.g)lv.textContent=PL.list.some(x=>plKey(x)===plKey(SP.g))?"❤️":"🤍"}
+async function plAddSong(g){if(!base)return toast("Keine Verbindung 😿");if(PL.list.some(x=>plKey(x)===plKey(g)))return toast("Ist schon in Unsere Lieder ❤️");
+  const id="g_pl_"+uid(),d={t:g.t,a:g.a,al:g.al||"",art:g.art||"",p:g.p||"",yt:g.yt||"",d:+g.d||0,src:g.src||"",by:me||"",added:Date.now()};
+  try{await base.collection("notes").doc(id).set(d);toast("„"+g.t+"“ ist jetzt in Unsere Lieder ❤️");push("🎵 "+me,me+" hat „"+g.t+"“ zu Unsere Lieder hinzugefügt ❤️")}catch(e){return toast("Hinzufügen fehlgeschlagen 😿")}
+  if(!d.yt){const c=await ytFind(d);if(c[0])base.collection("notes").doc(id).set({yt:c[0].id},{merge:true}).catch(()=>{})}}
+async function plRemove(i){const g=PL.list[i];if(!g||!base)return;if(!confirm("„"+g.t+"“ aus Unsere Lieder entfernen?"))return;
+  if(i===PL.cur){plStop();PL.cur=-1}try{await base.collection("notes").doc(g.id).delete();toast("Entfernt")}catch(e){toast("Entfernen fehlgeschlagen 😿")}}
+// Abspielen: ganzes Lied über YouTube, sonst 30-Sek.-Vorschau
+function plStop(){clearInterval(PL.timer);try{PL.yt&&PL.ytReady&&PL.yt.pauseVideo()}catch(e){}$("plAudio").pause();PL.playing=false;plUi()}
+function plUi(){const g=PL.list[PL.cur];$("plNow").classList.toggle("on",!!g);$("plPP").textContent=PL.playing?"❚❚":"▶";$("plPlayAll").textContent=PL.playing?"❚❚":"▶";
+  if(g){$("plNArt").src=(g.art||"").replace("600x600bb","120x120bb");$("plNT").textContent=g.t;$("plNA").textContent=g.a+(PL.mode==="pre"?" · Vorschau":"")}
+  document.querySelectorAll("#plList .plrow").forEach(r=>r.classList.toggle("cur",+r.dataset.pi===PL.cur));$("plYtBox").classList.toggle("on",PL.mode==="yt"&&!!g);plRender()}
+function plTick(){clearInterval(PL.timer);PL.timer=setInterval(()=>{let c=0,d=0;if(PL.mode==="yt"&&PL.ytReady){try{c=PL.yt.getCurrentTime();d=PL.yt.getDuration()}catch(e){}}else{const a=$("plAudio");c=a.currentTime;d=a.duration||30}
+  $("plNP").style.width=(d?Math.min(100,c/d*100):0)+"%"},400)}
+async function plPlay(i){const g=PL.list[i];if(!g)return;try{if(SP.g&&SP.mode)pauseSong()}catch(e){}stopPre&&stopPre();PL.cur=i;PL.playing=true;PL.mode="yt";PL.cands=g.yt?[{id:g.yt}]:[];PL.ci=0;PL.searched=false;plUi();plTryYt()}
+async function plTryYt(){const g=PL.list[PL.cur];if(!g)return;let c=PL.cands[PL.ci];
+  if(!c){if(!PL.searched){PL.searched=true;const l=await ytFind(g);if(PL.list[PL.cur]!==g)return;PL.cands=PL.cands.concat(l.filter(x=>!PL.cands.some(y=>y.id===x.id)));c=PL.cands[PL.ci]}
+    if(!c)return plPreview()}
+  $("plAudio").pause();await ytApi();if(PL.list[PL.cur]!==g)return;PL.mode="yt";plUi();
+  if(PL.yt&&PL.ytReady){PL.yt.loadVideoById(c.id);plTick();return}
+  if(PL.yt)return;PL.yt=new YT.Player("plYt",{videoId:c.id,width:320,height:180,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0,modestbranding:1,fs:0,autoplay:1},
+    events:{onReady:()=>{PL.ytReady=true;if(PL.playing)PL.yt.playVideo();plTick()},
+      onStateChange:e=>{if(e.data===0)plNext(1);else if(e.data===1){PL.playing=true;plUi()}else if(e.data===2&&PL.mode==="yt"){PL.playing=false;plUi()}},
+      onError:()=>{PL.ci++;plTryYt()}}})}
+function plPreview(){const g=PL.list[PL.cur];if(!g||!g.p){toast("Dieses Lied kann gerade nicht abgespielt werden 😿");return plNext(1)}
+  PL.mode="pre";try{PL.ytReady&&PL.yt.pauseVideo()}catch(e){}const a=$("plAudio");a.src=g.p;a.play().catch(()=>{});PL.playing=true;plUi();plTick()}
+$("plAudio").onended=()=>plNext(1);
+if(/[?&]debug/.test(location.search))window.__plDbg={get PL(){return PL},setBase(b){base=b}};
+function plNext(dir){const n=PL.list.length;if(!n)return;let i;if(PL.shuf&&dir>0){i=Math.floor(Math.random()*n);if(n>1&&i===PL.cur)i=(i+1)%n}else i=(PL.cur+dir+n)%n;plPlay(i)}
+function plToggle(){if(PL.cur<0||!PL.list[PL.cur]){if(PL.list.length)plPlay(PL.shuf?Math.floor(Math.random()*PL.list.length):0);return}
+  if(PL.playing){if(PL.mode==="yt"&&PL.ytReady)PL.yt.pauseVideo();else $("plAudio").pause();PL.playing=false}else{if(PL.mode==="yt"&&PL.ytReady)PL.yt.playVideo();else $("plAudio").play().catch(()=>{});PL.playing=true;plTick()}plUi()}
+// eigenes Titelbild (quadratisch zugeschnitten, klein gespeichert)
+async function plCover(file){if(!file||!base)return;const img=new Image(),u=URL.createObjectURL(file);await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=u}).catch(()=>null);
+  const S0=Math.min(img.naturalWidth,img.naturalHeight);if(!S0)return toast("Bild konnte nicht geladen werden 😿");const c=document.createElement("canvas"),Z=640;c.width=c.height=Z;
+  c.getContext("2d").drawImage(img,(img.naturalWidth-S0)/2,(img.naturalHeight-S0)/2,S0,S0,0,0,Z,Z);URL.revokeObjectURL(u);let q=.85,url=c.toDataURL("image/jpeg",q);while(url.length>600000&&q>.4){q-=.1;url=c.toDataURL("image/jpeg",q)}
+  try{await base.collection("notes").doc("g_plcover").set({img:url,by:me||"",t:Date.now()});toast("Neues Bild für Unsere Lieder 💞")}catch(e){toast("Bild speichern fehlgeschlagen 😿")}}
+$("plCard").onclick=()=>{if(!me)return $("whoBox").classList.add("on");ytApi();$("plSheet").classList.add("on")};
+$("plX").onclick=()=>$("plSheet").classList.remove("on");
+$("plImg").onchange=e=>{plCover(e.target.files[0]);e.target.value=""};
+$("plPlayAll").onclick=()=>plToggle();$("plPP").onclick=()=>plToggle();$("plNext").onclick=()=>plNext(1);$("plPrev").onclick=()=>plNext(-1);
+$("plShuf").onclick=()=>{PL.shuf=!PL.shuf;$("plShuf").classList.toggle("on",PL.shuf);toast(PL.shuf?"Zufällig an 🔀":"Zufällig aus")};
+$("plAdd").onclick=()=>{songAddMode=true;$("songSheet").querySelector("h2").textContent="❤️ Lied zu Unsere Lieder";$("songRes").innerHTML='<p class="songhint">Such ein Lied – jedes Lied, das es online gibt – und tipp auf ＋.</p>';$("songSheet").classList.add("on");setTimeout(()=>$("songQ").focus(),250)};
+$("plList").onclick=e=>{const rm=e.target.closest("[data-rm]");if(rm){e.stopPropagation();plRemove(+rm.dataset.rm);return}const r=e.target.closest("[data-pi]");if(!r)return;const i=+r.dataset.pi;if(i===PL.cur)plToggle();else plPlay(i)};
+$("spLove").onclick=()=>{if(!SP.g)return;const k=plKey(SP.g),ex=PL.list.find(x=>plKey(x)===k);if(ex){plRemove(PL.list.indexOf(ex));return}plAddSong(Object.assign({},SP.g));$("spLove").textContent="❤️"};
 // ===== Player: volle Lieder über YouTube (eigene 20-Sek.-Stelle), Songtext synchron (LRCLIB) =====
 const ytUrl=()=>PUSH_URL.replace(/\/?$/,"/")+"yt";
 const SP={g:null,lines:[],synced:false,yt:null,ytReady:false,cands:[],ci:0,s:0,off:0,pick:false,timer:0,aud:null,mode:"yt",userScroll:false,dur:0};
@@ -1260,7 +1362,7 @@ function stopTimer(){clearInterval(SP.timer);SP.timer=0}
 function tick(){const t=now2(),rel=t-SP.s;$("spProg").style.width=Math.max(0,Math.min(100,rel/20*100))+"%";$("spCur").textContent=fmtS(Math.max(SP.s,Math.min(SP.s+20,t)));markLyrics(t);
   if(rel>=20){pauseSong();$("spPlay").textContent="↺"}}
 function playing(){return SP.mode==="yt"?(SP.yt&&SP.ytReady&&SP.yt.getPlayerState&&SP.yt.getPlayerState()===1):!$("spAudio").paused}
-function playSong(){if(SP.mode==="none")return;const t=now2();
+function playSong(){if(SP.mode==="none")return;if(PL.playing)plStop();const t=now2();
   if(SP.mode==="yt"){if(!SP.ytReady)return;if(t<SP.s-.3||t>=SP.s+19.8)SP.yt.seekTo(SP.s,true);SP.yt.unMute&&SP.yt.unMute();SP.yt.playVideo()}
   else{const a=$("spAudio");if(a.currentTime>=20)a.currentTime=0;a.play().catch(()=>{})}
   $("spPlay").textContent="⏸";stopTimer();SP.timer=setInterval(tick,100)}
@@ -1276,7 +1378,7 @@ function toPreview(){if(!SP.g.p){SP.mode="none";$("spFrom").textContent="Dieses 
   const a=$("spAudio");a.src=SP.g.p;$("spFrom").textContent=SP.pick?"Nur Hörprobe verfügbar – wähl deine Stelle darin":$("spFrom").textContent;
   // Bei der Hörprobe ist die Position im Lied unbekannt → Songtext nur ungefähr
   SP.synced=false;$("spLines").querySelectorAll("p").forEach(p=>p.classList.remove("on","win","out"))}
-async function openSongUI(g,pick,from){SP.searched=false;SP.g=g;SP.pick=pick;SP.s=+g.s||0;SP.off=+g.off||0;SP.mode="yt";SP.cands=[];SP.ci=0;SP.dur=g.d||200;stopTimer();
+async function openSongUI(g,pick,from){setTimeout(plRender,0);SP.searched=false;SP.g=g;SP.pick=pick;SP.s=+g.s||0;SP.off=+g.off||0;SP.mode="yt";SP.cands=[];SP.ci=0;SP.dur=g.d||200;stopTimer();
   const pv=$("songPv");pv.classList.add("on");pv.classList.toggle("pick",!!pick);pv.classList.remove("yt");$("spYtBox").classList.remove("on");
   $("spBg").style.backgroundImage=`url("${g.art}")`;$("spArt").src=g.art;$("spT").textContent=g.t;$("spA").textContent=g.a;$("spFrom").textContent=from||"";
   $("spOff").textContent="Sync "+SP.off.toFixed(1).replace(".",",")+" s";$("spRange").max=Math.max(0,SP.dur-20);setStart(SP.s);$("spProg").style.width="0%";$("spPlay").textContent="▶";$("spLyr").scrollTop=0;
@@ -1426,6 +1528,7 @@ async function connect(){
   },e=>{$("sync").textContent="Keine Verbindung zur Datenbank 😿 ("+(e.code||"Fehler")+")"}));
   unsub.push(base.collection("notes").onSnapshot(snap=>{
     saved=snap.docs.filter(d=>d.id.startsWith("g_saved_")).map(d=>{const v=d.data()||{},who=v.by&&typeof v.by==="object"?Object.keys(v.by).filter(k=>v.by[k]):(v.savedBy?[v.savedBy]:[]);return{id:d.id,img:v.img,kind:v.kind||"photo",who,t:v.t||0}}).filter(g=>g.who.length).sort((a,b)=>b.t-a.t);if($("galSheet").classList.contains("on"))renderGal();if(chatOpen())renderNotes();
+    plRead(snap);
     snap.docs.forEach(d=>{if(d.id.startsWith("g_wp_")){const v=d.data()||{};try{const sb=JSON.parse(v.sub);if(v.name&&sb&&sb.endpoint&&(!subs[v.name]||subs[v.name].endpoint!==sb.endpoint))saveSub(v.name,sb)}catch{}}});
     if(!firstN&&!snap.docChanges().some(c=>!c.doc.id.startsWith("g_")))return;// nur Spiel-Daten geändert
     const list=snap.docs.filter(s=>!s.id.startsWith("g_")).map(s=>{const v=clean(s.data());return{id:s.id,text:String(v.text||""),by:String(v.by||""),created:+v.created||0,img:String(v.img||""),kind:String(v.kind||"photo"),opened:!!v.opened,song:songClean(v.song)}});
@@ -1544,7 +1647,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=62"></script>
-<script src="game.js?v=62"></script>
+<script src="tico3d.js?v=63"></script>
+<script src="game.js?v=63"></script>
 </body>
 </html>

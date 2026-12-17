@@ -424,7 +424,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="31";
+window.APP_VERSION="32";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -767,7 +767,7 @@ function pixFilter(d,f){const cl=v=>v<0?0:v>255?255:v;for(let i=0;i<d.length;i+=
   d[i]=cl(r);d[i+1]=cl(g);d[i+2]=cl(b)}}
 function camFilter(){$("camV").style.filter=CF[CAM.f][1];$("camF").querySelectorAll(".cf").forEach((b,i)=>b.classList.toggle("on",i===CAM.f))}
 async function camStart(){camStop();try{CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:CAM.facing,width:{ideal:1280},height:{ideal:720}},audio:false});
-    const v=$("camV");v.srcObject=CAM.stream;v.classList.toggle("mirror",CAM.facing==="user");await v.play().catch(()=>{})}
+    const v=$("camV");v.srcObject=CAM.stream;await v.play().catch(()=>{})}
   catch(e){toast("Kamera nicht erlaubt – nimm etwas aus der Mediathek 📁");camClose();$("photoIn").click()}}
 function camStop(){if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}}
 function camOpen(){if(!me)return $("whoBox").classList.add("on");if(!base)return toast("Snaps brauchen Internet + euren Code 💞");
@@ -777,7 +777,7 @@ function camClose(){camStopRec(true);camStop();$("cam").className="";$("camPlay"
 function camSnap(){const v=$("camV");if(!v.videoWidth)return;const c=$("camShot"),vw=v.videoWidth,vh=v.videoHeight,A=innerWidth/innerHeight;
   let sw=vw,sh=vw/A;if(sh>vh){sh=vh;sw=vh*A}const sx=(vw-sw)/2,sy=(vh-sh)/2,s=Math.min(1,1280/Math.max(sw,sh));
   c.width=Math.round(sw*s);c.height=Math.round(sh*s);const x=c.getContext("2d");x.save();
-  if(CAM.facing==="user"){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);x.restore();
+  x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);x.restore();
   if(CAM.f){const im=x.getImageData(0,0,c.width,c.height);pixFilter(im.data,CAM.f);x.putImageData(im,0,0)}
   $("cam").classList.add("flash");setTimeout(()=>$("cam").classList.remove("flash"),180);
   CAM.video=null;$("cam").classList.add("shot");$("cam").classList.remove("vid");drawReset();camStop()}
@@ -788,7 +788,7 @@ async function camStartRec(){if(!window.MediaRecorder||!CAM.stream)return camSna
   CAM.rec.ondataavailable=e=>{if(e.data&&e.data.size)CAM.chunks.push(e.data)};
   CAM.rec.onstop=()=>{if(CAM.mic){CAM.mic.getTracks().forEach(t=>t.stop());CAM.mic=null}if(CAM.cancel){CAM.cancel=false;return}
     const blob=new Blob(CAM.chunks,{type:(CAM.rec.mimeType||type||"video/mp4").split(";")[0]});CAM.video=blob;
-    const p=$("camPlay");p.src=URL.createObjectURL(blob);p.classList.toggle("mirror",CAM.facing==="user");p.play().catch(()=>{});
+    const p=$("camPlay");p.src=URL.createObjectURL(blob);p.play().catch(()=>{});
     $("cam").classList.add("shot","vid");drawReset();camStop()};
   CAM.rec.start(250);CAM.recT=performance.now();$("cam").classList.add("rec");
   const tick=()=>{if(!CAM.rec||CAM.rec.state!=="recording")return;const p=(performance.now()-CAM.recT)/15000;$("camGo").style.setProperty("--p",Math.min(1,p));if(p>=1)camStopRec();else requestAnimationFrame(tick)};tick()}
@@ -1101,7 +1101,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=31"></script>
-<script src="game.js?v=31"></script>
+<script src="tico3d.js?v=32"></script>
+<script src="game.js?v=32"></script>
 </body>
 </html>

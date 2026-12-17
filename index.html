@@ -141,6 +141,10 @@ h3 .pill{margin-left:auto}
 .msg.snapm{padding:6px}.msg.snapm small{padding:2px 6px 4px}
 .snap{display:flex;align-items:center;gap:10px;border:2px solid currentColor;border-radius:14px;background:transparent;color:inherit;font:700 14px Nunito,sans-serif;padding:10px 14px;cursor:pointer;width:100%;text-align:left}
 .snap .si{font-size:20px}.snap.new{background:var(--nose);border-color:var(--nose);color:#111;animation:glow 1.6s ease-in-out infinite}
+.snap.vid{color:#a66bff;border-color:#a66bff}.msg.mine .snap.vid{color:#c9a3ff;border-color:#c9a3ff}
+.snap.vid.new{background:#a66bff;border-color:#a66bff;color:#fff;animation:glowv 1.6s ease-in-out infinite}
+@keyframes glowv{50%{box-shadow:0 0 0 5px #a66bff55}}
+.snapsaved .vthumb{background:#a66bff}
 .vthumb{width:100%;aspect-ratio:1;border-radius:12px;background:#111;color:#fff;display:grid;place-items:center;font-size:34px;cursor:pointer}
 .galgrid figure{cursor:pointer}
 #pvBox{position:relative;height:min(78vh,calc(100vw*var(--ar-inv,1.78)));aspect-ratio:var(--ar,.5625);max-width:100%;border-radius:16px;overflow:hidden;background:#000}
@@ -426,7 +430,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="36";
+window.APP_VERSION="37";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -1109,7 +1113,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=36"></script>
-<script src="game.js?v=36"></script>
+<script src="tico3d.js?v=37"></script>
+<script src="game.js?v=37"></script>
 </body>
 </html>

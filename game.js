@@ -96,7 +96,7 @@ const ICONS={swirl:'<path d="M12 12.5a1.2 1.2 0 1 1 1.3-1.4 2.8 2.8 0 1 1-3.6 3.
   bolt:'<path d="M13.5 2L4.5 13.5h6.5L10 22l9.5-12.5H13z"/>',
   heal:'<path d="M12 20.5s-8-4.8-8-10.6A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8 2.3c0 5.8-8 10.6-8 10.6z"/><path d="M12 10.5v5.5M9.3 13.2h5.4"/>',
   claw:'<path d="M6 3.5c2.6 4.6 3.2 10 1.8 16.5M11.3 2.5c2.8 5.6 3.3 11.5 1.5 18.5M16.6 3.5c2.6 4.6 3.1 10 1.6 16.5"/>'};
-let aim=null,castFx=[],wasReady=[1,1,1,1];
+let aim=null,castFx=[],wasReady=[1,1,1,1],ticoUnderAttack=-9,ticoHurt=-9;const BITE_T=1.6;
 const mySK=()=>SKILLS[RT().me==="Tatjana"?"Tatjana":"Riebal"];
 const UPG=[{e:"🗡️",n:"Schärfere Krallen",d:"+1 Schaden pro Kratzer",f:s=>s.dmg++},{e:"🐾",n:"Lange Pfoten",d:"+12 Reichweite",f:s=>s.reach+=12},
   {e:"👟",n:"Flinke Pfoten",d:"+15 % Tempo",f:s=>s.spd*=1.15},{e:"❤️",n:"Dickes Fell",d:"+30 Max-Leben & voll heilen",f:s=>{s.maxHp+=30},p:()=>{hp=st.maxHp}},
@@ -217,19 +217,26 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;updSkills(now,t)
   const lvl=1+Math.floor(myScore/12),reach=BONK+st.reach+(buff.claws>now?16:0)+(lvl-1)*3,dmg=st.dmg+(buff.claws>now?2:0);
   for(const rt of rats){if(rt.s>t||rt.gone||isKilled(rt.id))continue;
     if(rt.x===null){const e=Math.max(0,t-rt.s),R=420,trav=Math.min(e*rt.sp,R-80);const SC=safeDone()?mine:T0;rt.x=Math.max(10,Math.min(W-10,SC.x+Math.cos(rt.ang)*(R-trav)));rt.y=Math.max(10,Math.min(H-10,SC.y+Math.sin(rt.ang)*(R-trav)))}
+    // festgebissen: hängt an Tico und nagt
+    if(rt.bite!==undefined){const a=rt.ang+t*.4;rt.x=T0.x+Math.cos(a)*30;rt.y=T0.y+Math.sin(a)*24;rt.dir=Math.atan2(T0.x-rt.x,T0.y-rt.y);ticoUnderAttack=now;
+      if((rt.bfx||0)<now){rt.bfx=now+.35;parts.push({x:T0.x+(Math.random()-.5)*40,y:T0.y-20-Math.random()*20,vx:(Math.random()-.5)*60,vy:-70,g:0,l:.7,c:Math.random()<.5?"💢":"🦷"});tone(180+Math.random()*80,120,.05,"square",.04)}
+      if(shieldOn()){rt.gone=true;localKills[rt.id]=1;parts.push({x:T0.x,y:T0.y-30,vx:0,vy:-40,g:0,l:1,c:"🛡️ Geblockt!",txt:1});continue}
+      if(t-rt.bite>=BITE_T){rt.gone=true;ticoHurt=now;shake=Math.max(shake,.3);for(let i=0;i<6;i++)parts.push({x:T0.x,y:T0.y-20,vx:(Math.random()-.5)*120,vy:-60-Math.random()*80,l:1,c:"💔"});SFX.hurt();
+        {state.td=Object.assign({},state.td,{[rt.id]:1});if(isHost())upd({["td."+rt.id]:1})};continue}}
     let tx=T0.x,ty=T0.y;
-    if(rt.ty===4||rt.ty===5||safeDone()){let best=null,bd2=1e9;for(const p of ppl){if(!p.ok)continue;const q=Math.hypot(p.x-rt.x,p.y-rt.y);if(q<bd2){bd2=q;best=p}}if(best){tx=best.x;ty=best.y}}
+    const anyUp=ppl.some(p=>p.ok);
+    if(rt.bite===undefined&&((rt.ty===4||rt.ty===5)&&anyUp||safeDone())){let best=null,bd2=1e9;for(const p of ppl){if(!p.ok)continue;const q=Math.hypot(p.x-rt.x,p.y-rt.y);if(q<bd2){bd2=q;best=p}}if(best){tx=best.x;ty=best.y}}
     const vx=tx-rt.x,vy=ty-rt.y,dd=Math.hypot(vx,vy)||1;let spd=rt.sp;
     if(rt.ty===3){if(dd<150&&rt.hold<7){rt.hold+=dt;spd=0}}
     if(rt.ty===5&&rt.fuse>0){spd=0;rt.fuse-=dt;if(rt.fuse<=0){rt.gone=true;localKills[rt.id]=1;shake=.3;tone(90,30,.4,"sawtooth",.16);
       for(let i=0;i<14;i++)parts.push({x:rt.x,y:rt.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.8)*260,l:.8,c:["💥","🔥","💨"][i%3]});
-      if(Math.hypot(mine.x-rt.x,mine.y-rt.y)<58)hurtMe(25,rt.x,rt.y);continue}}
-    const side=Math.sin((t-rt.s)*rt.wig)*.35;rt.x+=(vx/dd+(-vy/dd)*side)*spd*dt;rt.y+=(vy/dd+(vx/dd)*side)*spd*dt;rt.dir=Math.atan2(vx,vy);
-    // Tico erreicht?
-    if(rt.ty<4&&!safeDone()&&Math.hypot(T0.x-rt.x,T0.y-rt.y)<34){rt.gone=true;
-      if(!reachedFx[rt.id]){reachedFx[rt.id]=1;if(shieldOn()){parts.push({x:T0.x,y:T0.y-30,vx:0,vy:-40,g:0,l:1,c:"🛡️ Geblockt!",txt:1})}
-        else for(let i=0;i<6;i++)parts.push({x:T0.x,y:T0.y-20,vx:(Math.random()-.5)*120,vy:-60-Math.random()*80,l:1,c:"💔"})}
-      if(isHost()&&!shieldOn())upd({["td."+rt.id]:1});continue}
+      if(Math.hypot(mine.x-rt.x,mine.y-rt.y)<58)hurtMe(25,rt.x,rt.y);
+      if(!safeDone()&&!shieldOn()&&Math.hypot(T0.x-rt.x,T0.y-rt.y)<60){ticoHurt=now;{state.td=Object.assign({},state.td,{[rt.id]:1});if(isHost())upd({["td."+rt.id]:1})}}continue}}
+    if(rt.bite===undefined){const side=Math.sin((t-rt.s)*rt.wig)*.35;rt.x+=(vx/dd+(-vy/dd)*side)*spd*dt;rt.y+=(vy/dd+(vx/dd)*side)*spd*dt;rt.dir=Math.atan2(vx,vy);
+    // Tico erreicht? -> festbeißen (Bomber zünden direkt an Tico)
+    if(!safeDone()&&Math.hypot(T0.x-rt.x,T0.y-rt.y)<36){
+      if(rt.ty===5){if(rt.fuse<=0&&!anyUp){rt.fuse=.9;rt.atTico=1}}
+      else if(rt.ty<4||!anyUp){rt.bite=t;rt.ang=Math.atan2(rt.y-T0.y,rt.x-T0.x);if(!reachedFx[rt.id]){reachedFx[rt.id]=1;tone(240,160,.15,"sawtooth",.08);if(now-(window.__atkB||0)>6){window.__atkB=now;banner={txt:"Tico wird angegriffen!",l:1.4,boss:1}}}}}}
     const dm=Math.hypot(rt.x-mine.x,rt.y-mine.y);
     // Kratzen (beim Tragen nicht)
     if(!ko&&!carrying&&dm<reach&&(hitCd[rt.id]||0)<=now){hitCd[rt.id]=now+.28;ratHits[rt.id]=(ratHits[rt.id]||0)+dmg;
@@ -772,6 +779,8 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
       gring(x,y,r0*(.35+.6*((now*1.2)%1)));cx.strokeStyle=col+"66";cx.lineWidth=2;cx.stroke();
       if(d.r&&!d.tico&&aim.i!==3)for(const rt of rats)if(rt.x!==null&&!rt.gone&&ratActive(rt,t)&&Math.hypot(rt.x-x,rt.y-y)<r0){const q=proj(rt.x,rt.y,1.5);cx.beginPath();cx.arc(q.x,q.y,7+pul*3,0,7);cx.strokeStyle=col;cx.lineWidth=2;cx.stroke()}}
     cx.restore()}
+  // Tico wird angegriffen: rot pulsierender Ring
+  if(state&&now-ticoUnderAttack<.4&&!safeDone()){const T1=ticoPos(),pu=.5+.5*Math.sin(now*14);cx.save();gring(T1.x,T1.y,52+pu*8);cx.fillStyle="rgba(255,46,99,"+(.12+.12*pu)+")";cx.fill();cx.strokeStyle="#ff2e63";cx.lineWidth=3;cx.shadowColor="#ff2e63";cx.shadowBlur=16;cx.stroke();cx.restore()}
   towerShots=towerShots.filter(f=>now-f.t<.3);for(const f of towerShots){const k=(now-f.t)/.3,q=proj(f.x0+(f.x1-f.x0)*k,f.y0+(f.y1-f.y0)*k,4.5-3*k);cx.beginPath();cx.arc(q.x,q.y,6,0,7);cx.fillStyle="#ff9fc2";cx.shadowColor="#ff9fc2";cx.shadowBlur=10;cx.fill();cx.shadowBlur=0}
   if(state&&t>=0)for(const w of towers(t)){const q=proj(w.x,w.y,7.2),f=1-(t-w.t0)/TW_LIFE,bw=34;rrect(q.x-bw/2,q.y,bw,5,2.5);cx.fillStyle="rgba(14,16,38,.7)";cx.fill();rrect(q.x-bw/2,q.y,bw*f,5,2.5);cx.fillStyle=f<.25?"#ff5c7a":"#ffd27a";cx.fill()}
   castFx=castFx.filter(f=>now-f.t<.7);for(const f of castFx){const k=(now-f.t)/.7;if(f.r){cx.save();gring(f.x,f.y,f.r*(.3+.8*k));cx.strokeStyle=f.c;cx.globalAlpha=1-k;cx.lineWidth=8*(1-k)+1;cx.shadowColor=f.c;cx.shadowBlur=18;cx.stroke();cx.restore()}}
@@ -809,10 +818,11 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   const ST=(document.getElementById("gSafe")||{}).offsetHeight||0;cx.save();cx.translate(0,ST);
   const pad=12,cw=Math.min(132,RW*.34);
   // Tico-Gesundheit
-  glass(pad,pad,cw,52);label("TICO",pad+14,pad+16,10,"rgba(255,255,255,.6)","left",800,1.5);
+  if(now-ticoHurt<.4){cx.save();cx.translate(Math.sin(now*60)*4,0)}glass(pad,pad,cw,52);label("TICO",pad+14,pad+16,10,"rgba(255,255,255,.6)","left",800,1.5);
   heartPath(pad+cw-22,pad+9,13);cx.fillStyle=h<=2?"#ff4d6d":"#ff7a9a";cx.fill();
   const bw=cw-28,seg=bw/HEARTS;for(let i=0;i<HEARTS;i++){const on=i<h;rrect(pad+14+i*seg,pad+30,seg-4,10,5);
     if(on){const g=cx.createLinearGradient(0,pad+30,0,pad+40);g.addColorStop(0,h<=2?"#ff6b85":"#6dffb0");g.addColorStop(1,h<=2?"#e0244c":"#1fcf7a");cx.fillStyle=g}else cx.fillStyle="rgba(255,255,255,.12)";cx.fill()}
+  if(now-ticoHurt<.4)cx.restore();
   // Ring: Ratten-Fortschritt n/200
   const kills=myScore+(partnerOnline()?their.score:0),tcx=RW/2,tcy=pad+28,tr=26,kf=Math.min(1,kills/KILL_GOAL);
   cx.save();cx.shadowColor="rgba(0,0,0,.35)";cx.shadowBlur=16;cx.beginPath();cx.arc(tcx,tcy,tr+6,0,7);cx.fillStyle="rgba(14,16,38,.62)";cx.fill();cx.restore();
@@ -837,7 +847,7 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
       const ex=Math.max(m,Math.min(RW-m,c0.x+Math.cos(ang)*RW)),ey=Math.max(by+ST+50,Math.min(RH-100,c0.y+Math.sin(ang)*RH));
       cx.save();cx.translate(ex,ey);cx.rotate(ang);cx.beginPath();cx.moveTo(14,0);cx.lineTo(-6,-10);cx.lineTo(-6,10);cx.closePath();cx.fillStyle=col;cx.shadowColor=col;cx.shadowBlur=10;cx.fill();cx.restore();label(ico,ex-Math.cos(ang)*20,ey-Math.sin(ang)*20,14,"#fff")};
     if(!safeDone()){const hz=housePos();if(carrying){const a0=proj(mine.x,mine.y,1),a1=proj(hz.x,hz.y,1);cx.setLineDash([8,8]);cx.lineDashOffset=-now*30;cx.strokeStyle="rgba(255,210,122,.8)";cx.lineWidth=3;cx.beginPath();cx.moveTo(a0.x,a0.y);cx.lineTo(a1.x,a1.y);cx.stroke();cx.setLineDash([])}
-      pointTo(hz.x,hz.y,"#ffd27a","🏠");if(!carrying&&!TP.c)pointTo(TP.x,TP.y,"#ff8fb8","🐱")}
+      pointTo(hz.x,hz.y,"#ffd27a","🏠");if(!carrying&&!TP.c)pointTo(TP.x,TP.y,now-ticoUnderAttack<.4?"#ff2e63":"#ff8fb8","🐱")}
     if(ma){const q=mbPos(t);pointTo(q.x,q.y,"#9aa8c8","🛡")}
     if(ba)pointTo(bp.x,bp.y,"#ff2e63","👑");
     // Mini-Karte
@@ -862,6 +872,7 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
     const bs=proj(bp.x,bp.y,8);cx.restore();cx.save();
     const tt=team?"ANGRIFF!":"Nur zu zweit!";cx.font="800 12px "+HF;const tw=cx.measureText(tt).width+22;rrect(bs.x-tw/2,bs.y-22,tw,22,11);cx.fillStyle=team?"rgba(31,207,122,.9)":"rgba(70,180,255,.85)";cx.fill();label(tt,bs.x,bs.y-10.5,12,"#fff")}
   cx.restore();
+  if(now-ticoHurt<.5){const k=(now-ticoHurt)/.5,g=cx.createRadialGradient(RW/2,RH/2,Math.min(RW,RH)*.3,RW/2,RH/2,Math.max(RW,RH)*.75);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"#ff2e63");cx.globalAlpha=(1-k)*.7;cx.fillStyle=g;cx.fillRect(0,0,RW,RH);cx.globalAlpha=1}
   for(const f of castFx){const k=(now-f.t)/.7;if(k>.5)continue;const g=cx.createRadialGradient(RW/2,RH/2,Math.min(RW,RH)*.35,RW/2,RH/2,Math.max(RW,RH)*.75);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,f.c);cx.globalAlpha=(.5-k)*.9;cx.fillStyle=g;cx.fillRect(0,0,RW,RH);cx.globalAlpha=1}
   // Countdown / Banner
   const mid=RH*.34;
@@ -874,7 +885,7 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
 
 if(/debug/.test(location.search))window.__g={their,mine,get state(){return state},killAll(){rats.forEach(r=>localKills[r.id]=1)},bossPos:()=>bossPos(gameTime()),bossHP:()=>bossHP(),get hp(){return hp},set hp(v){hp=v},get ko(){return ko},useSkill,
   sim(t){state={seed:7,start:Date.now()-t*1000,by:'',host:PID,mbAt:0,bossAt:0,tw:{},bh:{},pk:{},td:{},bd:0,sh:{},mb:{},mbx:0,saved:0,sm:0,tico:{x:CX,y:CY,c:""}};kills={};rats=makeRats(7);pickups=makePickups(7);resetFighter();localKills={};rats.forEach(r=>{if(r.s<t-6)localKills[r.id]=1});ended=false;bossDead=false;mbDead=false;lastHearts=HEARTS;beeped=-2;wave=1;upgIdx=UPG_T.filter(x=>x<=t).length;$('gEnd').classList.remove('on');$('gLobby').classList.remove('on')},
-  get ult(){return ult},set ult(v){ult=v},toggleCarry,pickUpgrade,openUpgrade:()=>openUpgrade(performance.now()/1000),get carrying(){return carrying},ticoPos,get state(){return state},setScore(n){myScore=n},set bones(v){bones=v},get bones(){return bones},buildTower,get activeUp(){return activeUp},housePos:()=>housePos(),get myScore(){return myScore},gt:()=>gameTime(),paused:()=>pausedNow,get bossDead(){return bossDead},get ended(){return ended}};
+  get ult(){return ult},set ult(v){ult=v},toggleCarry,pickUpgrade,openUpgrade:()=>openUpgrade(performance.now()/1000),get carrying(){return carrying},ticoPos,get state(){return state},setScore(n){myScore=n},set bones(v){bones=v},get bones(){return bones},buildTower,get activeUp(){return activeUp},housePos:()=>housePos(),pull:()=>{const T0=ticoPos(),t=gameTime();rats.filter(r=>r.x!==null&&!r.gone&&!isKilled(r.id)&&r.s<=t).slice(0,4).forEach((r,i)=>{r.x=T0.x+Math.cos(i*1.6)*45;r.y=T0.y+Math.sin(i*1.6)*45})},dbg:()=>{const T0=ticoPos(),t=gameTime();return rats.filter(r=>r.x!==null&&!r.gone&&!isKilled(r.id)&&r.s<=t).map(r=>[r.id,r.ty,Math.round(Math.hypot(r.x-T0.x,r.y-T0.y)),r.bite===undefined?null:+(t-r.bite).toFixed(1)]).sort((a,b)=>a[2]-b[2]).slice(0,6)},get myScore(){return myScore},gt:()=>gameTime(),paused:()=>pausedNow,get bossDead(){return bossDead},get ended(){return ended}};
 /* ---------- Start ---------- */
 function init(){cv=$("gCanvas");if(!cv)return;cx=cv.getContext("2d");setup3d();
   const go=e=>{e.preventDefault();audio();const p=toWorld(e);mine.tx=p.x;mine.ty=p.y};

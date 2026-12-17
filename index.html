@@ -160,7 +160,7 @@ h3 .pill{margin-left:auto}
 #cam.rec #camGo{background:#fff4;border-color:#ff3b5c;position:relative}
 #cam.rec #camGo::after{content:"";position:absolute;inset:22px;border-radius:6px;background:#ff3b5c}
 #cam.rec::before{content:"● REC";position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#fff;background:#ff3b5c;border-radius:999px;padding:4px 12px;font:800 13px Nunito,sans-serif;z-index:3}
-.snapsaved{display:block;border:0;padding:0;background:none;width:100%;cursor:pointer}.snapsaved img,.snapsaved .vthumb{width:100%;max-height:340px;object-fit:cover;border-radius:12px;background:var(--chip);min-height:120px}
+.snapsaved{display:block;border:0;padding:0;background:none;width:100%;cursor:pointer}.snapsaved img{display:block;width:100%;height:auto;object-fit:contain;border-radius:12px;background:var(--chip);min-height:60px}.snapsaved .vthumb{width:100%;border-radius:12px;min-height:120px}
 .savedby{font:700 11px Nunito,sans-serif;opacity:.7;padding:4px 4px 0}
 /* tico page */
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
@@ -426,7 +426,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="33";
+window.APP_VERSION="34";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -1109,7 +1109,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=33"></script>
-<script src="game.js?v=33"></script>
+<script src="tico3d.js?v=34"></script>
+<script src="game.js?v=34"></script>
 </body>
 </html>

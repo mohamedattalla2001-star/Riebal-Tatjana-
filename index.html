@@ -482,12 +482,12 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="42";
+window.APP_VERSION="43";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
-  if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
+  if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href),k="rt_upd_"+j.v,n=+(sessionStorage.getItem(k)||0);if(n>=4)return;sessionStorage.setItem(k,n+1);u.searchParams.set("v",j.v);u.searchParams.set("r",Date.now().toString(36));location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=42"></script>
+<script src="facts.js?v=43"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -1280,7 +1280,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=42"></script>
-<script src="game.js?v=42"></script>
+<script src="tico3d.js?v=43"></script>
+<script src="game.js?v=43"></script>
 </body>
 </html>

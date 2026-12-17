@@ -260,6 +260,12 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 #g3d{position:absolute;display:block;pointer-events:none}
 .gtop{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));right:14px;display:flex;gap:8px;z-index:3}
 #gSafe{position:absolute;top:0;height:env(safe-area-inset-top);width:1px;pointer-events:none}
+#gSkills{position:absolute;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:none;gap:10px;z-index:3}#gSkills.on{display:flex}
+#gSkills button{--cd:0deg;position:relative;width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(14,16,38,.7);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px #0007;touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden}
+#gSkills button::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(0,0,0,.62) var(--cd),transparent 0);pointer-events:none}
+#gSkills button.ready{border:2px solid #8fe8ff;box-shadow:0 0 16px #8fe8ff66,0 6px 18px #0007}
+#gSkills i{font-style:normal;font-size:24px;line-height:1}#gSkills small{font-size:10px;font-weight:900;margin-top:2px;opacity:.9}
+#gSkills button:active{transform:scale(.92)}
 .gtop button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(14,16,38,.62);box-shadow:0 6px 18px #0006;font-size:18px;font-weight:900;color:#fff;backdrop-filter:blur(6px)}
 .gpanel{position:absolute;z-index:3;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,380px);background:rgba(14,16,38,.78);color:#fff;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:26px;padding:20px 18px 18px;text-align:center;box-shadow:0 20px 50px #000a;display:none;border:1px solid rgba(255,255,255,.14);animation:gIn .45s cubic-bezier(.2,.9,.3,1)}
 @keyframes gIn{from{opacity:0;transform:translate(-50%,24px) scale(.97)}to{opacity:1;transform:translate(-50%,0)}}
@@ -447,9 +453,10 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 <div id="visit" hidden><div class="say"></div><div class="wrap2"><img src="img/tico-sit.svg" alt="Tico"></div></div>
 <div id="game">
   <canvas id="gCanvas"></canvas><div id="gSafe"></div>
+  <div id="gSkills"><button data-sk="0"><i>🌀</i><small>Wirbel</small></button><button data-sk="1"><i>⚡</i><small>Sprint</small></button><button data-sk="2"><i>💚</i><small>Heilen</small></button></div>
   <div class="gtop"><button id="gMute" aria-label="Ton an/aus">🔊</button><button id="gClose" aria-label="Spiel schließen">✕</button></div>
   <div class="gpanel" id="gLobby"><div style="font-size:11px;font-weight:900;letter-spacing:.25em;color:#8fe8ff;margin-bottom:2px">MONDNACHT-MISSION</div><b>Rettet Tico</b>
-    <p>Wisch mit dem Finger – deine Katze läuft hin. Berühr die Ratten, um sie zu verjagen. Nach 80 Sekunden kommt der 👑 <b style="font:inherit;font-weight:900">Rattenkönig</b> – sein Schild bricht nur, wenn ihr <b style="font:inherit;font-weight:900">beide gleichzeitig</b> bei ihm seid!</p>
+    <p>Wisch – deine Katze läuft hin und kratzt Ratten weg. 🛡️ Panzerratten brauchen mehrere Treffer und beißen, 🟢 Spuckratten schießen Schleim. Sammelt 🗡️ Stahlkrallen, 🐟 Fisch, ⚡ Blitzpfoten und ❤️ Herzen. Skills: 🌀 Wirbel · ⚡ Sprint · 💚 Heilen. Bei K.O. rettet dich dein Partner! Ab 80 s kommt der 👑 <b style="font:inherit;font-weight:900">Rattenkönig</b> – nur zu zweit verwundbar, und raus aus seinem roten Stampf-Kreis!</p>
     <div id="gNoRoom">
       <button class="btn wide" id="gCreate">Raum erstellen</button>
       <div style="display:flex;gap:8px;margin-top:10px"><input id="gCode" inputmode="numeric" maxlength="3" placeholder="Code" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg2);font:600 20px Fredoka,sans-serif;text-align:center;letter-spacing:.2em"><button class="btn soft" id="gJoin">Beitreten</button></div>
@@ -482,12 +489,12 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="43";
+window.APP_VERSION="44";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href),k="rt_upd_"+j.v,n=+(sessionStorage.getItem(k)||0);if(n>=4)return;sessionStorage.setItem(k,n+1);u.searchParams.set("v",j.v);u.searchParams.set("r",Date.now().toString(36));location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=43"></script>
+<script src="facts.js?v=44"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -1280,7 +1287,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=43"></script>
-<script src="game.js?v=43"></script>
+<script src="tico3d.js?v=44"></script>
+<script src="game.js?v=44"></script>
 </body>
 </html>

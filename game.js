@@ -28,10 +28,21 @@ const SFX={
 
 /* ---------- Ratten: aus Seed berechnet, bei beiden gleich ---------- */
 function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+// Typen: 0 Ratte · 1 Panzerratte (3 Treffer, beißt) · 2 Flitzer (schnell) · 3 Spuckratte (bleibt stehen & spuckt)
+const RTYPE=[{hp:1,sp:1,sc:1.3},{hp:3,sp:.7,sc:1.5},{hp:1,sp:1.55,sc:1.05},{hp:2,sp:.8,sc:1.35}];
+function ratDist(rt,t){const e=t-rt.s;if(rt.ty!==3)return rt.R-Math.min(rt.R-46,e*rt.sp);const a=(rt.R-150)/rt.sp;
+  if(e<a)return rt.R-e*rt.sp;if(e<a+7)return 150;return Math.max(46,150-(e-a-7)*rt.sp)}
 function makeRats(seed){const r=rng(seed),out=[];let t=2.5,i=0;bossAng=rng(seed+7)()*Math.PI*2;
-  while(t<DUR-3){const ang=r()*Math.PI*2,sp=Math.min(135,52+i*1.5)+r()*15,R=380,d=R-46;
-    out.push({id:i,s:t,ang,sp,R,reach:t+d/sp,wig:r()*6});
-    t+=(t<BOSS_T?Math.max(.5,1.75-i*.035):1.7)+r()*.45;i++}
+  while(t<DUR-3){const ang=r()*Math.PI*2,roll=r();let ty=0;if(t>10&&roll<.2)ty=2;else if(t>20&&roll<.4)ty=1;else if(t>34&&roll<.53)ty=3;
+    const sp=(Math.min(140,55+i*1.6)+r()*15)*RTYPE[ty].sp,R=380;
+    const reach=ty===3?t+(R-150)/sp+7+(150-46)/sp:t+(R-46)/sp;
+    out.push({id:i,s:t,ang,sp,R,reach,wig:r()*6,ty,hp:RTYPE[ty].hp});
+    t+=(t<BOSS_T?Math.max(.45,1.6-i*.035):1.5)+r()*.45;i++}
+  return out}
+// Power-ups: 🗡️ Stahlkrallen · 🐟 Fisch (Heilung) · ⚡ Blitzpfoten · ❤️ Tico-Herz
+const PK=[{e:"🗡️",n:"Stahlkrallen"},{e:"🐟",n:"Fisch +40 HP"},{e:"⚡",n:"Blitzpfoten"},{e:"❤️",n:"Tico +1 Herz"}];
+function makePickups(seed){const r=rng(seed+99),out=[];let t=7,i=0;
+  while(t<DUR-6){const a=r()*Math.PI*2,d=110+r()*120,v=r();out.push({id:i++,t,x:Math.max(30,Math.min(W-30,CX+Math.cos(a)*d)),y:Math.max(105,Math.min(H-30,CY+Math.sin(a)*d*.9)),ty:v<.3?0:v<.6?1:v<.85?2:3});t+=8+r()*4}
   return out}
 /* ---------- Endboss: Rattenkönig (nur zu zweit verwundbar) ---------- */
 function bossHits(){let n=0;const bh=(state&&state.bh)||{};for(const k in bh)if(k!==PID)n+=+bh[k]||0;return n+Math.max(myBossHits,+bh[PID]||0)}
@@ -39,11 +50,20 @@ const bossHP=()=>Math.max(0,BOSS_HP-bossHits());
 function bossAlive(t){return t>=BOSS_T&&bossHP()>0}
 function bossPos(t){const R0=340,d=Math.max(74,Math.min(R0,R0-26*(t-BOSS_T)+15*bossHits())),a=bossAng+(t-BOSS_T)*.22;
   return{x:CX+Math.cos(a)*d,y:CY+Math.sin(a)*d*.9,d,ang:a}}
-function ratPos(rt,t){const d=Math.min(rt.R-46,(t-rt.s)*rt.sp),dist=rt.R-d,side=Math.sin((t-rt.s)*rt.wig)*8;
+function ratPos(rt,t){const dist=ratDist(rt,t),side=Math.sin((t-rt.s)*rt.wig)*8;
   const ca=Math.cos(rt.ang),sa=Math.sin(rt.ang);return{x:CX+ca*dist-sa*side,y:CY+sa*dist+ca*side,ang:rt.ang}}
 const isKilled=id=>kills[id]!==undefined||localKills[id];
 function gameTime(){return state&&state.start?(Date.now()-state.start)/1000:-1}
-function hearts(t){let h=HEARTS-bossDamage;for(const rt of rats){if(rt.reach<=t&&!isKilled(rt.id))h--}return Math.max(0,h)}
+const pkTaken=id=>(state&&state.pk&&state.pk[id]!==undefined)||localPk[id];
+function hearts(t){let h=HEARTS-bossDamage;for(const rt of rats){if(rt.reach<=t&&!isKilled(rt.id))h--}for(const pk of pickups)if(pk.ty===3&&pkTaken(pk.id))h++;return Math.max(0,Math.min(HEARTS,h))}
+/* ---------- Kämpfer-Werte (lokal): Leben, K.O., Buffs, Skills ---------- */
+let pickups=[],localPk={},hp=100,ko=false,koUntil=0,revive=0,invuln=0,buff={claws:0,bolt:0},dash=0,cds=[0,0,0],ratHits={},hitCd={},biteCd=0,shots=[],shotCd={},slamT=0,slam=null;
+const SK=[{e:"🌀",n:"Wirbel",cd:7},{e:"⚡",n:"Sprint",cd:6},{e:"💚",n:"Heilen",cd:16}];
+const clawLvl=()=>Math.min(4,1+Math.floor(myScore/12));
+function resetFighter(){hp=100;ko=false;koUntil=0;revive=0;invuln=0;buff={claws:0,bolt:0};dash=0;cds=[0,0,0];ratHits={};hitCd={};biteCd=0;shots=[];shotCd={};slamT=0;slam=null;localPk={}}
+function hurtMe(n,x,y){const now=performance.now()/1000;if(ko||invuln>now||dash>now||ended)return;hp=Math.max(0,hp-n);shake=Math.max(shake,.18);tone(220,110,.12,"sawtooth",.1);
+  parts.push({x:mine.x,y:mine.y-30,vx:(Math.random()-.5)*30,vy:-60,g:0,l:.9,c:"-"+n,txt:1,hurt:1});
+  if(hp<=0){ko=true;koUntil=now+7;revive=0;mine.tx=mine.x;mine.ty=mine.y;banner={txt:"K.O.! Partner rettet dich",l:2,boss:1};SFX.hurt();send(true)}}
 
 /* ---------- Firebase: Räume mit 4-stelligem Code ---------- */
 let room=null,roomCol=null;const PID=(()=>{let v=localStorage.getItem("rt_pid");if(!v){v=Math.random().toString(36).slice(2,10);try{localStorage.setItem("rt_pid",v)}catch{}}return v})();
@@ -60,19 +80,19 @@ function leaveRoom(){if(unsub){unsub();unsub=null}room=null;roomCol=null;try{loc
 function listen(){const c=gameCol();if(!c||unsub)return;
   unsub=c.onSnapshot(snap=>{const now=Date.now();snap.docChanges().forEach(ch=>{const id=ch.doc.id,v=ch.doc.data()||{};
       if(id==="g_state"){const fresh=!state||state.seed!==v.seed||state.start!==v.start;
-        state={seed:+v.seed||0,start:+v.start||0,by:String(v.by||""),bh:v.bh&&typeof v.bh==="object"?v.bh:{}};kills=v.k&&typeof v.k==="object"?v.k:{};
-        if(fresh){rats=state.seed?makeRats(state.seed):[];localKills={};myScore=0;myBossHits=0;bossDamage=0;bossDmgT=0;bossDead=false;bossWarned=0;ended=gameTime()>=DUR;lastHearts=HEARTS;beeped=gameTime()>1?-2:-1;parts=[];$("gEnd").classList.remove("on")}}
+        state={seed:+v.seed||0,start:+v.start||0,by:String(v.by||""),bh:v.bh&&typeof v.bh==="object"?v.bh:{},pk:v.pk&&typeof v.pk==="object"?v.pk:{}};kills=v.k&&typeof v.k==="object"?v.k:{};
+        if(fresh){rats=state.seed?makeRats(state.seed):[];pickups=state.seed?makePickups(state.seed):[];resetFighter();localKills={};myScore=0;myBossHits=0;bossDamage=0;bossDmgT=0;bossDead=false;bossWarned=0;ended=gameTime()>=DUR;lastHearts=HEARTS;beeped=gameTime()>1?-2:-1;parts=[];$("gEnd").classList.remove("on")}}
       else if(id.startsWith("g_p_")&&id!=="g_p_"+PID&&ch.type!=="removed"){
         const fresh=ch.doc.metadata.hasPendingWrites?false:(now-(+v.t||0)<60000||!their.pid);
-        if(fresh&&(!their.pid||their.pid===id.slice(4)||now-their.seen>8000)){their.pid=id.slice(4);their.name=String(v.name||"Schatz");their.dx=+v.x||240;their.dy=+v.y||470;their.score=+v.score||0;
+        if(fresh&&(!their.pid||their.pid===id.slice(4)||now-their.seen>8000)){their.pid=id.slice(4);their.name=String(v.name||"Schatz");their.dx=+v.x||240;their.dy=+v.y||470;their.score=+v.score||0;their.hp=v.hp===undefined?100:+v.hp;their.ko=!!v.ko;
           if(ch.type!=="added"||now-(+v.t||0)<15000)their.seen=now}}
     });updLobby()},e=>{lobbyMsg("Keine Verbindung zum Spiel 😿 ("+(e.code||"Fehler")+")")})}
 function send(force){const c=gameCol(),me=RT().me;if(!c||!me)return;const now=Date.now();
   const moved=Math.abs(mine.x-sentX)+Math.abs(mine.y-sentY)>3;
   if(!force&&(now-lastSend<(moved?160:2000)))return;lastSend=now;sentX=mine.x;sentY=mine.y;
-  c.doc("g_p_"+PID).set({name:me,x:Math.round(mine.x),y:Math.round(mine.y),t:now,score:myScore}).catch(e=>lobbyMsg("Senden ging nicht 😿 ("+(e.code||"Fehler")+")"))}
+  c.doc("g_p_"+PID).set({name:me,x:Math.round(mine.x),y:Math.round(mine.y),t:now,score:myScore,hp:Math.round(hp),ko:ko}).catch(e=>lobbyMsg("Senden ging nicht 😿 ("+(e.code||"Fehler")+")"))}
 function startGame(){const c=gameCol();if(!c){lobbyMsg("Erst einen Raum erstellen oder beitreten");return}audio();
-  c.doc("g_state").set({seed:(Math.random()*2**31)|0,start:Date.now()+3500,by:RT().me,k:{},bh:{}}).catch(e=>lobbyMsg("Start ging nicht 😿 ("+(e.code||"Fehler")+")"))}
+  c.doc("g_state").set({seed:(Math.random()*2**31)|0,start:Date.now()+3500,by:RT().me,k:{},bh:{},pk:{}}).catch(e=>lobbyMsg("Start ging nicht 😿 ("+(e.code||"Fehler")+")"))}
 
 /* ---------- UI ---------- */
 function lobbyMsg(t){$("gMsg").textContent=t}
@@ -98,11 +118,12 @@ function toWorld(e){if(G3)return toWorld3d(e);const r=cv.getBoundingClientRect()
 /* ---------- Spiel-Logik ---------- */
 let shake=0,combo=0,lastBonk=0,banner=null,heartBump=0,wave=1,confetti=false,trailT=0;
 const face={me:1,them:1},moving={me:0,them:0};
-function step(dt){const t=gameTime(),now=performance.now()/1000;
+function step(dt){const t=gameTime(),now=performance.now()/1000;updSkills(now,t);
   parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g??140)*dt;p.l-=dt*(p.fade||1.3);if(p.spin)p.r=(p.r||0)+p.spin*dt});parts=parts.filter(p=>p.l>0);
   if(heartBump>0)heartBump-=dt;if(banner){banner.l-=dt;if(banner.l<=0)banner=null}
   // eigene Katze folgt dem Finger
-  const dx=mine.tx-mine.x,dy=mine.ty-mine.y,d=Math.hypot(dx,dy),sp=300*dt;
+  const nowS=now;if(ko){mine.tx=mine.x;mine.ty=mine.y}
+  const dx=mine.tx-mine.x,dy=mine.ty-mine.y,d=Math.hypot(dx,dy),sp=300*dt*(buff.bolt>nowS?1.45:1)*(dash>nowS?1.9:1);
   if(d>1){const k=Math.min(1,sp/d);mine.x+=dx*k;mine.y+=dy*k;if(Math.abs(dx)>2)face.me=dx>0?1:-1;moving.me=Math.min(1,moving.me+dt*6)}else moving.me=Math.max(0,moving.me-dt*6);
   mine.x=Math.max(20,Math.min(W-20,mine.x));mine.y=Math.max(76,Math.min(H-24,mine.y));
   if(moving.me>.5&&(trailT-=dt)<=0){trailT=.06;const c=COL[RT().me==="Tatjana"?"Tatjana":"Riebal"];parts.push({x:mine.x+(Math.random()-.5)*14,y:mine.y+24,vx:0,vy:-12,g:0,l:.7,fade:1.6,dot:c.fur})}
@@ -130,13 +151,30 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;
     if(b.d<=76){bossDmgT+=dt;if(bossDmgT>=2){bossDmgT=0;bossDamage++}}else bossDmgT=Math.max(0,bossDmgT-dt)}
   if(t>=BOSS_T&&bossHP()<=0&&!bossDead){bossDead=true;const b=bossPos(t);tone(80,40,.6,"sawtooth",.18);for(let i=0;i<30;i++)parts.push({x:b.x,y:b.y,vx:(Math.random()-.5)*360,vy:(Math.random()-.8)*320,l:1.4,c:["👑","💥","⭐","✨","🐀"][i%5]})}
   if(bossFlash>0)bossFlash-=dt;
-  // Ratten hauen
-  for(const rt of rats){if(rt.s>t||rt.reach<=t||isKilled(rt.id))continue;const p=ratPos(rt,t);
-    if(Math.hypot(p.x-mine.x,p.y-mine.y)<BONK){localKills[rt.id]=1;myScore++;
-      combo=now-lastBonk<1.6?combo+1:1;lastBonk=now;
-      tone(260,80,.1,"triangle",.12);if(!muted&&window.TicoSound)TicoSound.squeak(.1+Math.min(.08,combo*.02));
-      boom(p.x,p.y,combo);
-      const c=gameCol();if(c)c.doc("g_state").update({["k."+rt.id]:RT().me}).catch(()=>{});send(true)}}
+  // ---- Kampf: Ratten hauen (Krallen-Level, Stahlkrallen, Panzer) ----
+  const lvl=clawLvl(),reach=BONK+(lvl-1)*5+(buff.claws>now?16:0);
+  for(const rt of rats){if(rt.s>t||rt.reach<=t||isKilled(rt.id))continue;const p=ratPos(rt,t),dm=Math.hypot(p.x-mine.x,p.y-mine.y);
+    if(!ko&&dm<reach&&(hitCd[rt.id]||0)<=now){hitCd[rt.id]=now+.3;ratHits[rt.id]=(ratHits[rt.id]||0)+(buff.claws>now?3:1)+(lvl>=3?1:0)*(rt.hp>1?1:0);
+      parts.push({x:p.x,y:p.y,l:.35,fade:2.8,g:0,vx:0,vy:0,slash:Math.random()*6});
+      if(ratHits[rt.id]>=rt.hp)killRat(rt,p,now);else{tone(520,260,.08,"square",.1);parts.push({x:p.x,y:p.y-24,vx:0,vy:-40,g:0,l:.7,c:"🛡️ "+(rt.hp-ratHits[rt.id]),txt:1})}}
+    // Panzer & Spucker beißen, wenn sie dich berühren
+    if(!ko&&rt.ty%2===1&&dm<30&&biteCd<=now&&!isKilled(rt.id)){biteCd=now+.7;hurtMe(12,p.x,p.y)}
+    // Spuckratten schießen Schleim auf dich
+    if(rt.ty===3&&ratDist(rt,t)<=151&&!ko&&dm<270&&(shotCd[rt.id]||0)<=now){shotCd[rt.id]=now+2.3;const a=Math.atan2(mine.y-p.y,mine.x-p.x);
+      shots.push({x:p.x,y:p.y,vx:Math.cos(a)*165,vy:Math.sin(a)*165,l:2.6});tone(300,600,.1,"sine",.06)}}
+  shots.forEach(sh=>{sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.l-=dt;if(Math.hypot(sh.x-mine.x,sh.y-mine.y)<20){sh.l=0;hurtMe(14,sh.x,sh.y);for(let i=0;i<5;i++)parts.push({x:sh.x,y:sh.y,vx:(Math.random()-.5)*120,vy:-Math.random()*90,l:.6,dot:"#7dff6a"})}});shots=shots.filter(x=>x.l>0);
+  // Boss-Stampfer: roter Ring, raus da!
+  if(bossAlive(t)){if(!slam&&now>slamT){slam={t0:now,b:bossPos(t)}}
+    if(slam&&now-slam.t0>1.1){const b=bossPos(t);if(Math.hypot(mine.x-b.x,mine.y-b.y)<120)hurtMe(18,b.x,b.y);shake=Math.max(shake,.3);tone(70,40,.4,"sawtooth",.18);slam=null;slamT=now+3.4}}else slam=null;
+  // Power-ups einsammeln
+  if(!ko)for(const pk of pickups){if(t<pk.t||t>pk.t+10||pkTaken(pk.id))continue;if(Math.hypot(pk.x-mine.x,pk.y-mine.y)<30){localPk[pk.id]=1;
+    if(pk.ty===0)buff.claws=now+12;else if(pk.ty===1)hp=Math.min(100,hp+40);else if(pk.ty===2)buff.bolt=now+9;
+    banner={txt:PK[pk.ty].n,l:1.3};tone(880,1760,.18,"triangle",.14);tone(1320,2200,.15,"sine",.1,.08);
+    for(let i=0;i<12;i++){const a2=i/12*Math.PI*2;parts.push({x:pk.x,y:pk.y,vx:Math.cos(a2)*120,vy:Math.sin(a2)*120,g:0,l:.6,fade:1.8,dot:"#ffe07a"})}
+    const c=gameCol();if(c)c.doc("g_state").update({["pk."+pk.id]:RT().me}).catch(()=>{});send(true)}}
+  // K.O. & Wiederbeleben (Partner in der Nähe = schneller)
+  if(ko){const near=partnerOnline()&&!their.ko&&Math.hypot(their.x-mine.x,their.y-mine.y)<80;if(near)revive+=dt/1.8;
+    if(revive>=1||now>koUntil){ko=false;hp=near||revive>=1?65:45;invuln=now+1.5;banner={txt:revive>=1?"Gerettet!":"Wieder da!",l:1.2};tone(660,1320,.3,"triangle",.14);send(true)}}
   const h=hearts(t);if(h<lastHearts&&false){}if(h<lastHearts){SFX.hurt();shake=.35;heartBump=.5;for(let i=0;i<8;i++)parts.push({x:CX,y:CY-20,vx:(Math.random()-.5)*120,vy:-60-Math.random()*80,l:1,c:"💔"})}lastHearts=h;
   if(h<=0||t>=DUR||bossDead){ended=true;const win=h>0&&bossDead;win?SFX.win():SFX.lose();
     if(win)for(let i=0;i<70;i++){const cols=["#ff5c8a","#7cc4ff","#ffcf40","#b58cff","#7be0a0"];parts.push({x:Math.random()*W,y:-10-Math.random()*120,vx:(Math.random()-.5)*60,vy:40+Math.random()*80,g:60,l:3.5,fade:.8,conf:cols[i%5],spin:(Math.random()-.5)*10})}
@@ -144,10 +182,21 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;
     $("gEndS").textContent="Ihr habt "+(myScore+their.score)+" Ratten verjagt ("+RT().me+": "+myScore+", "+partnerName()+": "+their.score+")";
     $("gEnd").classList.add("on");$("gLobby").classList.remove("on");send(true)}
 }
+function killRat(rt,p,now){localKills[rt.id]=1;myScore++;const lvBefore=Math.min(4,1+Math.floor((myScore-1)/12));
+  combo=now-lastBonk<1.6?combo+1:1;lastBonk=now;tone(260,80,.1,"triangle",.12);if(!muted&&window.TicoSound)TicoSound.squeak(.1+Math.min(.08,combo*.02));boom(p.x,p.y,combo);
+  if(clawLvl()>lvBefore){banner={txt:"Krallen Level "+clawLvl()+"!",l:1.6};tone(523,1046,.3,"triangle",.16)}
+  const c=gameCol();if(c)c.doc("g_state").update({["k."+rt.id]:RT().me}).catch(()=>{});send(true)}
+function useSkill(i){const now=performance.now()/1000,t=gameTime();if(!state||t<0||ended||ko||cds[i]>now)return;cds[i]=now+SK[i].cd;
+  if(i===0){parts.push({x:mine.x,y:mine.y,l:.5,fade:2,g:0,vx:0,vy:0,ring:95});tone(180,900,.25,"sawtooth",.12);shake=.15;
+    for(const rt of rats){if(rt.s>t||rt.reach<=t||isKilled(rt.id))continue;const p=ratPos(rt,t);if(Math.hypot(p.x-mine.x,p.y-mine.y)<95){ratHits[rt.id]=(ratHits[rt.id]||0)+2;if(ratHits[rt.id]>=rt.hp)killRat(rt,p,now)}}}
+  else if(i===1){dash=now+2.2;tone(400,1600,.2,"sine",.12)}
+  else{hp=Math.min(100,hp+45);tone(523,784,.25,"triangle",.14);for(let k=0;k<10;k++)parts.push({x:mine.x+(Math.random()-.5)*30,y:mine.y,vx:0,vy:-50-Math.random()*40,g:0,l:1,c:"💚"})}}
 function boom(x,y,c){const s=["⭐","✨","💥","🌟"];for(let i=0;i<8;i++)parts.push({x,y,vx:(Math.random()-.5)*220,vy:(Math.random()-.8)*200,l:1,c:s[i%4]});
   parts.push({x,y:y-18,vx:0,vy:-50,g:0,l:1.1,c:c>1?"x"+c+" COMBO!":"POW!",txt:1,big:c>1});
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2;parts.push({x,y,vx:Math.cos(a)*130,vy:Math.sin(a)*130,g:0,l:.45,fade:2.2,dot:"#fff"})}}
 
+function updSkills(now,t){const el=$("gSkills");if(!el)return;const run=state&&t>=0&&!ended;el.classList.toggle("on",!!run);if(!run)return;
+  el.querySelectorAll("[data-sk]").forEach(b=>{const i=+b.dataset.sk,left=Math.max(0,cds[i]-now);b.style.setProperty("--cd",(left/SK[i].cd*360)+"deg");b.classList.toggle("ready",left<=0&&!ko);b.querySelector("small").textContent=left>0?Math.ceil(left)+"s":SK[i].n})}
 /* ---------- Zeichnen ---------- */
 let bg=null,bgKey="";
 function makeBg(){const dpr=Math.min(2,window.devicePixelRatio||1),k=scale*dpr,key=k.toFixed(3);if(bg&&bgKey===key)return;bgKey=key;
@@ -427,7 +476,16 @@ function setup3d(){const T=window.THREE;if(!T)return;
     const n=sph(.14,ratPink,1,1,1,10);n.position.set(0,.95,2.4);g.add(n);
     const tl=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(0,.6,-1.4),new T.Vector3(.6,.4,-2.6),new T.Vector3(-.3,.5,-3.6)]),10,.09,6),ratPink);g.add(tl);
     const glow=new T.Mesh(new T.RingGeometry(1.5,2.1,28),hot);glow.rotation.x=-Math.PI/2;glow.position.y=.08;g.add(glow);
-    g.scale.setScalar(1.3);g.visible=false;g.userData={hot};scene.add(g);rats3.push(g)}
+    const helm=sh(new T.Mesh(new T.SphereGeometry(.85,20,12,0,Math.PI*2,0,Math.PI/2),S(0x9aa3b5,{metalness:.85,roughness:.3})));helm.position.set(0,1.25,1.45);helm.scale.set(1,.8,1.1);g.add(helm);
+    const plate=sh(new T.Mesh(new T.SphereGeometry(1.12,20,12,0,Math.PI*2,0,Math.PI/2.2),S(0x7d8699,{metalness:.8,roughness:.35})));plate.position.y=.85;plate.scale.set(1,.8,1.45);g.add(plate);
+    const sack=new T.Mesh(new T.SphereGeometry(.6,16,12),new T.MeshStandardMaterial({color:0x6dff5a,emissive:0x2f9a20,roughness:.3}));sack.position.set(0,1.6,-.6);g.add(sack);
+    g.scale.setScalar(1.3);g.visible=false;g.userData={hot,helm,plate,sack};scene.add(g);rats3.push(g)}
+  // Power-up-Pool (Emoji-Sprites mit Lichtschein)
+  const pkTex=PK.map(x=>{const c=document.createElement("canvas");c.width=c.height=128;const g2=c.getContext("2d");g2.font="88px system-ui";g2.textAlign="center";g2.textBaseline="middle";g2.fillText(x.e,64,70);const t2=new T.CanvasTexture(c);t2.encoding=T.sRGBEncoding;return t2});
+  const pk3=[];for(let i=0;i<3;i++){const g=new T.Group(),sp=new T.Sprite(new T.SpriteMaterial({map:pkTex[0],depthWrite:false}));sp.scale.set(3.4,3.4,1);sp.position.y=2.2;g.add(sp);
+    const gl=new T.Sprite(new T.SpriteMaterial({map:glowTex(T,"rgba(255,230,120,.9)","rgba(255,200,80,0)"),blending:T.AdditiveBlending,depthWrite:false}));gl.scale.set(6,6,1);gl.position.y=2.2;g.add(gl);
+    const rg=new T.Mesh(new T.RingGeometry(1.3,1.7,32),new T.MeshBasicMaterial({color:0xffe07a,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=.08;g.add(rg);
+    g.visible=false;g.userData={sp,pkTex};scene.add(g);pk3.push(g)}
   // Rattenkönig
   const boss=new T.Group();{const G=S(0x5a4a78,{roughness:.7}),Pk=S(0xc77d95),gold=S(0xffc340,{metalness:1,roughness:.25,emissive:0x3a2600});
     const cape=new T.Mesh(new T.ConeGeometry(1.15,1.6,24,1,true),S(0x5a0f24,{side:T.DoubleSide,roughness:.6}));cape.position.set(0,1.05,-.6);boss.add(cape);
@@ -441,7 +499,7 @@ function setup3d(){const T=window.THREE;if(!T)return;
     boss.scale.setScalar(3);boss.visible=false;scene.add(boss)}
   const shield=new T.Mesh(new T.IcosahedronGeometry(6.3,2),new T.MeshBasicMaterial({color:0x6fd8ff,wireframe:true,transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false}));shield.visible=false;scene.add(shield);
   const bossMats=[];boss.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial&&!bossMats.includes(o.material))bossMats.push(o.material)});
-  G3={T,ren,scene,cam,cats,rats3,tico,aura,dome,runes,ticoLight,c3,boss,shield,bossMats,isles,lanterns,flies,fdat,water,ray:new T.Raycaster(),plane:new T.Plane(new T.Vector3(0,1,0),0),v:new T.Vector3()};
+  G3={T,ren,scene,cam,cats,pk3,rats3,tico,aura,dome,runes,ticoLight,c3,boss,shield,bossMats,isles,lanterns,flies,fdat,water,ray:new T.Raycaster(),plane:new T.Plane(new T.Vector3(0,1,0),0),v:new T.Vector3()};
   }catch(e){console.warn(e);G3=null}
 }
 function resize3d(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
@@ -483,11 +541,14 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   G3.dome.material.opacity=.08+.06*(.5+.5*Math.sin(now*2.5));G3.runes.rotation.z=now*.15;G3.runes.material.opacity=.4+.2*Math.sin(now*2);
   G3.ticoLight.color.setHex(danger?0xff6080:0x8fe8ff);G3.ticoLight.intensity=1+.25*Math.sin(now*3);
   // Ratten
-  let k=0;const offs=[];
+  let k=0;const offs=[],hpPips=[];
   if(run)for(const rt of rats){if(rt.s>t||rt.reach<=t||isKilled(rt.id))continue;const p=ratPos(rt,t);
     if(p.x<-10||p.x>W+10||p.y<70||p.y>H+10){offs.push(p);continue}
     const g=G3.rats3[k++];if(!g)break;g.visible=true;const q=P3(p.x,p.y);g.position.set(q.x,Math.abs(Math.sin(t*16+rt.id))*.25,q.z);
-    g.rotation.y=Math.atan2(CX-p.x,CY-p.y);g.userData.hot.opacity=Math.hypot(p.x-CX,p.y-CY)<120?.5+.35*Math.sin(now*14):0}
+    g.rotation.y=Math.atan2(CX-p.x,CY-p.y);g.userData.hot.opacity=Math.hypot(p.x-CX,p.y-CY)<120?.5+.35*Math.sin(now*14):0;
+    const u=g.userData,ty=rt.ty||0;u.helm.visible=u.plate.visible=ty===1&&(ratHits[rt.id]||0)<rt.hp;u.sack.visible=ty===3;g.scale.setScalar(RTYPE[ty].sc);
+    if(ty===3)u.sack.scale.setScalar(1+.12*Math.sin(now*6+rt.id));
+    if(rt.hp>1&&(ratHits[rt.id]||0)>0)hpPips.push({p,left:rt.hp-(ratHits[rt.id]||0),max:rt.hp})}
   for(;k<G3.rats3.length;k++)G3.rats3[k].visible=false;
   // Boss
   const ba=state&&t>=0&&bossAlive(t)&&!ended;G3.boss.visible=!!ba;G3.shield.visible=false;let bp=null,team=false;
@@ -495,6 +556,12 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
     team=partnerOnline()&&Math.hypot(mine.x-bp.x,mine.y-bp.y)<110&&Math.hypot(their.x-bp.x,their.y-bp.y)<110;
     G3.shield.visible=!team;G3.shield.position.set(q.x,3,q.z);G3.shield.rotation.set(now*.3,now*.5,0);G3.shield.material.opacity=.25+.12*Math.sin(now*5);
     G3.bossMats.forEach(m=>m.emissive&&m.emissive.setHex(bossFlash>0?0xff3030:0x000000))}
+  // Power-ups
+  let pi=0;if(run)for(const pk of pickups){if(t<pk.t||t>pk.t+10||pkTaken(pk.id))continue;const g=G3.pk3[pi++];if(!g)break;const q=P3(pk.x,pk.y);g.visible=true;g.position.set(q.x,Math.sin(now*3+pk.id)*.35,q.z);
+    g.userData.sp.material.map=g.userData.pkTex[pk.ty];g.userData.sp.material.opacity=t>pk.t+7?(.5+.5*Math.sin(now*14)):1;g.children[2].scale.setScalar(1+.15*Math.sin(now*4))}
+  for(;pi<G3.pk3.length;pi++)G3.pk3[pi].visible=false;
+  // K.O.-Pose
+  for(const n in G3.cats){const isMe=n===mk,down=isMe?ko:their.ko,u=G3.cats[n].userData;u.body.rotation.z=down?Math.PI/2.2:0;u.ring.material.color.setHex(down?0xff4d6d:(n==="Riebal"?0x4fa8ff:0xff5c8a))}
   // Umgebung animieren
   const fp=G3.flies.geometry.attributes.position;G3.fdat.forEach((f,i)=>{const a=now*f.s+f.p;fp.setXYZ(i,f.x+Math.sin(a)*2.5,f.y+Math.sin(a*1.7)*.8,f.z+Math.cos(a*.8)*2.5)});fp.needsUpdate=true;
   G3.flies.material.opacity=.7+.3*Math.sin(now*2);
@@ -507,14 +574,27 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   // Namensschilder
   const tag=(x,y,c,txt)=>{const p=proj(x,y,0);cx.font="800 11px "+HF;const w=cx.measureText(txt).width+18;rrect(p.x-w/2,p.y+10,w,19,9.5);cx.fillStyle="rgba(14,16,38,.7)";cx.fill();
     cx.beginPath();cx.arc(p.x-w/2+9,p.y+19.5,3.5,0,7);cx.fillStyle=c;cx.fill();label(txt,p.x+4,p.y+20,11,"#fff")};
-  if(partnerOnline())tag(their.x,their.y,COL[mk==="Tatjana"?"Riebal":"Tatjana"].fur,partnerName());
-  if(me)tag(mine.x,mine.y,COL[mk].fur,"Du");
+  const hpBar=(x,y,v,koF,prog)=>{const p=proj(x,y,0);const w=44;rrect(p.x-w/2,p.y+32,w,6,3);cx.fillStyle="rgba(0,0,0,.5)";cx.fill();
+    if(koF){rrect(p.x-w/2,p.y+32,w*(prog||0),6,3);cx.fillStyle="#ffd84a";cx.fill();label("K.O.",p.x,p.y-38,13,"#ff6b85","center",900)}
+    else{rrect(p.x-w/2,p.y+32,w*Math.max(0,v)/100,6,3);cx.fillStyle=v>50?"#4dff9a":v>25?"#ffd84a":"#ff4d6d";cx.fill()}};
+  if(partnerOnline()){tag(their.x,their.y,COL[mk==="Tatjana"?"Riebal":"Tatjana"].fur,partnerName());hpBar(their.x,their.y,their.hp??100,their.ko,0)}
+  if(me){tag(mine.x,mine.y,COL[mk].fur,"Du · Lv"+clawLvl());hpBar(mine.x,mine.y,hp,ko,revive);
+    const bf=[];if(buff.claws>now)bf.push("🗡️");if(buff.bolt>now)bf.push("⚡");if(dash>now)bf.push("💨");if(bf.length){const p=proj(mine.x,mine.y,6);cx.font="16px system-ui";cx.textAlign="center";cx.fillText(bf.join(" "),p.x,p.y-30)}}
+  // Panzer-Anzeige
+  hpPips.forEach(o=>{const p=proj(o.p.x,o.p.y,4.5);for(let i=0;i<o.max;i++){cx.beginPath();cx.arc(p.x+(i-(o.max-1)/2)*9,p.y,3.2,0,7);cx.fillStyle=i<o.left?"#cfd6e6":"rgba(255,255,255,.2)";cx.fill()}});
+  // Schleim-Schüsse
+  shots.forEach(sh=>{const p=proj(sh.x,sh.y,1.5);cx.save();cx.shadowColor="#6dff5a";cx.shadowBlur=12;cx.beginPath();cx.arc(p.x,p.y,6,0,7);cx.fillStyle="#9dff7a";cx.fill();cx.restore()});
+  // Boss-Stampfer-Warnung
+  if(slam){const f=Math.min(1,(now-slam.t0)/1.1),b=bossPos(t);cx.save();cx.beginPath();for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,q=proj(b.x+Math.cos(a)*120,b.y+Math.sin(a)*120,.2);i?cx.lineTo(q.x,q.y):cx.moveTo(q.x,q.y)}
+    cx.fillStyle="rgba(255,40,80,"+(.12+.25*f)+")";cx.fill();cx.strokeStyle="rgba(255,90,120,"+(.5+.5*f)+")";cx.lineWidth=2+3*f;cx.stroke();cx.restore()}
   // Partikel
   parts.forEach(p=>{cx.globalAlpha=Math.max(0,Math.min(1,p.l));
+    if(p.ring){const rr2=p.ring*(1.2-p.l*.4);cx.beginPath();for(let i=0;i<=32;i++){const a=i/32*Math.PI*2,q=proj(p.x+Math.cos(a)*rr2,p.y+Math.sin(a)*rr2,.4);i?cx.lineTo(q.x,q.y):cx.moveTo(q.x,q.y)}cx.strokeStyle="#8fe8ff";cx.lineWidth=5*p.l+1;cx.stroke();return}
+    if(p.slash!==undefined){const q=proj(p.x,p.y,2);cx.save();cx.translate(q.x,q.y);cx.rotate(p.slash);cx.strokeStyle="#fff";cx.lineCap="round";for(let i=-1;i<=1;i++){cx.lineWidth=3;cx.beginPath();cx.moveTo(-16,i*7-8);cx.lineTo(16,i*7+8);cx.stroke()}cx.restore();return}
     if(p.conf){const sx=p.x/W*RW,sy=p.y/H*RH;cx.save();cx.translate(sx,sy);cx.rotate(p.r||0);cx.fillStyle=p.conf;cx.fillRect(-5,-3,10,6);cx.restore();return}
     const s=proj(p.x,p.y,p.dot?.3:3);
     if(p.dot){cx.fillStyle=p.dot;cx.beginPath();cx.arc(s.x,s.y,3*p.l+1,0,7);cx.fill()}
-    else if(p.txt){cx.save();cx.shadowColor=p.big?"#b58cff":"#ff3d7f";cx.shadowBlur=14;label(p.c,s.x,s.y,p.big?22:17,"#fff","center",900);cx.restore()}
+    else if(p.txt){cx.save();cx.shadowColor=p.hurt?"#ff2040":p.big?"#b58cff":"#ff3d7f";cx.shadowBlur=14;label(p.c,s.x,s.y,p.big?22:17,"#fff","center",900);cx.restore()}
     else{cx.font="20px system-ui";cx.textAlign="center";cx.fillText(p.c,s.x,s.y)}});cx.globalAlpha=1;
   // Warnpfeile am Rand
   offs.forEach(p=>{const s=proj(p.x,p.y,0),c=proj(CX,CY,0),x=Math.max(20,Math.min(RW-20,s.x)),y=Math.max(90,Math.min(RH-20,s.y)),a=Math.atan2(c.y-y,c.x-x);
@@ -557,7 +637,7 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
     rrect(RW/2-bwid/2+18,mid+20,bwid-36,3,1.5);cx.fillStyle=g;cx.fill();label(txt,RW/2,mid-2,24,"#fff","center",900,1);cx.globalAlpha=1}
 }
 
-if(/debug/.test(location.search))window.__g={their,mine,get state(){return state},killAll(){rats.forEach(r=>localKills[r.id]=1)},bossPos:()=>bossPos(gameTime()),bossHP:()=>bossHP(),sim(t){state={seed:7,start:Date.now()-t*1000,by:'',bh:{}};kills={};rats=makeRats(7);localKills={};bossWarned=t>=BOSS_T?2:0;beeped=-2;$('gLobby').classList.remove('on')}};
+if(/debug/.test(location.search))window.__g={their,mine,get state(){return state},killAll(){rats.forEach(r=>localKills[r.id]=1)},bossPos:()=>bossPos(gameTime()),bossHP:()=>bossHP(),get hp(){return hp},set hp(v){hp=v},get ko(){return ko},useSkill,sim(t){state={seed:7,start:Date.now()-t*1000,by:'',bh:{},pk:{}};kills={};rats=makeRats(7);pickups=makePickups(7);resetFighter();localKills={};rats.forEach(r=>{if(r.s<t-7||r.reach<=t+1.5)localKills[r.id]=1});ended=false;bossDamage=0;bossDead=false;lastHearts=HEARTS;$('gEnd').classList.remove('on');bossWarned=t>=BOSS_T?2:0;beeped=-2;$('gLobby').classList.remove('on')}};
 /* ---------- Start ---------- */
 function init(){cv=$("gCanvas");if(!cv)return;cx=cv.getContext("2d");setup3d();
   const go=e=>{e.preventDefault();audio();const p=toWorld(e);mine.tx=p.x;mine.ty=p.y};
@@ -569,6 +649,7 @@ function init(){cv=$("gCanvas");if(!cv)return;cx=cv.getContext("2d");setup3d();
   $("gJoin").onclick=()=>joinRoom($("gCode").value);$("gCode").onkeydown=e=>{if(e.key==="Enter")joinRoom($("gCode").value)};
   $("gLeave").onclick=leaveRoom;
   $("gShare").onclick=async()=>{const t="Komm in meine Tico-Lobby! Code: "+room;try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(room);lobbyMsg("Code kopiert 📋")}}catch{}};$("gAgain").onclick=startGame;$("gBack").onclick=()=>{$("gEnd").classList.remove("on");updLobby()};
+  document.querySelectorAll("#gSkills [data-sk]").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();audio();useSkill(+b.dataset.sk)}));
   $("gMute").onclick=()=>{muted=!muted;$("gMute").textContent=muted?"🔇":"🔊"};
   addEventListener("resize",()=>open&&resize());
   setInterval(()=>open&&updLobby(),1500)}

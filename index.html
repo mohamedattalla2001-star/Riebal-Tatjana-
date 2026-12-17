@@ -78,6 +78,18 @@ h3 .pill{margin-left:auto}
 .empty{text-align:center;color:var(--soft);font-weight:800;padding:14px 8px}
 .empty img{width:86px;display:block;margin:0 auto 6px;filter:drop-shadow(0 3px 6px #0003)}
 /* places */
+#fact{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:14px 16px 12px;box-shadow:0 14px 40px #0005;transform:translateY(30px) scale(.96);opacity:0;pointer-events:none;transition:.3s cubic-bezier(.2,.9,.3,1.2)}
+#fact.on{transform:none;opacity:1;pointer-events:auto}
+#fact .fh{display:flex;align-items:center;gap:8px;font:600 14px Fredoka,sans-serif;opacity:.75}#fact .fh img{width:30px}#fact .fh span{flex:1}
+#fact .fh button{border:0;background:var(--chip);color:var(--ink);width:30px;height:30px;border-radius:50%;font-weight:900}
+#fact p{margin:8px 0 10px;font-weight:700;font-size:16px;line-height:1.35}
+#fact .fr{display:flex;gap:8px;align-items:center}#fact .fr small{flex:1;color:var(--soft);font-weight:800;font-size:12px}
+.near .nrow{display:flex;gap:8px;margin-top:8px}.near .nrow input{flex:1;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--bg2);font-size:16px}
+.near .stat{font-size:13px;color:var(--soft);font-weight:800;margin-top:8px;min-height:18px}
+.livebtn{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:7px 12px;font-weight:900;font-size:13px}
+.livebtn.on{background:#1fbf5b;color:#fff;border-color:#1fbf5b}.livebtn.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:6px;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.place.top{border:2px solid var(--ink)}.place .eta{font-size:13px;font-weight:900;margin-top:3px}.place .badge{display:inline-block;font-size:11px;font-weight:900;background:var(--ink);color:var(--bg);border-radius:999px;padding:1px 8px;margin-bottom:3px}
 .search{display:flex;gap:8px}
 .search input{flex:1;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);font-size:16px;min-height:48px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips .pill{flex:none}
@@ -289,6 +301,13 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
   <!-- LOKALE -->
   <section class="page" id="p-places">
+    <div class="card near" id="near">
+      <div class="ttl" style="justify-content:space-between">📍 In der Nähe <button class="livebtn" id="liveBtn">Live-Standort aus</button></div>
+      <div class="nrow"><input id="nq" type="search" placeholder="Was sucht ihr? z.B. Kino, Sushi, Pizza…" autocomplete="off"><button class="btn" id="nGo">Suchen</button></div>
+      <div class="chips" id="nChips"></div>
+      <div class="stat" id="nStat">Tippe auf eine Kategorie – ich zeig euch das Nächste mit Wegzeit.</div>
+      <div id="nList"></div>
+    </div>
     <div class="card roul">
       <div class="ttl" style="justify-content:center">🎰 Date-Roulette</div>
       <div class="res" id="roulRes">Wohin heute?</div>
@@ -427,14 +446,16 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="fact" role="dialog" aria-live="polite"><div class="fh"><img src="img/tico-peek.svg" alt=""><span id="factCat">Wusstest du?</span><button id="factX" aria-label="Schließen">✕</button></div><p id="factTxt"></p><div class="fr"><small id="factN"></small><button class="btn soft" id="factMore">Noch einer 🐾</button></div></div>
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="37";
+window.APP_VERSION="38";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
+<script src="facts.js?v=38"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -548,9 +569,28 @@ const PLACES=[
 ["Weingut Cobenzl","Heuriger","1190","Weinberge über der Stadt"],
 ["Buschenschank Sirbu","Heuriger","1190","Ausblick am Kahlenberg"],
 ["10er Marie","Heuriger","1160","Ältester Heuriger Wiens"],
-["Schutzhaus am Ameisbach","Heuriger","1140","Gastgarten im Grünen"]
+["Schutzhaus am Ameisbach","Heuriger","1140","Gastgarten im Grünen"],
+["Gartenbaukino","Kino","1010","Riesiger Saal im 60er-Jahre-Stil am Parkring"],
+["Burg Kino","Kino","1010","Filme in Originalfassung an der Ringstraße"],
+["Artis International","Kino","1010","Englische Originalversionen in der Innenstadt"],
+["Metro Kinokulturhaus","Kino","1010","Filmklassiker im historischen Kinosaal"],
+["Stadtkino im Künstlerhaus","Kino","1010","Arthouse am Karlsplatz"],
+["De France Kino","Kino","1010","Kleines Kino am Schottenring"],
+["Village Cinema Wien Mitte","Kino","1030","Modernes Kino im The Mall"],
+["Schikaneder Kino","Kino","1040","Kultkino mit Bar"],
+["Filmcasino","Kino","1050","Arthouse im 50er-Jahre-Look"],
+["Haydn Kino","Kino","1060","Englische Filme auf der Mariahilfer Straße"],
+["Top Kino","Kino","1060","Kino mit Café-Bar"],
+["Cineplexx Apollo","Kino","1060","Großkino in Mariahilf"],
+["Admiral Kino","Kino","1070","Gemütliches Traditionskino"],
+["Votiv Kino","Kino","1090","Arthouse mit Frühstückskino"],
+["Cineplexx Wienerberg","Kino","1100","Großes Multiplex am Wienerberg"],
+["Breitenseer Lichtspiele","Kino","1140","Eines der ältesten Kinos der Welt"],
+["Lugner Kino City","Kino","1150","Kino in der Lugner City"],
+["UCI Kinowelt Millennium City","Kino","1200","Multiplex an der Donau"],
+["Cineplexx Donauplex","Kino","1220","Multiplex im Donauzentrum"]
 ];
-const ICON={"Fine Dining":"🥂","Romantisch":"🌹","Café":"☕","Süßes":"🍰","Eis":"🍨","Wiener Küche":"🥨","Italienisch":"🍕","Asiatisch":"🍜","International":"🌍","Burger":"🍔","Vegetarisch":"🥗","Rooftop":"🌇","Bar":"🍸","Heuriger":"🍇"};
+const ICON={"Fine Dining":"🥂","Romantisch":"🌹","Café":"☕","Süßes":"🍰","Eis":"🍨","Wiener Küche":"🥨","Italienisch":"🍕","Asiatisch":"🍜","International":"🌍","Burger":"🍔","Vegetarisch":"🥗","Rooftop":"🌇","Bar":"🍸","Heuriger":"🍇","Kino":"🎬"};
 const CATS=["Alle",...Object.keys(ICON)];
 const MOODS=["🌹 Romantisch","🍕 Gemütlich","✨ Schick","🎉 Lustig","🌙 Spät","☀️ Draußen"];
 const LOVE=["Du bist mein Lieblingsmensch 💖","Mit dir schmeckt sogar Leitungswasser nach Champagner 🥂","Ich würde mit dir jedes Dessert teilen. Fast jedes. 🍰","Tico sagt: Ihr seid das süßeste Paar Wiens 🐱","Jeder Tag mit dir ist ein Date 💕","Du + ich = Lieblingsplan 💌","Ich hab dich lieber als Sachertorte. Und das heißt was. 🍫","Schon gelächelt heute? Ich wegen dir 😊","Du bist der Grund, warum ich auf mein Handy schau 📱💗","Kuscheln > alles 🧸"];
@@ -601,7 +641,7 @@ $("hello").onclick=()=>$("whoBox").classList.add("on");
 
 /* ---------- cat ---------- */
 let catT;
-function pet(e){const c=$("cat");const said=meow();
+function pet(e){const c=$("cat");const said="Wusstest du? 🐾";showFact();
   const b=$("bubble");b.textContent=said;b.classList.add("on");
   const r=c.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,12,["💕","😽","🐾","🤍","✨"]);
   c.animate([{transform:"rotate(0) scale(1)"},{transform:"rotate(-6deg) scale(1.06,.94)"},{transform:"rotate(6deg) scale(.96,1.05)"},{transform:"rotate(0) scale(1)"}],{duration:500});
@@ -724,6 +764,72 @@ $("spin").onclick=()=>{const paw=$("paw");paw.classList.add("spin");$("roulAdd")
   const iv=setInterval(()=>{pick=pool[Math.random()*pool.length|0];$("roulRes").textContent=ICON[pick[1]]+" "+pick[0];$("roulSub").textContent=pick[3];
     if(++n>16){clearInterval(iv);paw.classList.remove("spin");$("roulAdd").hidden=false;const r=$("roulRes").getBoundingClientRect();burst(r.left+r.width/2,r.top+10,18)}},90)};
 $("roulAdd").onclick=()=>pick&&openForm(pick[0]);
+
+/* ---------- Katzenfakten ---------- */
+const FACTS=window.CAT_FACTS||[],FCATS=window.CAT_FACT_CATS||[];let factT;
+function nextFact(){let bag=store.get("rt_fbag",[]);if(!Array.isArray(bag)||!bag.length||bag.some(i=>i>=FACTS.length)){bag=FACTS.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}
+  const i=bag.pop();store.set("rt_fbag",bag);store.set("rt_fseen",(store.get("rt_fseen",0)|0)+1);return FACTS[i]}
+function showFact(){if(!FACTS.length)return;const f=nextFact(),el=$("fact");
+  $("factCat").textContent="Wusstest du? · "+(FCATS[f[0]]||"Katzen");$("factTxt").textContent=f[1];
+  $("factN").textContent=Math.min(store.get("rt_fseen",0),FACTS.length)+" / "+FACTS.length+" Fakten entdeckt";
+  el.classList.remove("on");void el.offsetWidth;el.classList.add("on");clearTimeout(factT);factT=setTimeout(()=>el.classList.remove("on"),12000);try{navigator.vibrate?.(30)}catch{}}
+window.showFact=showFact;
+$("factMore").onclick=e=>{e.stopPropagation();showFact()};$("factX").onclick=e=>{e.stopPropagation();$("fact").classList.remove("on")};
+
+/* ---------- In der Nähe: Live-Standort, nächste Orte, Wegzeit ---------- */
+const NCATS=[["Restaurant","🍽️",'nwr["amenity"="restaurant"]'],["Kino","🎬",'nwr["amenity"="cinema"]'],["Café","☕",'nwr["amenity"="cafe"]'],["Bar","🍸",'nwr["amenity"~"^(bar|pub)$"]'],["Eis","🍦",'nwr["amenity"="ice_cream"];nwr["cuisine"~"ice_cream"]'],["Fast Food","🍔",'nwr["amenity"="fast_food"]'],["Park","🌳",'nwr["leisure"="park"]["name"]'],["Bowling","🎳",'nwr["leisure"="bowling_alley"]'],["Museum","🏛️",'nwr["tourism"="museum"]'],["Supermarkt","🛒",'nwr["shop"="supermarket"]']];
+const NKEY=[[/kino|film|cinema|movie/,"Kino"],[/restaurant|essen|lokal|dinner|abendessen|mittag/,"Restaurant"],[/caf[eé]|kaffee|fr[uü]hst[uü]ck|kuchen/,"Café"],[/bar|cocktail|pub|drink/,"Bar"],[/eis|gelato/,"Eis"],[/fast ?food|mc ?donald|burger king/,"Fast Food"],[/park|spazier|natur/,"Park"],[/bowling/,"Bowling"],[/museum|ausstellung/,"Museum"],[/supermarkt|billa|spar|hofer|lidl|einkauf/,"Supermarkt"]];
+const OVP=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.private.coffee/api/interpreter"];
+let here=null,nTerm=null,nBusy=false,lastQ=null,lastQt=0,watchId=null;
+$("nChips").innerHTML=NCATS.map(([n,i])=>`<button class="pill" data-n="${n}">${i} ${n}</button>`).join("");
+function km(a,b){const R=6371e3,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lon-a.lon)*r,x=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function fmtD(m){return m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(m<10000?1:0).replace(".",",")+" km"}
+function fmtT(s){const m=Math.max(1,Math.round(s/60));return m<60?m+" Min":Math.floor(m/60)+" Std "+(m%60?m%60+" Min":"")}
+function tmo(ms){const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal}
+function getPos(){return new Promise((ok,no)=>{if(here&&Date.now()-here.t<60000)return ok(here);if(!navigator.geolocation)return no(new Error("nogeo"));
+  navigator.geolocation.getCurrentPosition(p=>{here={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};ok(here)},no,{enableHighAccuracy:true,timeout:15000,maximumAge:30000})})}
+function termQuery(term){const t=term.toLowerCase().trim();const c=NCATS.find(x=>x[0].toLowerCase()===t);if(c)return{label:c[0],icon:c[1],sel:c[2].split(";")};
+  for(const [re,n] of NKEY)if(re.test(t)){const x=NCATS.find(y=>y[0]===n);return{label:x[0],icon:x[1],sel:x[2].split(";")}}
+  const r=t.replace(/[^a-z0-9äöüß ]/gi,"").trim();
+  return{label:term,icon:"📍",sel:[`nwr["amenity"~"^(restaurant|fast_food|cafe|bar|pub|ice_cream|cinema)$"]["cuisine"~"${r}",i]`,`nwr["amenity"~"^(restaurant|fast_food|cafe|bar|pub|ice_cream|cinema)$"]["name"~"${r}",i]`,`nwr["shop"]["name"~"${r}",i]`]}}
+async function overpass(sel,p,R){const q=`[out:json][timeout:15];(${sel.map(s=>s+`(around:${R},${p.lat},${p.lon});`).join("")});out center tags 80;`;
+  for(const u of OVP){try{const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:tmo(14000)});if(!r.ok)continue;const j=await r.json();
+    return j.elements.map(e=>{const t=e.tags||{},c=e.center||e;return{name:t.name,lat:c.lat,lon:c.lon,addr:[t["addr:street"]&&(t["addr:street"]+" "+(t["addr:housenumber"]||"")).trim(),t["addr:postcode"]].filter(Boolean).join(", "),kind:t.cuisine?t.cuisine.split(";")[0].replace(/_/g," "):""}}).filter(e=>e.name&&e.lat)}catch(e){}}
+  throw new Error("overpass")}
+async function photon(term,p){const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(term)}&lat=${p.lat}&lon=${p.lon}&limit=20&lang=de`,{signal:tmo(12000)});const j=await r.json();
+  return j.features.map(f=>({name:f.properties.name,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],addr:[f.properties.street&&(f.properties.street+" "+(f.properties.housenumber||"")).trim(),f.properties.postcode].filter(Boolean).join(", "),kind:f.properties.osm_value||""})).filter(e=>e.name)}
+async function etas(p,list){const pts=[p,...list].map(x=>x.lon.toFixed(6)+","+x.lat.toFixed(6)).join(";");
+  const one=async prof=>{try{const r=await fetch(`https://routing.openstreetmap.de/routed-${prof}/table/v1/driving/${pts}?sources=0&annotations=duration,distance`,{signal:tmo(12000)});const j=await r.json();return j.code==="Ok"?j:null}catch{return null}};
+  const [f,c]=await Promise.all([one("foot"),one("car")]);
+  list.forEach((x,i)=>{const d=x.d;x.walk=f&&f.durations[0][i+1]!=null?f.durations[0][i+1]:d*1.3/1.25;x.wd=f&&f.distances?.[0][i+1]||d*1.3;x.car=c&&c.durations[0][i+1]!=null?c.durations[0][i+1]*1.25+60:d*1.4/7+120;x.est=!f})}
+function dirUrl(x,mode){const o=here?`&origin=${here.lat},${here.lon}`:"";const d=x.addr?x.name+", "+x.addr:x.lat+","+x.lon;return `https://www.google.com/maps/dir/?api=1${o}&destination=${encodeURIComponent(d)}&travelmode=${mode}`}
+async function nearby(term,silent){if(nBusy)return;nBusy=true;nTerm=term;const tq=termQuery(term);$("nq").value=term;
+  $("nChips").querySelectorAll(".pill").forEach(b=>b.classList.toggle("on",b.dataset.n===tq.label));
+  if(!silent){$("nStat").textContent="📍 Suche deinen Standort…";$("nList").innerHTML=""}
+  try{const p=await getPos();if(!silent)$("nStat").textContent=`${tq.icon} Suche ${tq.label} in deiner Nähe…`;
+    let res=[];
+    for(const R of [1500,4000,12000]){try{res=await overpass(tq.sel,p,R)}catch(e){res=[];try{res=(await photon(term,p)).filter(x=>km(p,x)<25000)}catch{};break}
+      const seen=new Set();res=res.filter(x=>{const k=x.name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});if(res.length>=5)break}
+    res.forEach(x=>x.d=km(p,x));res.sort((a,b)=>a.d-b.d);res=res.slice(0,8);
+    if(!res.length){$("nStat").textContent="Nichts gefunden – probier ein anderes Wort oder Google Maps.";$("nList").innerHTML=`<a class="btn soft" style="display:block;text-align:center;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(term)}">„${esc(term)}“ in Google Maps</a>`;return}
+    await etas(p,res);res.sort((a,b)=>a.walk-b.walk);
+    $("nList").innerHTML=res.map((x,i)=>`<div class="place${i?"":" top"}"><div class="ic">${tq.icon}</div><div class="info">${i?"":'<span class="badge">⭐ Am nächsten</span>'}<div class="t">${esc(x.name)}</div><div class="s">${esc([x.kind,x.addr].filter(Boolean).join(" · ")||tq.label)}</div>
+      <div class="eta">🚶 ${x.est?"~":""}${fmtT(x.walk)} · 🚗 ~${fmtT(x.car)} · ${fmtD(x.wd)}</div></div>
+      <div class="go"><a href="${dirUrl(x,"walking")}" target="_blank" rel="noopener">Route</a><a href="${dirUrl(x,"transit")}" target="_blank" rel="noopener">Öffis</a><button class="add" data-nadd="${esc(x.name)}">Date 💖</button></div></div>`).join("");
+    const t=new Date();$("nStat").textContent=`${watchId!=null?"🟢 Live":"📍"} Standort ±${Math.round(p.acc||0)} m · ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")} · Öffi-Zeiten über „Öffis“`;
+    lastQ={lat:p.lat,lon:p.lon};lastQt=Date.now();
+  }catch(e){$("nStat").textContent=e&&e.code===1?"📵 Standort nicht erlaubt – in den iPhone-Einstellungen für Safari/die App erlauben.":"Standort oder Internet gerade nicht verfügbar – versuch es gleich nochmal."}
+  finally{nBusy=false}}
+$("nChips").onclick=e=>{const b=e.target.closest("[data-n]");if(b)nearby(b.dataset.n)};
+$("nGo").onclick=()=>{const v=$("nq").value.trim();if(v)nearby(v)};$("nq").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("nGo").click()}};
+$("nList").onclick=e=>{const b=e.target.closest("[data-nadd]");if(b)openForm(b.dataset.nadd)};
+function setLive(on){const b=$("liveBtn");if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}
+  if(on&&navigator.geolocation){watchId=navigator.geolocation.watchPosition(p=>{here={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};
+      if(nTerm&&lastQ&&km(lastQ,here)>150&&Date.now()-lastQt>45000)nearby(nTerm,true)},
+    err=>{if(err.code===1){setLive(false);store.set("rt_live",false);$("nStat").textContent="📵 Standort nicht erlaubt – in den iPhone-Einstellungen erlauben."}},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})}
+  b.classList.toggle("on",watchId!=null);b.textContent=watchId!=null?"Live-Standort an":"Live-Standort aus"}
+$("liveBtn").onclick=()=>{const on=watchId==null;store.set("rt_live",on);setLive(on);if(on&&!nTerm)nearby("Restaurant")};
+if(store.get("rt_live",false))setLive(true);
 
 /* ---------- notes ---------- */
 $("quick").innerHTML=QUICK.map(q=>`<button class="pill">${q}</button>`).join("");
@@ -1059,9 +1165,9 @@ window.meow=meow;
 document.addEventListener("pointerdown",function first(){TicoSound.ctx();TicoSound.preload();document.removeEventListener("pointerdown",first)},{once:true});
 const GAL=[["wave","Was guckst du? 👀"],["paws","Hallo! 👋"],["sit","Tico sitzt brav"],["back","Bauch kraulen?"],["sleep","Schläfchen 💤"],["peek","Kuckuck!"]];
 $("gallery").innerHTML=GAL.map(([f,t])=>`<button data-g="${f}"><img src="img/tico-${f}.svg" alt="${t}" loading="lazy">${t}</button>`).join("");
-$("gallery").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const said=meow();
+$("gallery").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;showFact();
   b.querySelector("img").animate([{transform:"scale(1)"},{transform:"scale(1.12) rotate(-5deg)"},{transform:"scale(1)"}],{duration:450});
-  const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+40,10,["🤍","🐾","✨","💕"]);toast(said)};
+  const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+40,10,["🤍","🐾","✨","💕"])};
 // Tico kommt vorbei, läuft herum und flieht gemütlich vor deinem Finger – antippen = gefangen
 const SAYS=["Meowii!","Fang mich! 😼","Meow? 👀","Hihi 🐾","Prrrr…"];
 const V={on:false,x:0,y:0,tx:0,ty:0,dir:1,until:0,caught:0,leaving:false,raf:0,px:-999,py:-999,said:0};
@@ -1092,7 +1198,7 @@ const vTrack=e=>{const p=e.touches?e.touches[0]:e;if(p){V.px=p.clientX;V.py=p.cl
 addEventListener("pointermove",vTrack,{passive:true});addEventListener("touchmove",vTrack,{passive:true});
 addEventListener("pointerdown",e=>{if(!e.target.closest("#visit"))vTrack(e)},{passive:true});
 addEventListener("pointerup",()=>{setTimeout(()=>{V.px=V.py=-999},250)},{passive:true});
-$("visit").addEventListener("pointerdown",e=>{e.stopPropagation();if(!V.on||V.bye)return;const said=meow();V.caught=performance.now()+5000;V.bye=true;
+$("visit").addEventListener("pointerdown",e=>{e.stopPropagation();if(!V.on||V.bye)return;const said="Psst… ein Fakt! 🐾";showFact();V.caught=performance.now()+5000;V.bye=true;
   const v=$("visit");v.querySelector(".say").textContent=said;v.classList.add("on");const r=v.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,14,["🤍","🐾","💕","✨"]);
   setTimeout(()=>v.classList.add("bye"),650);
   setTimeout(()=>{V.on=false;V.bye=false;cancelAnimationFrame(V.raf);v.hidden=true;v.className="";lastTouch=Date.now();clearTimeout(vT);vT=setTimeout(visit,25000+Math.random()*35000)},1050)});
@@ -1113,7 +1219,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=37"></script>
-<script src="game.js?v=37"></script>
+<script src="tico3d.js?v=38"></script>
+<script src="game.js?v=38"></script>
 </body>
 </html>

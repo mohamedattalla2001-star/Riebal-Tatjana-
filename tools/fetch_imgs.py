@@ -40,7 +40,7 @@ for t in searches:
             ii=p.get("imageinfo",[{}])[0];fname=p["title"][5:]
             if ii.get("mime") in ("image/jpeg","image/png") and ii.get("width",0)>=400 and fname not in used:
                 res[t]={"src":ii.get("thumburl") or ii["url"],"file":fname};used.add(fname);break
-        time.sleep(2)
+        time.sleep(6)
     except Exception as e: print("SERR",t,e)
 out=dict(old)
 for n,(t,v) in enumerate(sorted(res.items())):

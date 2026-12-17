@@ -210,10 +210,10 @@ function openGame(){renderLvls();if(!RT().me)return RT().toast&&RT().toast("Erst
   open=true;$("game").classList.add("on");document.body.style.overflow="hidden";resize();
   if(!room){const r=localStorage.getItem("rt_room");if(r&&r.length===3)joinRoom(r);else localStorage.removeItem("rt_room")}else{listen();send(true)}updLobby();SFX.meow();
   cancelAnimationFrame(raf);let last=performance.now();
-  const loop=now=>{if(!open)return;const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
+  const loop=now=>{if(!open)return;applyRot();const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
 function tryLand(){const d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen&&matchMedia('(pointer:coarse)').matches)d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
-function closeGame(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}open=false;$("game").classList.remove("on");document.body.style.overflow="";cancelAnimationFrame(raf)}
-function resize(){if(G3)return resize3d();const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+function closeGame(){setTimeout(applyRot,0);try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}open=false;$("game").classList.remove("on");document.body.style.overflow="";cancelAnimationFrame(raf)}
+function resize(){if(G3)return resize3d();const r={width:cv.clientWidth,height:cv.clientHeight},dpr=Math.min(2,window.devicePixelRatio||1);
   cv.width=r.width*dpr;cv.height=r.height*dpr;scale=Math.min(r.width/W,r.height/H);ox=(r.width-W*scale)/2;oy=(r.height-H*scale)/2;
   cx.setTransform(dpr,0,0,dpr,0,0)}
 function toWorld(e){if(G3)return toWorld3d(e);const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-ox)/scale,y:(e.clientY-r.top-oy)/scale}}
@@ -406,9 +406,9 @@ function startAim(b,e){const i=+b.dataset.sk,now=performance.now()/1000;
   const ok=i===3?ult>=100:cds[i]<=now&&!carrying;if(ko)return;
   if(!ok){b.classList.remove("cast");void b.offsetWidth;b.classList.add("cast");tone(160,120,.08,"square",.05);return}
   try{b.setPointerCapture(e.pointerId)}catch(_){}
-  const r=b.getBoundingClientRect();aim={i,b,x0:r.left+r.width/2,y0:r.top+r.height/2,dx:0,dy:0,cancel:false,t:now};b.classList.add("hold");
+  const r=b.getBoundingClientRect(),c0=toLocal(r.left+r.width/2,r.top+r.height/2);aim={i,b,x0:c0.x,y0:c0.y,dx:0,dy:0,cancel:false,t:now};b.classList.add("hold");
   const d=i===3?ULT:mySK()[i],nm=$("gSkName");nm.innerHTML=d.n+"<i>"+d.d+"</i>";nm.style.borderColor=d.c;nm.classList.add("on");$("gSkCx").classList.add("on");tone(520,620,.06,"sine",.05)}
-function moveAim(e){if(!aim)return;aim.dx=e.clientX-aim.x0;aim.dy=e.clientY-aim.y0;
+function moveAim(e){if(!aim)return;const q=toLocal(e.clientX,e.clientY);aim.dx=q.x-aim.x0;aim.dy=q.y-aim.y0;
   const c=$("gSkCx").getBoundingClientRect();aim.cancel=Math.hypot(e.clientX-(c.left+c.width/2),e.clientY-(c.top+c.height/2))<44;$("gSkCx").classList.toggle("hot",aim.cancel)}
 function endAim(fire){if(!aim)return;const a=aim;aim=null;a.b.classList.remove("hold");$("gSkName").classList.remove("on");$("gSkCx").classList.remove("on","hot");
   if(fire&&!a.cancel){const dir=Math.hypot(a.dx,a.dy)>18?{x:a.dx,y:a.dy}:null;useSkill(a.i,dir)}}
@@ -435,7 +435,7 @@ function makeBg(){const dpr=Math.min(2,window.devicePixelRatio||1),k=scale*dpr,k
   // Vignette
   const v=b.createRadialGradient(CX,CY,180,CX,CY,460);v.addColorStop(0,"#0000");v.addColorStop(1,"#0003");b.fillStyle=v;b.fillRect(0,0,W,H);
   b.restore();cx=save}
-function draw(){if(G3)return draw3d();const rc=cv.getBoundingClientRect();cx.clearRect(0,0,rc.width,rc.height);makeBg();cx.save();
+function draw(){if(G3)return draw3d();const rc={width:cv.clientWidth,height:cv.clientHeight};cx.clearRect(0,0,rc.width,rc.height);makeBg();cx.save();
   let sx=0,sy=0;if(shake>0){shake-=1/60;sx=(Math.random()-.5)*8;sy=(Math.random()-.5)*8}
   cx.translate(ox+sx,oy+sy);cx.scale(scale,scale);
   cx.drawImage(bg,0,0,W,H);cx.save();rr(0,0,W,H,28);cx.clip();
@@ -754,16 +754,23 @@ function setup3d(){const T=window.THREE;if(!T)return;
   G3={T,ren,scene,cam,cats,pk3,mboss,elites,moonL,flags,towers3,ticoRoot,house,basket,cushion,rats3,tico,aura,dome,runes,ticoLight,c3,boss,shield,bossMats,isles,lanterns,flies,fdat,water,ray:new T.Raycaster(),plane:new T.Plane(new T.Vector3(0,1,0),0),v:new T.Vector3()};
   }catch(e){console.warn(e);G3=null}
 }
-function resize3d(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+function resize3d(){const r={width:cv.clientWidth,height:cv.clientHeight},dpr=Math.min(2,window.devicePixelRatio||1);
   cv.width=r.width*dpr;cv.height=r.height*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
   G3.ren.setSize(r.width,r.height,false);Object.assign(G3.c3.style,{width:r.width+"px",height:r.height+"px",left:cv.offsetLeft+"px",top:cv.offsetTop+"px"});
   const cam=G3.cam;cam.aspect=r.width/r.height;cam.updateProjectionMatrix();
-  const asp=r.width/r.height,VH=asp>1?460:550,VW=Math.min(1000,VH*asp*.92),corners=[[CX-VW/2,CY-VH*.45],[CX+VW/2,CY-VH*.45],[CX-VW/2,CY+VH*.55],[CX+VW/2,CY+VH*.55]].map(([x,y])=>P3(x,y));// Ausschnitt um die eigene Katze
+  const asp=r.width/r.height,VH=asp>1?540:550,VW=Math.min(1000,VH*asp*.92),corners=[[CX-VW/2,CY-VH*.45],[CX+VW/2,CY-VH*.45],[CX-VW/2,CY+VH*.55],[CX+VW/2,CY+VH*.55]].map(([x,y])=>P3(x,y));// Ausschnitt um die eigene Katze
   for(let d=30;d<220;d+=1){cam.position.set(0,d*.97,d*.25+2);cam.lookAt(0,0,1.5);cam.updateMatrixWorld();
     if(corners.every(p=>{const v=G3.v.set(p.x,0,p.z).project(cam);return Math.abs(v.x)<.97&&v.y<.78&&v.y>-.9}))break}
-  cam.setViewOffset(r.width,r.height,0,-r.height*.035,r.width,r.height);G3.camBase=cam.position.clone()}
-function proj(x,y,h=0){const p=P3(x,y),v=G3.v.set(p.x,h,p.z).project(G3.cam),r=cv.getBoundingClientRect();return{x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height}}
-function toWorld3d(e){const r=cv.getBoundingClientRect(),m={x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1};
+  cam.setViewOffset(r.width,r.height,0,-r.height*.035,r.width,r.height);G3.camBase=cam.position.clone();G3.vw=VW;G3.vh=VH}
+function proj(x,y,h=0){const p=P3(x,y),v=G3.v.set(p.x,h,p.z).project(G3.cam);return{x:(v.x+1)/2*cv.clientWidth,y:(1-v.y)/2*cv.clientHeight}}
+// Bildschirm-Punkt -> Punkt im (evtl. um 90° gedrehten) Spiel
+function toLocal(x,y){return rotOn?{x:y,y:innerWidth-x}:{x,y}}
+let rotOn=false,lastCW=0,lastCH=0;
+// Spiel immer quer: hält man das Handy hochkant, wird das ganze Spiel um 90° gedreht
+function applyRot(){const G=$("game"),want=open&&innerHeight>innerWidth;G.classList.toggle("land",want||innerWidth>innerHeight);if(want!==rotOn||want&&(G.style.width!==innerHeight+"px"||G.style.height!==innerWidth+"px")){rotOn=want;G.classList.toggle("rot",want);
+  if(want)Object.assign(G.style,{width:innerHeight+"px",height:innerWidth+"px",transform:"translateX("+innerWidth+"px) rotate(90deg)"});else Object.assign(G.style,{width:"",height:"",transform:""})}
+  if(cv.clientWidth!==lastCW||cv.clientHeight!==lastCH){lastCW=cv.clientWidth;lastCH=cv.clientHeight;if(lastCW&&lastCH)resize()}}
+function toWorld3d(e){const q=toLocal(e.clientX,e.clientY),m={x:q.x/cv.clientWidth*2-1,y:-q.y/cv.clientHeight*2+1};
   G3.ray.setFromCamera(m,G3.cam);const hit=new G3.T.Vector3();if(!G3.ray.ray.intersectPlane(G3.plane,hit))return{x:mine.tx,y:mine.ty};return{x:hit.x*U+CX,y:hit.z*U+CY}}
 function poseCat(g,x,y,dirAng,mv,tt,show){g.visible=show;if(!show)return;const p=P3(x,y),u=g.userData;
   g.position.set(p.x,0,p.z);u.body.position.y=mv>.3?Math.abs(Math.sin(tt*12))*.45:0;
@@ -834,13 +841,13 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   G3.isles.forEach((g,i)=>{g.position.y+=Math.sin(now*.5+i)*.004});
   const cb=G3.camBase;if(cb){let sx=0,sy=0;if(shake>0){shake-=1/60;sx=(Math.random()-.5)*.8;sy=(Math.random()-.5)*.8}
     // Kamera folgt der eigenen Katze über die offene Karte
-    const fx=Math.max(CX-W/2+150,Math.min(CX+W/2-150,mine.x)),fy=Math.max(CY-H/2+200,Math.min(CY+H/2-230,mine.y)),f=P3(fx,fy);
+    const hw=Math.min(W/2-10,(G3.vw||300)*.62),fx=Math.max(hw,Math.min(W-hw,mine.x)),fy=Math.max((G3.vh||550)*.45-20,Math.min(H-(G3.vh||550)*.55+20,mine.y)),f=P3(fx,fy);
     if(!G3.foc)G3.foc={x:f.x,z:f.z};G3.foc.x+=(f.x-G3.foc.x)*.12;G3.foc.z+=(f.z-G3.foc.z)*.12;const F=G3.foc;
     G3.cam.position.set(F.x+cb.x+sx+Math.sin(now*.25)*.4,cb.y+sy,F.z+cb.z);G3.cam.lookAt(F.x,0,F.z+1.5);
     G3.moonL.position.set(F.x-22,42,F.z-14);G3.moonL.target.position.set(F.x,0,F.z)}
   G3.ren.render(G3.scene,G3.cam);
   // ===== 2D-Overlay =====
-  const rc=cv.getBoundingClientRect(),RW=rc.width,RH=rc.height;cx.clearRect(0,0,RW,RH);
+  let RW=cv.clientWidth,RH=cv.clientHeight;cx.clearRect(0,0,RW,RH);
   // Skill-Vorschau am Boden (beim Halten) + Wirkungswellen
   const gring=(x,y,r0,h=.3)=>{cx.beginPath();for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,q=proj(x+Math.cos(a)*r0,y+Math.sin(a)*r0,h);i?cx.lineTo(q.x,q.y):cx.moveTo(q.x,q.y)}cx.closePath()};
   if(aim){const d=aim.i===3?ULT:mySK()[aim.i],col=aim.cancel?"#ff2e63":d.c,pul=.5+.5*Math.sin(now*8);cx.save();
@@ -898,7 +905,7 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   // Gefahr-Vignette
   if(run&&h<=2){const g=cx.createRadialGradient(RW/2,RH/2,Math.min(RW,RH)*.35,RW/2,RH/2,Math.max(RW,RH)*.75);g.addColorStop(0,"rgba(255,40,80,0)");g.addColorStop(1,"rgba(255,40,80,"+(.28+.14*Math.sin(now*5))+")");cx.fillStyle=g;cx.fillRect(0,0,RW,RH)}
   // --- HUD oben ---
-  const ST=(document.getElementById("gSafe")||{}).offsetHeight||0;cx.save();cx.translate(0,ST);
+  const gs=document.getElementById("gSafe")||{},ST=gs.offsetHeight||0,SL=gs.offsetWidth>1?gs.offsetWidth:0,SR=(document.getElementById("gSafeR")||{}).offsetWidth||0;cx.save();cx.translate(SL,ST);RW-=SL+SR;
   const pad=12,cw=Math.min(132,RW*.34);
   // Tico-Gesundheit
   if(now-ticoHurt<.4){cx.save();cx.translate(Math.sin(now*60)*4,0)}glass(pad,pad,cw,52);label("TICO",pad+14,pad+16,10,"rgba(255,255,255,.6)","left",800,1.5);
@@ -947,9 +954,9 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
     let cy2=my+MH+10;rrect(mx,cy2,MW,24,12);cx.fillStyle="rgba(14,16,38,.7)";cx.fill();label("🦴 "+bones,mx+MW/2,cy2+12.5,12,bones>=TW_COST?"#ffd27a":"#fff","center",900);cy2+=30;
     for(const a of activeUp){const u=UPG[a.k],f=Math.max(0,(a.until-t)/UPG_LIFE);rrect(mx,cy2,MW,26,9);cx.fillStyle="rgba(14,16,38,.72)";cx.fill();
       rrect(mx+3,cy2+21,(MW-6)*f,3,1.5);cx.fillStyle=f<.2?"#ff5c7a":"#8fe8ff";cx.fill();label(u.e,mx+13,cy2+11.5,13,"#fff");label(Math.ceil(a.until-t)+"s",mx+MW-8,cy2+11.5,11,f<.2?"#ff8fa3":"#fff","right",800);cy2+=31}
-    cx.restore();cx.save();cx.translate(0,ST)}
+    cx.restore();cx.save();cx.translate(SL,ST)}
   // Schild-Anzeige
-  if(shieldOn()){const p0=proj(TP.x,TP.y,9);cx.restore();cx.save();label("🛡️ Schild",p0.x,p0.y,12,"#ffd35a","center",900);cx.restore();cx.save();cx.translate(0,ST)}
+  if(shieldOn()){const p0=proj(TP.x,TP.y,9);cx.restore();cx.save();label("🛡️ Schild",p0.x,p0.y,12,"#ffd35a","center",900);cx.restore();cx.save();cx.translate(SL,ST)}
   // Boss-Leiste
   if(ba){
     const bs=proj(bp.x,bp.y,8);cx.restore();cx.save();
@@ -974,11 +981,11 @@ function init(){cv=$("gCanvas");if(!cv)return;cx=cv.getContext("2d");setup3d();
   const go=e=>{e.preventDefault();audio();const p=toWorld(e);mine.tx=p.x;mine.ty=p.y};
   // Joystick: linke Bildschirmhälfte = Steuerkreuz (taucht unter dem Finger auf), rechts tippen = hinlaufen
   const J=$("gJoy"),JR=46;
-  const joyAt=(x,y)=>{const r=$("game").getBoundingClientRect();J.style.left=(x-r.left-56)+"px";J.style.top=(y-r.top-56)+"px";J.style.bottom="auto"};
+  const joyAt=(x,y)=>{J.style.left=(x-56)+"px";J.style.top=(y-56)+"px";J.style.bottom="auto"};
   const joyHome=()=>{J.style.left="";J.style.top="";J.style.bottom="";J.querySelector("i").style.transform=""};
-  const joyMove=e=>{const dx=e.clientX-joy.x0,dy=e.clientY-joy.y0,L=Math.hypot(dx,dy),k=L>JR?JR/L:1;J.querySelector("i").style.transform="translate("+dx*k+"px,"+dy*k+"px)";const m=Math.min(1,L/JR);joy.vx=L?dx/L:0;joy.vy=L?dy/L:0;joy.m=m<.18?0:m};
+  const joyMove=e=>{const q=toLocal(e.clientX,e.clientY),dx=q.x-joy.x0,dy=q.y-joy.y0,L=Math.hypot(dx,dy),k=L>JR?JR/L:1;J.querySelector("i").style.transform="translate("+dx*k+"px,"+dy*k+"px)";const m=Math.min(1,L/JR);joy.vx=L?dx/L:0;joy.vy=L?dy/L:0;joy.m=m<.18?0:m};
   cv.addEventListener("pointerdown",e=>{cv.setPointerCapture?.(e.pointerId);audio();tryLand();const r=cv.getBoundingClientRect();
-    if(!joy.id&&e.clientX-r.left<r.width*.5){joy={id:e.pointerId,x0:e.clientX,y0:e.clientY,vx:0,vy:0,m:0};joyAt(e.clientX,e.clientY);J.classList.add("act");e.preventDefault();return}go(e)});
+    const q=toLocal(e.clientX,e.clientY);if(!joy.id&&q.x<cv.clientWidth*.5){joy={id:e.pointerId,x0:q.x,y0:q.y,vx:0,vy:0,m:0};joyAt(q.x,q.y);J.classList.add("act");e.preventDefault();return}go(e)});
   cv.addEventListener("pointermove",e=>{if(joy.id===e.pointerId){e.preventDefault();joyMove(e);return}if(e.buttons||e.pointerType==="touch")go(e)});
   const joyEnd=e=>{if(joy.id!==e.pointerId)return;joy={id:0,vx:0,vy:0,m:0};J.classList.remove("act");joyHome();mine.tx=mine.x;mine.ty=mine.y};
   cv.addEventListener("pointerup",joyEnd);cv.addEventListener("pointercancel",joyEnd);
@@ -998,7 +1005,7 @@ function init(){cv=$("gCanvas");if(!cv)return;cx=cv.getContext("2d");setup3d();
   document.querySelectorAll("#gSkills [data-sk]").forEach(b=>{b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();audio();startAim(b,e)});
     b.addEventListener("pointermove",e=>{e.preventDefault();moveAim(e)});b.addEventListener("pointerup",e=>{e.preventDefault();e.stopPropagation();endAim(true)});b.addEventListener("pointercancel",()=>endAim(false));b.addEventListener("contextmenu",e=>e.preventDefault())});
   $("gMute").onclick=()=>{muted=!muted;$("gMute").textContent=muted?"🔇":"🔊"};
-  addEventListener("resize",()=>open&&resize());
+  addEventListener("resize",()=>{if(open){applyRot();resize()}});addEventListener("orientationchange",()=>setTimeout(()=>{if(open){applyRot();resize()}},250));
   setInterval(()=>open&&updLobby(),1500)}
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",init):init();
 })();

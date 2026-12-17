@@ -79,6 +79,10 @@ h3 .pill{margin-left:auto}
 .empty img{width:86px;display:block;margin:0 auto 6px;filter:drop-shadow(0 3px 6px #0003)}
 /* places */
 
+.shop .shopbar{display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:999px;padding:4px 4px 4px 14px;background:var(--bg2);margin-top:8px}
+.shop .shopbar input{flex:1;min-width:0;border:0;background:transparent;font-size:16px;padding:8px 0;color:var(--ink);outline:none}
+.shop .shopbar .btn{border-radius:999px;padding:8px 16px;min-height:40px}
+.shop .pill.on{background:var(--ink);color:var(--bg)}.shopnote{display:block;color:var(--soft);font-weight:700;font-size:12px;margin-top:4px}
 .kw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .kw button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);text-align:center}
 .kw button i{font-style:normal;font-size:30px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--chip)}
@@ -361,6 +365,13 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
         <div style="font-size:14px;font-weight:700;opacity:.8">Tico ist verletzt – verjagt zu zweit die frechen Ratten. Jetzt in 3D!</div>
         <button class="btn" id="gOpen">Spielen 🐾</button></div>
     </div>
+    <div class="card shop">
+      <div class="ttl">🛍️ Katzen-Shop</div>
+      <form class="shopbar" id="shopForm"><span>🔍</span><input id="shopQ" type="search" enterkeyhint="search" placeholder="Katzenprodukte suchen…" autocomplete="off"><button class="btn">Los</button></form>
+      <div class="chips" id="shopSel"></div>
+      <div class="chips" id="shopSug"></div>
+      <small class="shopnote">Sucht nur nach Katzensachen und öffnet den Shop.</small>
+    </div>
     <h3>Katzen-Wissen 🐾 <small style="font:700 13px Nunito;color:var(--soft)" id="kwCount"></small></h3>
     <div class="kw" id="kw"></div>
     <p class="sync">Fotos: Wikimedia Commons (freie Lizenzen, Urheber steht beim Bild)</p>
@@ -465,12 +476,12 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="39";
+window.APP_VERSION="40";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=39"></script>
+<script src="facts.js?v=40"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -809,6 +820,19 @@ function renderKW(){const n=c=>FACTS.filter(f=>f[0]===c).length;
   $("kwCount").textContent=FACTS.length+" Fakten"}
 renderKW();
 $("kw").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;b.querySelector("i").animate([{transform:"scale(1)"},{transform:"scale(1.2) rotate(-8deg)"},{transform:"scale(1)"}],{duration:400});showFact(+b.dataset.k)};
+
+/* ---------- Katzen-Shop-Suche ---------- */
+const SHOPS=[["Amazon","https://www.amazon.de/s?k="],["Temu","https://www.temu.com/search_result.html?search_key="],["Shein","https://de.shein.com/pdsearch/",1],["Zooplus","https://www.zooplus.at/search/results?q="],["Fressnapf","https://www.fressnapf.at/search/?text="]];
+const SUG=["Spielzeug","Kratzbaum","Katzenklo","Trinkbrunnen","Futterautomat","Transportbox","Katzenbett","Leckerlis","Bürste","Katzengras","Halsband","Fummelbrett"];
+let shopI=Math.min(store.get("rt_shop",0)|0,SHOPS.length-1);
+function renderShopSel(){$("shopSel").innerHTML=SHOPS.map((x,i)=>`<button type="button" class="pill${i===shopI?" on":""}" data-s="${i}">${x[0]}</button>`).join("")}
+renderShopSel();$("shopSug").innerHTML=SUG.map(x=>`<button type="button" class="pill" data-q="${x}">${x}</button>`).join("");
+$("shopSel").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;shopI=+b.dataset.s;store.set("rt_shop",shopI);renderShopSel()};
+function catQ(q){q=q.trim().replace(/\s+/g," ");if(!q)return"";return /katz|kitten|cat\b|kater|kätz/i.test(q)?q:q+" Katze"}
+function shopGo(q){q=catQ(q);if(!q){$("shopQ").focus();return}const S=SHOPS[shopI],e=encodeURIComponent(q);
+  window.open(S[1]+e+(S[2]?"/":""),"_blank","noopener")}
+$("shopForm").onsubmit=e=>{e.preventDefault();$("shopQ").blur();shopGo($("shopQ").value)};
+$("shopSug").onclick=e=>{const b=e.target.closest("[data-q]");if(!b)return;$("shopQ").value=b.dataset.q;shopGo(b.dataset.q)};
 
 /* ---------- In der Nähe: Live-Standort, nächste Orte, Wegzeit ---------- */
 const NCATS=[["Restaurant","🍽️",'nwr["amenity"="restaurant"]'],["Kino","🎬",'nwr["amenity"="cinema"]'],["Café","☕",'nwr["amenity"="cafe"]'],["Bar","🍸",'nwr["amenity"~"^(bar|pub)$"]'],["Eis","🍦",'nwr["amenity"="ice_cream"];nwr["cuisine"~"ice_cream"]'],["Fast Food","🍔",'nwr["amenity"="fast_food"]'],["Park","🌳",'nwr["leisure"="park"]["name"]'],["Bowling","🎳",'nwr["leisure"="bowling_alley"]'],["Museum","🏛️",'nwr["tourism"="museum"]'],["Supermarkt","🛒",'nwr["shop"="supermarket"]']];
@@ -1248,7 +1272,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=39"></script>
-<script src="game.js?v=39"></script>
+<script src="tico3d.js?v=40"></script>
+<script src="game.js?v=40"></script>
 </body>
 </html>

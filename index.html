@@ -144,7 +144,7 @@ h3 .pill{margin-left:auto}
 .vthumb{width:100%;aspect-ratio:1;border-radius:12px;background:#111;color:#fff;display:grid;place-items:center;font-size:34px;cursor:pointer}
 .galgrid figure{cursor:pointer}
 #pvBox{position:relative;height:min(78vh,calc(100vw*var(--ar-inv,1.78)));aspect-ratio:var(--ar,.5625);max-width:100%;border-radius:16px;overflow:hidden;background:#000}
-#pvBox[hidden]{display:none}#pvBox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#pvOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pvBox[hidden]{display:none}#pvVid.mirror{transform:scaleX(-1)}#pvBox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#pvOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #pv .pvload{display:none;font-size:42px;animation:spin 1s linear infinite}#pv.loading .pvload{display:block}#pv.loading .pvbar{display:none}
 #camPlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
 #camV,#camShot,#camPlay{width:100vw;height:100dvh}#camPlay.mirror{transform:scaleX(-1)}
@@ -426,7 +426,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="34";
+window.APP_VERSION="35";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -734,7 +734,7 @@ async function loadMedia(id){if(mediaCache[id])return mediaCache[id];const col=a
   if(v.data){mediaCache[id]={kind:"photo",url:v.data};return mediaCache[id]}
   const parts=await Promise.all(Array.from({length:v.n},(_,i)=>col.doc(id+"_c"+i).get().then(x=>x.data().d)));
   const bin=atob(parts.join("")),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-  mediaCache[id]={kind:"video",url:URL.createObjectURL(new Blob([u8],{type:v.mime||"video/mp4"})),mime:v.mime||"video/mp4",ov:v.ov||"",ar:+v.ar||0};return mediaCache[id]}
+  mediaCache[id]={kind:"video",url:URL.createObjectURL(new Blob([u8],{type:v.mime||"video/mp4"})),mime:v.mime||"video/mp4",ov:v.ov||"",ar:+v.ar||0,mir:!!v.mir};return mediaCache[id]}
 function loadPhotos(){document.querySelectorAll("img.thumb[data-id]").forEach(async el=>{if(el.dataset.done)return;el.dataset.done=1;try{const m=await loadMedia(el.dataset.id);if(m.kind==="photo")el.src=m.url}catch(e){}})}
 function shrink(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight,m=1280;
     const c=document.createElement("canvas");let q=.78,data="";for(let k=0;k<6;k++){const s=Math.min(1,m/Math.max(w,h));c.width=Math.round(w*s);c.height=Math.round(h*s);
@@ -744,11 +744,11 @@ function blobB64(b){return new Promise((ok,no)=>{const r=new FileReader();r.onlo
 async function sendPhotoData(data){const id=uid();mediaCache[id]={kind:"photo",url:data};stickBottom=true;
   const w1=(await photoCol()).doc(id).set({data,by:me,created:Date.now()}),w2=base.collection("notes").doc(uid()).set({text:"📷 Snap",img:id,kind:"photo",by:me,created:Date.now(),opened:false});
   Promise.all([w1,w2]).then(()=>{toast("Snap gesendet ✅");push("📷 Neuer Snap von "+me,"Tippe hier, um ihn anzusehen 💕")}).catch(()=>toast("Senden ging nicht 😿"))}
-async function sendVideoBlob(blob,ov,ar){if(blob.size>5.5e6)return toast("Video ist zu groß (max. ca. 15 Sekunden) 😿");
+async function sendVideoBlob(blob,ov,ar,mir){if(blob.size>5.5e6)return toast("Video ist zu groß (max. ca. 15 Sekunden) 😿");
   toast("Video wird gesendet… 🎬");const id=uid(),b64=await blobB64(blob),n=Math.ceil(b64.length/CH),col=await photoCol(),mime=(blob.type||"video/mp4").split(";")[0];
-  mediaCache[id]={kind:"video",url:URL.createObjectURL(blob),mime,ov:ov||"",ar:ar||0};stickBottom=true;
+  mediaCache[id]={kind:"video",url:URL.createObjectURL(blob),mime,ov:ov||"",ar:ar||0,mir:!!mir};stickBottom=true;
   const ws=[];for(let i=0;i<n;i++)ws.push(col.doc(id+"_c"+i).set({d:b64.slice(i*CH,(i+1)*CH)}));
-  ws.push(col.doc(id).set(Object.assign({kind:"video",mime,n,by:me,created:Date.now()},ov?{ov,ar}:{})));
+  ws.push(col.doc(id).set(Object.assign({kind:"video",mime,n,by:me,created:Date.now(),mir:!!mir},ov?{ov,ar}:{})));
   ws.push(base.collection("notes").doc(uid()).set({text:"🎬 Video-Snap",img:id,kind:"video",by:me,created:Date.now(),opened:false}));
   Promise.all(ws).then(()=>{toast("Video gesendet ✅");push("🎬 Neues Video von "+me,"Tippe hier, um es anzusehen 💕")}).catch(()=>toast("Video senden ging nicht 😿"))}
 $("photoIn").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;if(!me)return $("whoBox").classList.add("on");
@@ -769,7 +769,7 @@ function pixFilter(d,f){const cl=v=>v<0?0:v>255?255:v;for(let i=0;i<d.length;i+=
   d[i]=cl(r);d[i+1]=cl(g);d[i+2]=cl(b)}}
 function camFilter(){$("camV").style.filter=CF[CAM.f][1];$("camF").querySelectorAll(".cf").forEach((b,i)=>b.classList.toggle("on",i===CAM.f))}
 async function camStart(){camStop();try{CAM.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:CAM.facing,width:{ideal:1280},height:{ideal:720}},audio:false});
-    const v=$("camV");v.srcObject=CAM.stream;await v.play().catch(()=>{})}
+    const v=$("camV");v.srcObject=CAM.stream;v.classList.toggle("mirror",CAM.facing==="user");await v.play().catch(()=>{})}
   catch(e){toast("Kamera nicht erlaubt – nimm etwas aus der Mediathek 📁");camClose();$("photoIn").click()}}
 function camStop(){if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}}
 function camOpen(){if(!me)return $("whoBox").classList.add("on");if(!base)return toast("Snaps brauchen Internet + euren Code 💞");
@@ -779,7 +779,7 @@ function camClose(){camStopRec(true);camStop();$("cam").className="";$("camPlay"
 function camSnap(){const v=$("camV");if(!v.videoWidth)return;const c=$("camShot"),vw=v.videoWidth,vh=v.videoHeight,A=innerWidth/innerHeight;
   let sw=vw,sh=vw/A;if(sh>vh){sh=vh;sw=vh*A}const sx=(vw-sw)/2,sy=(vh-sh)/2,s=Math.min(1,1280/Math.max(sw,sh));
   c.width=Math.round(sw*s);c.height=Math.round(sh*s);const x=c.getContext("2d");x.save();
-  x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);x.restore();
+  if(CAM.facing==="user"){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,sx,sy,sw,sh,0,0,c.width,c.height);x.restore();
   if(CAM.f){const im=x.getImageData(0,0,c.width,c.height);pixFilter(im.data,CAM.f);x.putImageData(im,0,0)}
   $("cam").classList.add("flash");setTimeout(()=>$("cam").classList.remove("flash"),180);
   CAM.video=null;$("cam").classList.add("shot");$("cam").classList.remove("vid");drawReset();camStop()}
@@ -790,7 +790,7 @@ async function camStartRec(){if(!window.MediaRecorder||!CAM.stream)return camSna
   CAM.rec.ondataavailable=e=>{if(e.data&&e.data.size)CAM.chunks.push(e.data)};
   CAM.rec.onstop=()=>{if(CAM.mic){CAM.mic.getTracks().forEach(t=>t.stop());CAM.mic=null}if(CAM.cancel){CAM.cancel=false;return}
     const blob=new Blob(CAM.chunks,{type:(CAM.rec.mimeType||type||"video/mp4").split(";")[0]});CAM.video=blob;
-    const p=$("camPlay");p.src=URL.createObjectURL(blob);p.play().catch(()=>{});
+    CAM.mir=CAM.facing==="user";const p=$("camPlay");p.classList.toggle("mirror",CAM.mir);p.src=URL.createObjectURL(blob);p.play().catch(()=>{});
     $("cam").classList.add("shot","vid");drawReset();camStop()};
   CAM.rec.start(250);CAM.recT=performance.now();$("cam").classList.add("rec");
   const tick=()=>{if(!CAM.rec||CAM.rec.state!=="recording")return;const p=(performance.now()-CAM.recT)/15000;$("camGo").style.setProperty("--p",Math.min(1,p));if(p>=1)camStopRec();else requestAnimationFrame(tick)};tick()}
@@ -836,14 +836,14 @@ $("camF").onclick=e=>{const b=e.target.closest("[data-cf]");if(b){CAM.f=+b.datas
   if(Math.abs(d)>50){CAM.f=(CAM.f+(d<0?1:CF.length-1))%CF.length;camFilter()}},{passive:true})}
 $("camSend").onclick=async()=>{const vid=CAM.video,A=innerWidth/innerHeight;let data=null,ov="",ar=0;
   if(vid){if(hasOverlay()){const W=720,H=Math.round(720/A);ov=makeOverlay(W,H).toDataURL("image/png");ar=A}}else data=camCaption($("camShot"));camClose();
-  try{if(vid)await sendVideoBlob(vid,ov,ar);else{toast("Snap wird gesendet… 📷");await sendPhotoData(data)}}catch(e){toast("Senden ging nicht 😿")}};
+  try{if(vid)await sendVideoBlob(vid,ov,ar,CAM.mir);else{toast("Snap wird gesendet… 📷");await sendPhotoData(data)}}catch(e){toast("Senden ging nicht 😿")}};
 
 /* ---------- Snap ansehen (Vollbild), Galerie, Speichern ---------- */
 let pvId="",pvKind="photo";
 async function openSnap(id,kind,noteId){pvId=id;pvKind=kind||"photo";const img=$("pvImg"),vid=$("pvVid");img.hidden=true;$("pvBox").hidden=true;vid.pause();
   $("pv").classList.add("on","loading");const isS=iSaved(id);$("pvStar").hidden=isS;$("pvUnstar").hidden=!isS;
   try{const m=await loadMedia(id);$("pv").classList.remove("loading");
-    if(m.kind==="video"){const box=$("pvBox"),ar=m.ar||(9/16);box.style.setProperty("--ar",ar);box.style.setProperty("--ar-inv",1/ar);$("pvOv").src=m.ov||"";$("pvOv").hidden=!m.ov;vid.src=m.url;box.hidden=false;vid.play().catch(()=>{})}else{img.src=m.url;img.hidden=false}
+    if(m.kind==="video"){const box=$("pvBox"),ar=m.ar||(9/16);box.style.setProperty("--ar",ar);box.style.setProperty("--ar-inv",1/ar);$("pvOv").src=m.ov||"";$("pvOv").hidden=!m.ov;vid.classList.toggle("mirror",!!m.mir);vid.src=m.url;box.hidden=false;vid.play().catch(()=>{})}else{img.src=m.url;img.hidden=false}
     if(noteId&&base){const n=notes.find(x=>x.id===noteId);if(n&&n.by!==me&&!n.opened)base.collection("notes").doc(noteId).update({opened:true}).catch(()=>{})}}
   catch(e){$("pv").classList.remove("on","loading");toast("Snap konnte nicht geladen werden 😿")}}
 function closeSnap(){$("pv").classList.remove("on","loading");$("pvVid").pause()}
@@ -1109,7 +1109,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=34"></script>
-<script src="game.js?v=34"></script>
+<script src="tico3d.js?v=35"></script>
+<script src="game.js?v=35"></script>
 </body>
 </html>

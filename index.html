@@ -426,7 +426,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="35";
+window.APP_VERSION="36";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -844,7 +844,7 @@ async function openSnap(id,kind,noteId){pvId=id;pvKind=kind||"photo";const img=$
   $("pv").classList.add("on","loading");const isS=iSaved(id);$("pvStar").hidden=isS;$("pvUnstar").hidden=!isS;
   try{const m=await loadMedia(id);$("pv").classList.remove("loading");
     if(m.kind==="video"){const box=$("pvBox"),ar=m.ar||(9/16);box.style.setProperty("--ar",ar);box.style.setProperty("--ar-inv",1/ar);$("pvOv").src=m.ov||"";$("pvOv").hidden=!m.ov;vid.classList.toggle("mirror",!!m.mir);vid.src=m.url;box.hidden=false;vid.play().catch(()=>{})}else{img.src=m.url;img.hidden=false}
-    if(noteId&&base){const n=notes.find(x=>x.id===noteId);if(n&&n.by!==me&&!n.opened)base.collection("notes").doc(noteId).update({opened:true}).catch(()=>{})}}
+    if(base){const n=notes.find(x=>x.id===noteId)||notes.find(x=>x.img===id);if(n&&n.by!==me&&!n.opened){n.opened=true;renderNotes();base.collection("notes").doc(n.id).set({opened:true,openedAt:Date.now()},{merge:true}).catch(()=>{})}}}
   catch(e){$("pv").classList.remove("on","loading");toast("Snap konnte nicht geladen werden 😿")}}
 function closeSnap(){$("pv").classList.remove("on","loading");$("pvVid").pause()}
 document.addEventListener("click",e=>{const s=e.target.closest("[data-snap]");if(!s)return;openSnap(s.dataset.snap,s.dataset.kind,s.dataset.note)});
@@ -1109,7 +1109,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=35"></script>
-<script src="game.js?v=35"></script>
+<script src="tico3d.js?v=36"></script>
+<script src="game.js?v=36"></script>
 </body>
 </html>

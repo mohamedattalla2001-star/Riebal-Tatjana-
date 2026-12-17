@@ -236,7 +236,7 @@ nav .dot.on{display:grid}
 .spsync button{border:0;border-radius:999px;background:#fff2;color:#fff;font-weight:900;font-size:12px;padding:6px 10px}
 .spsend{display:none;margin-left:12px;border:0;border-radius:999px;background:#1ed760;color:#06210f;font-weight:900;padding:0 18px;height:52px;align-self:center}#songPv.pick .spsend{display:block}
 #songPv .spctl .spsend{width:auto;height:52px;border-radius:999px;background:#1ed760;color:#06210f;font-size:15px;padding:0 18px;white-space:nowrap}
-#spLines p.out{opacity:.25}#spLines p.win{opacity:.6}#spLines p.on{opacity:1;color:#fff;transform:scale(1.02);transform-origin:left}#spLines p{cursor:pointer}
+#spLines p.out{opacity:.25}#songPv:not(.pick) #spLines p.out{pointer-events:none}#spLines p.win{opacity:.6}#spLines p.on{opacity:1;color:#fff;transform:scale(1.02);transform-origin:left}#spLines p{cursor:pointer}
 #songPv{position:fixed;inset:0;z-index:80;display:none;color:#fff;overflow:hidden;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 22px calc(16px + env(safe-area-inset-bottom))}
 #songPv.on{display:flex}
 .spbg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(40px) saturate(1.5) brightness(.55);transform:scale(1.2);z-index:-1}
@@ -538,12 +538,12 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="47";
+window.APP_VERSION="48";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href),k="rt_upd_"+j.v,n=+(sessionStorage.getItem(k)||0);if(n>=4)return;sessionStorage.setItem(k,n+1);u.searchParams.set("v",j.v);u.searchParams.set("r",Date.now().toString(36));location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=47"></script>
+<script src="facts.js?v=48"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -1175,7 +1175,12 @@ function closeSong(){pauseSong();try{SP.yt&&SP.yt.destroy()}catch{}SP.yt=null;SP
 $("spPlay").onclick=()=>{playing()?pauseSong():playSong()};
 $("spX").onclick=closeSong;
 $("spRange").oninput=e=>{pauseSong();setStart(+e.target.value,true)};
-$("spLines").onclick=e=>{const p=e.target.closest("p[data-i]");if(!p||!SP.pick||!SP.synced)return;pauseSong();setStart(SP.lines[+p.dataset.i].t+SP.off-.4,true);SP.userScroll=false;playSong()};
+$("spLines").onclick=e=>{const p=e.target.closest("p[data-i]");if(!p||!SP.synced)return;const lt=SP.lines[+p.dataset.i].t+SP.off;SP.userScroll=false;
+  if(SP.pick){pauseSong();setStart(lt-.4,true);playSong();return}
+  // Beim Anhören: zur angetippten Zeile springen (innerhalb der gewählten 20 Sekunden)
+  if(lt<SP.s-.5||lt>=SP.s+20){toast("Nur die gewählten 20 Sekunden 🎧");return}
+  const to=Math.max(SP.s,lt-.2);if(SP.mode==="yt"){if(!SP.ytReady)return;SP.yt.seekTo(to,true);SP.yt.playVideo()}else{const a=$("spAudio");a.currentTime=to;a.play().catch(()=>{})}
+  $("spPlay").textContent="⏸";stopTimer();SP.timer=setInterval(tick,100);markLyrics(to)};
 $("spEarly").onclick=()=>{SP.off=Math.round((SP.off-.3)*10)/10;$("spOff").textContent="Sync "+SP.off.toFixed(1).replace(".",",")+" s";markLyrics(now2())};
 $("spLate").onclick=()=>{SP.off=Math.round((SP.off+.3)*10)/10;$("spOff").textContent="Sync "+SP.off.toFixed(1).replace(".",",")+" s";markLyrics(now2())};
 $("spSend").onclick=async()=>{const g=Object.assign({},SP.g,{s:Math.round(SP.s*10)/10,off:SP.off,yt:SP.mode==="yt"&&SP.cands[SP.ci]?SP.cands[SP.ci].id:""});closeSong();stickBottom=true;
@@ -1421,7 +1426,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=47"></script>
-<script src="game.js?v=47"></script>
+<script src="tico3d.js?v=48"></script>
+<script src="game.js?v=48"></script>
 </body>
 </html>

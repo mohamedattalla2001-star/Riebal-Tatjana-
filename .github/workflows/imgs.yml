@@ -1,0 +1,17 @@
+name: fetch-fact-images
+on:
+  push:
+    paths: ["tools/titles.json","tools/fetch_imgs.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - run: python tools/fetch_imgs.py
+      - run: |
+          git config user.name "img-bot"; git config user.email "noreply@github.com"
+          git add img/f && git commit -m "fact images" && git push || echo nothing

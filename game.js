@@ -96,7 +96,7 @@ const ICONS={swirl:'<path d="M12 12.5a1.2 1.2 0 1 1 1.3-1.4 2.8 2.8 0 1 1-3.6 3.
   bolt:'<path d="M13.5 2L4.5 13.5h6.5L10 22l9.5-12.5H13z"/>',
   heal:'<path d="M12 20.5s-8-4.8-8-10.6A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8 2.3c0 5.8-8 10.6-8 10.6z"/><path d="M12 10.5v5.5M9.3 13.2h5.4"/>',
   claw:'<path d="M6 3.5c2.6 4.6 3.2 10 1.8 16.5M11.3 2.5c2.8 5.6 3.3 11.5 1.5 18.5M16.6 3.5c2.6 4.6 3.1 10 1.6 16.5"/>'};
-let aim=null,castFx=[],wasReady=[1,1,1,1],ticoUnderAttack=-9,ticoHurt=-9;const BITE_T=1.6;
+let joy={id:0,vx:0,vy:0,m:0},aim=null,castFx=[],wasReady=[1,1,1,1],ticoUnderAttack=-9,ticoHurt=-9;const BITE_T=1.6;
 const mySK=()=>SKILLS[RT().me==="Tatjana"?"Tatjana":"Riebal"];
 const UPG=[{e:"🗡️",n:"Schärfere Krallen",d:"+1 Schaden pro Kratzer",f:s=>s.dmg++},{e:"🐾",n:"Lange Pfoten",d:"+12 Reichweite",f:s=>s.reach+=12},
   {e:"👟",n:"Flinke Pfoten",d:"+15 % Tempo",f:s=>s.spd*=1.15},{e:"❤️",n:"Dickes Fell",d:"+30 Max-Leben & voll heilen",f:s=>{s.maxHp+=30},p:()=>{hp=st.maxHp}},
@@ -174,7 +174,8 @@ function openGame(){if(!RT().me)return RT().toast&&RT().toast("Erst Namen wähle
   if(!room){const r=localStorage.getItem("rt_room");if(r&&r.length===3)joinRoom(r);else localStorage.removeItem("rt_room")}else{listen();send(true)}updLobby();SFX.meow();
   cancelAnimationFrame(raf);let last=performance.now();
   const loop=now=>{if(!open)return;const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
-function closeGame(){open=false;$("game").classList.remove("on");document.body.style.overflow="";cancelAnimationFrame(raf)}
+function tryLand(){const d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen&&matchMedia('(pointer:coarse)').matches)d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}
+function closeGame(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}open=false;$("game").classList.remove("on");document.body.style.overflow="";cancelAnimationFrame(raf)}
 function resize(){if(G3)return resize3d();const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
   cv.width=r.width*dpr;cv.height=r.height*dpr;scale=Math.min(r.width/W,r.height/H);ox=(r.width-W*scale)/2;oy=(r.height-H*scale)/2;
   cx.setTransform(dpr,0,0,dpr,0,0)}
@@ -191,8 +192,9 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;updSkills(now,t)
   if(upgOpen)pickUpgrade(Math.floor(Math.random()*3));
   if(state&&t>=0&&!ended){recalcStats(t);stepTowers(t,now)}
   // eigene Katze folgt dem Finger (beim Tragen langsamer)
+  if(!ko&&joy.id&&joy.m>0){mine.tx=mine.x+joy.vx*80;mine.ty=mine.y+joy.vy*80}else if(!ko&&joy.km){mine.tx=mine.x+joy.kx*80;mine.ty=mine.y+joy.ky*80}
   if(ko){mine.tx=mine.x;mine.ty=mine.y}
-  const dx=mine.tx-mine.x,dy=mine.ty-mine.y,d=Math.hypot(dx,dy),sp=300*dt*st.spd*(buff.bolt>now?1.45:1)*(dash>now?1.9:1)*(carrying?.7:1);
+  const dx=mine.tx-mine.x,dy=mine.ty-mine.y,d=Math.hypot(dx,dy),sp=300*dt*(joy.id&&joy.m>0?.45+.55*joy.m:1)*st.spd*(buff.bolt>now?1.45:1)*(dash>now?1.9:1)*(carrying?.7:1);
   if(d>1){const k=Math.min(1,sp/d);mine.x+=dx*k;mine.y+=dy*k;if(Math.abs(dx)>2)face.me=dx>0?1:-1;moving.me=Math.min(1,moving.me+dt*6)}else moving.me=Math.max(0,moving.me-dt*6);
   mine.x=Math.max(30,Math.min(W-30,mine.x));mine.y=Math.max(30,Math.min(H-30,mine.y));
   if(moving.me>.5&&(trailT-=dt)<=0){trailT=.06;const c=COL[RT().me==="Tatjana"?"Tatjana":"Riebal"];parts.push({x:mine.x+(Math.random()-.5)*14,y:mine.y+24,vx:0,vy:-12,g:0,l:.7,fade:1.6,dot:c.fur})}
@@ -326,7 +328,8 @@ let skillsFor="";
 function buildSkills(){const sk=mySK(),me=RT().me;skillsFor=me;
   document.querySelectorAll("#gSkills [data-sk]").forEach(b=>{const i=+b.dataset.sk,d=i===3?ULT:sk[i];b.style.setProperty("--c",d.c);b.setAttribute("aria-label",d.n);
     b.innerHTML='<svg class="rg" viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="46" pathLength="100"/><circle class="prg" cx="50" cy="50" r="46" pathLength="100"/></svg><svg class="ic" viewBox="0 0 24 24">'+ICONS[d.ic]+'</svg><b></b>'})}
-function updSkills(now,t){const el=$("gSkills");if(!el)return;const run=state&&t>=0&&!ended;el.classList.toggle("on",!!run);if(!run){if(aim)endAim(false);return}
+function updSkills(now,t){const el=$("gSkills");if(!el)return;const run=state&&t>=0&&!ended;el.classList.toggle("on",!!run);
+  const G=$("game"),inGame=!!(state&&state.start&&t>-5&&!ended);G.classList.toggle("run",inGame);G.classList.toggle("portrait",innerHeight>innerWidth);$("gJoy").classList.toggle("on",!!run);if(!run){if(aim)endAim(false);return}
   const sk=mySK(),me=RT().me;if(skillsFor!==me)buildSkills();
   el.querySelectorAll("[data-sk]").forEach(b=>{const i=+b.dataset.sk,prg=b.querySelector(".prg"),lab=b.querySelector("b");let frac,ready,txt;
     if(i===3){frac=ult/100;ready=ult>=100&&!ko;txt=ready?"":Math.floor(ult)+"%"}
@@ -687,7 +690,7 @@ function resize3d(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.dev
   cv.width=r.width*dpr;cv.height=r.height*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
   G3.ren.setSize(r.width,r.height,false);Object.assign(G3.c3.style,{width:r.width+"px",height:r.height+"px",left:cv.offsetLeft+"px",top:cv.offsetTop+"px"});
   const cam=G3.cam;cam.aspect=r.width/r.height;cam.updateProjectionMatrix();
-  const VW=Math.min(400,Math.max(330,330*(r.width/r.height)/.56)),corners=[[CX-VW/2,CY-250],[CX+VW/2,CY-250],[CX-VW/2,CY+300],[CX+VW/2,CY+300]].map(([x,y])=>P3(x,y));// Ausschnitt um die eigene Katze
+  const asp=r.width/r.height,VH=asp>1?460:550,VW=Math.min(1000,VH*asp*.92),corners=[[CX-VW/2,CY-VH*.45],[CX+VW/2,CY-VH*.45],[CX-VW/2,CY+VH*.55],[CX+VW/2,CY+VH*.55]].map(([x,y])=>P3(x,y));// Ausschnitt um die eigene Katze
   for(let d=30;d<220;d+=1){cam.position.set(0,d*.97,d*.25+2);cam.lookAt(0,0,1.5);cam.updateMatrixWorld();
     if(corners.every(p=>{const v=G3.v.set(p.x,0,p.z).project(cam);return Math.abs(v.x)<.97&&v.y<.78&&v.y>-.9}))break}
   cam.setViewOffset(r.width,r.height,0,-r.height*.035,r.width,r.height);G3.camBase=cam.position.clone()}
@@ -835,13 +838,13 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   const on2=partnerOnline();cx.beginPath();cx.arc(RW-pad-cw+18,pad+36,4,0,7);cx.fillStyle=on2?"#4dff9a":"#ffb84d";cx.fill();
   label(on2?"Team komplett":"Warte auf Partner",RW-pad-cw+28,pad+36.5,11,on2?"rgba(255,255,255,.85)":"#ffcf8a","left",700);
   // Mini-Boss-Leiste
-  if(ma){const BW=Math.min(300,RW-2*pad-52),bx=pad,by=pad+66;glass(bx,by,BW,38,14);
+  if(ma){const BW=Math.min(300,RW-2*pad-52),bx=RW>RH?(RW-BW)/2:pad,by=pad+66;glass(bx,by,BW,38,14);
     label("PANZERKOLOSS",bx+14,by+12,10,"#cfd6e6","left",800,1.5);label(mbHP()+" / "+MB_HP,bx+BW-14,by+12,10,"rgba(255,255,255,.7)","right",800);
     rrect(bx+14,by+22,BW-28,8,4);cx.fillStyle="rgba(255,255,255,.12)";cx.fill();const f=mbHP()/MB_HP;if(f>0){rrect(bx+14,by+22,(BW-28)*f,8,4);cx.fillStyle="#9aa8c8";cx.fill()}}
   // Ziele + Pfeil zum sicheren Haus
-  if(state&&t>=0&&!ended){const by=pad+66+(ma?46:0)+(ba?46:0),ok="✅",no="⬜";const OW=RW-2*pad-52;glass(pad,by,OW,30,14);
+  if(state&&t>=0&&!ended){const by=pad+66+(ma?46:0)+(ba?46:0),ok="✅",no="⬜";const OW=Math.min(420,RW-2*pad-52),ox0=RW>RH?(RW-OW)/2:pad;glass(ox0,by,OW,30,14);
     const tx=(kills>=KILL_GOAL?ok:no)+" "+Math.min(kills,KILL_GOAL)+"/"+KILL_GOAL+" Ratten   "+(safeDone()?ok:no)+" Tico "+SV()+"/"+SAFE_N+" 🏠   "+(bossDead?ok:no)+" König";
-    label(tx,pad+OW/2,by+15.5,OW<300?10.5:11.5,"#fff","center",800);
+    label(tx,ox0+OW/2,by+15.5,OW<300?10.5:11.5,"#fff","center",800);
     cx.restore();cx.save();
     const pointTo=(wx,wy,col,ico)=>{const q=proj(wx,wy,1),m=24;if(q.x>m&&q.x<RW-m&&q.y>by+ST+40&&q.y<RH-90)return;const c0={x:RW/2,y:RH/2},ang=Math.atan2(q.y-c0.y,q.x-c0.x);
       const ex=Math.max(m,Math.min(RW-m,c0.x+Math.cos(ang)*RW)),ey=Math.max(by+ST+50,Math.min(RH-100,c0.y+Math.sin(ang)*RH));
@@ -851,7 +854,7 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
     if(ma){const q=mbPos(t);pointTo(q.x,q.y,"#9aa8c8","🛡")}
     if(ba)pointTo(bp.x,bp.y,"#ff2e63","👑");
     // Mini-Karte
-    const MW=70,MH=MW*H/W,mx=pad,my=by+40;cx.globalAlpha=.9;rrect(mx-3,my-3,MW+6,MH+6,8);cx.fillStyle="rgba(14,16,38,.6)";cx.fill();rrect(mx,my,MW,MH,6);cx.fillStyle="rgba(63,143,94,.45)";cx.fill();
+    const LS=RW>RH,MW=LS?58:70,MH=MW*H/W,mx=pad,my=LS?pad+62:by+40;cx.globalAlpha=.9;rrect(mx-3,my-3,MW+6,MH+6,8);cx.fillStyle="rgba(14,16,38,.6)";cx.fill();rrect(mx,my,MW,MH,6);cx.fillStyle="rgba(63,143,94,.45)";cx.fill();
     const mp=(x,y,c,r0)=>{cx.beginPath();cx.arc(mx+x/W*MW,my+y/H*MH,r0,0,7);cx.fillStyle=c;cx.fill()};
     for(const rt of rats)if(rt.x!==null&&!rt.gone&&ratActive(rt,t))mp(rt.x,rt.y,"rgba(255,90,90,.75)",1.2);
     for(let k=0;k<SV()&&k<SAFE_N;k++){const hk=housePos(k);mp(hk.x,hk.y,"#7dffb0",2.6)}if(!safeDone()){const hz=housePos();mp(hz.x,hz.y,"#ffd27a",3.8)}
@@ -865,7 +868,7 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   // Schild-Anzeige
   if(shieldOn()){const p0=proj(TP.x,TP.y,9);cx.restore();cx.save();label("🛡️ Schild",p0.x,p0.y,12,"#ffd35a","center",900);cx.restore();cx.save();cx.translate(0,ST)}
   // Boss-Leiste
-  if(ba){const BW=Math.min(300,RW-2*pad-52),bx=pad,by=pad+66+(ma?46:0);glass(bx,by,BW,38,14);
+  if(ba){const BW=Math.min(300,RW-2*pad-52),bx=RW>RH?(RW-BW)/2:pad,by=pad+66+(ma?46:0);glass(bx,by,BW,38,14);
     label("RATTENKÖNIG",bx+14,by+12,10,"#ffcf6b","left",800,1.5);label(bossHP()+" / "+BOSS_HP,bx+BW-14,by+12,10,"rgba(255,255,255,.7)","right",800);
     rrect(bx+14,by+22,BW-28,8,4);cx.fillStyle="rgba(255,255,255,.12)";cx.fill();const f=bossHP()/BOSS_HP;
     if(f>0){rrect(bx+14,by+22,(BW-28)*f,8,4);const g=cx.createLinearGradient(bx,0,bx+BW,0);g.addColorStop(0,"#ff2e63");g.addColorStop(1,"#ffb14a");cx.fillStyle=g;cx.save();cx.shadowColor="#ff2e63";cx.shadowBlur=10;cx.fill();cx.restore()}
@@ -889,8 +892,19 @@ if(/debug/.test(location.search))window.__g={their,mine,get state(){return state
 /* ---------- Start ---------- */
 function init(){cv=$("gCanvas");if(!cv)return;cx=cv.getContext("2d");setup3d();
   const go=e=>{e.preventDefault();audio();const p=toWorld(e);mine.tx=p.x;mine.ty=p.y};
-  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture?.(e.pointerId);go(e)});
-  cv.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch")go(e)});
+  // Joystick: linke Bildschirmhälfte = Steuerkreuz (taucht unter dem Finger auf), rechts tippen = hinlaufen
+  const J=$("gJoy"),JR=46;
+  const joyAt=(x,y)=>{const r=$("game").getBoundingClientRect();J.style.left=(x-r.left-56)+"px";J.style.top=(y-r.top-56)+"px";J.style.bottom="auto"};
+  const joyHome=()=>{J.style.left="";J.style.top="";J.style.bottom="";J.querySelector("i").style.transform=""};
+  const joyMove=e=>{const dx=e.clientX-joy.x0,dy=e.clientY-joy.y0,L=Math.hypot(dx,dy),k=L>JR?JR/L:1;J.querySelector("i").style.transform="translate("+dx*k+"px,"+dy*k+"px)";const m=Math.min(1,L/JR);joy.vx=L?dx/L:0;joy.vy=L?dy/L:0;joy.m=m<.18?0:m};
+  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture?.(e.pointerId);audio();tryLand();const r=cv.getBoundingClientRect();
+    if(!joy.id&&e.clientX-r.left<r.width*.5){joy={id:e.pointerId,x0:e.clientX,y0:e.clientY,vx:0,vy:0,m:0};joyAt(e.clientX,e.clientY);J.classList.add("act");e.preventDefault();return}go(e)});
+  cv.addEventListener("pointermove",e=>{if(joy.id===e.pointerId){e.preventDefault();joyMove(e);return}if(e.buttons||e.pointerType==="touch")go(e)});
+  const joyEnd=e=>{if(joy.id!==e.pointerId)return;joy={id:0,vx:0,vy:0,m:0};J.classList.remove("act");joyHome();mine.tx=mine.x;mine.ty=mine.y};
+  cv.addEventListener("pointerup",joyEnd);cv.addEventListener("pointercancel",joyEnd);
+  // Tastatur (PC): WASD / Pfeile
+  const keys={};addEventListener("keydown",e=>{if(!open)return;keys[e.key.toLowerCase()]=1});addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
+  setInterval(()=>{if(!open||joy.id)return;const x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(x||y){const L=Math.hypot(x,y);joy.kx=x/L;joy.ky=y/L;joy.km=1}else if(joy.km){joy.km=0;mine.tx=mine.x;mine.ty=mine.y}},30);
   $("gOpen").onclick=openGame;$("gClose").onclick=closeGame;
   $("gStart").onclick=startGame;
   $("gCreate").onclick=()=>joinRoom(String(100+Math.floor(Math.random()*900)));

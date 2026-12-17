@@ -160,6 +160,8 @@ h3 .pill{margin-left:auto}
 #cam.rec #camGo{background:#fff4;border-color:#ff3b5c;position:relative}
 #cam.rec #camGo::after{content:"";position:absolute;inset:22px;border-radius:6px;background:#ff3b5c}
 #cam.rec::before{content:"● REC";position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#fff;background:#ff3b5c;border-radius:999px;padding:4px 12px;font:800 13px Nunito,sans-serif;z-index:3}
+.snapsaved{display:block;border:0;padding:0;background:none;width:100%;cursor:pointer}.snapsaved img,.snapsaved .vthumb{width:100%;max-height:340px;object-fit:cover;border-radius:12px;background:var(--chip);min-height:120px}
+.savedby{font:700 11px Nunito,sans-serif;opacity:.7;padding:4px 4px 0}
 /* tico page */
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .gallery button{border:1px solid var(--line);background:var(--bg2);border-radius:20px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 14px Fredoka,sans-serif;position:relative}
@@ -424,7 +426,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="32";
+window.APP_VERSION="33";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
@@ -839,7 +841,7 @@ $("camSend").onclick=async()=>{const vid=CAM.video,A=innerWidth/innerHeight;let 
 /* ---------- Snap ansehen (Vollbild), Galerie, Speichern ---------- */
 let pvId="",pvKind="photo";
 async function openSnap(id,kind,noteId){pvId=id;pvKind=kind||"photo";const img=$("pvImg"),vid=$("pvVid");img.hidden=true;$("pvBox").hidden=true;vid.pause();
-  $("pv").classList.add("on","loading");const isS=saved.some(g=>g.img===id);$("pvStar").hidden=isS;$("pvUnstar").hidden=!isS;
+  $("pv").classList.add("on","loading");const isS=iSaved(id);$("pvStar").hidden=isS;$("pvUnstar").hidden=!isS;
   try{const m=await loadMedia(id);$("pv").classList.remove("loading");
     if(m.kind==="video"){const box=$("pvBox"),ar=m.ar||(9/16);box.style.setProperty("--ar",ar);box.style.setProperty("--ar-inv",1/ar);$("pvOv").src=m.ov||"";$("pvOv").hidden=!m.ov;vid.src=m.url;box.hidden=false;vid.play().catch(()=>{})}else{img.src=m.url;img.hidden=false}
     if(noteId&&base){const n=notes.find(x=>x.id===noteId);if(n&&n.by!==me&&!n.opened)base.collection("notes").doc(noteId).update({opened:true}).catch(()=>{})}}
@@ -851,18 +853,24 @@ $("pvSave").onclick=async()=>{try{const m=await loadMedia(pvId),b=await (await f
     file=new File([b],"tico-snap-"+Date.now()+ext,{type:m.kind==="video"?(m.mime||"video/mp4"):"image/jpeg"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
   const a=document.createElement("a");a.href=m.url;a.download=file.name;a.click()}catch(err){if(!(err&&err.name==="AbortError"))toast("Halte das Bild gedrückt → „In Fotos sichern“")}};
-function renderGal(){$("galGrid").innerHTML=saved.length?saved.map(g=>`<figure data-snap="${esc(g.img)}" data-kind="${esc(g.kind||"photo")}">${(g.kind||"photo")==="video"?`<div class="vthumb">🎬</div>`:`<img class="thumb" data-id="${esc(g.img)}" alt="Foto">`}<figcaption>⭐ ${esc(g.savedBy||"")}</figcaption></figure>`).join(""):`<p style="grid-column:1/-1;color:var(--soft);font-weight:700;text-align:center">Noch nichts gespeichert.<br>Öffne einen Snap im Chat → „⭐ In Galerie“.</p>`;loadPhotos()}
+const whoLabel=w=>w.length>1?"euch beiden":w[0]||"";
+const iSaved=id=>saved.some(g=>g.img===id&&g.who.includes(me));
+function renderGal(){$("galGrid").innerHTML=saved.length?saved.map(g=>`<figure data-snap="${esc(g.img)}" data-kind="${esc(g.kind)}">${g.kind==="video"?`<div class="vthumb">🎬</div>`:`<img class="thumb" data-id="${esc(g.img)}" alt="Foto">`}<figcaption>💾 ${esc(whoLabel(g.who))}</figcaption></figure>`).join(""):`<p style="grid-column:1/-1;color:var(--soft);font-weight:700;text-align:center">Noch nichts gespeichert.<br>Öffne einen Snap im Chat → „⭐ In Galerie“.</p>`;loadPhotos()}
 $("galBtn").onclick=()=>{renderGal();$("galSheet").classList.add("on")};
 $("galClose").onclick=()=>$("galSheet").classList.remove("on");
 $("galSheet").onclick=e=>{if(e.target.id==="galSheet")$("galSheet").classList.remove("on")};
-$("pvStar").onclick=()=>{if(!pvId||!base)return;if(saved.some(g=>g.img===pvId))return toast("Ist schon in der Galerie ⭐");
-  base.collection("notes").doc("g_saved_"+pvId).set({img:pvId,kind:pvKind,savedBy:me,t:Date.now()}).catch(()=>{});$("pvStar").hidden=true;$("pvUnstar").hidden=false;toast("In eurer Galerie gespeichert ⭐")};
-$("pvUnstar").onclick=()=>{if(!pvId||!base)return;if(!confirm("Aus eurer Galerie entfernen? Im Chat bleibt der Snap."))return;
-  saved=saved.filter(g=>g.img!==pvId);renderGal();$("pvUnstar").hidden=true;$("pvStar").hidden=false;
-  base.collection("notes").doc("g_saved_"+pvId).delete().catch(()=>{});toast("Aus der Galerie entfernt")};
+$("pvStar").onclick=()=>{if(!pvId||!base)return;if(iSaved(pvId))return toast("Hast du schon gespeichert ⭐");
+  base.collection("notes").doc("g_saved_"+pvId).set({img:pvId,kind:pvKind,t:Date.now(),by:{[me]:true}},{merge:true}).catch(()=>{});
+  const g=saved.find(x=>x.img===pvId);if(g)g.who=[...new Set(g.who.concat(me))];else saved.unshift({img:pvId,kind:pvKind,who:[me],t:Date.now()});
+  $("pvStar").hidden=true;$("pvUnstar").hidden=false;renderNotes();toast("Gespeichert ⭐")};
+$("pvUnstar").onclick=()=>{if(!pvId||!base)return;if(!confirm("Speichern aufheben?"))return;
+  const g=saved.find(x=>x.img===pvId),rest=g?g.who.filter(w=>w!==me):[],ref=base.collection("notes").doc("g_saved_"+pvId);
+  if(rest.length)ref.update({["by."+me]:firebase.firestore.FieldValue.delete(),savedBy:firebase.firestore.FieldValue.delete()}).catch(()=>{});else ref.delete().catch(()=>{});
+  if(g){g.who=rest;if(!rest.length)saved=saved.filter(x=>x!==g)}renderGal();renderNotes();$("pvUnstar").hidden=true;$("pvStar").hidden=false;toast("Nicht mehr gespeichert")};
 async function sendNote(t){t=t.trim().slice(0,200);if(!t)return;stickBottom=true;if(!me)return $("whoBox").classList.add("on");$("noteIn").value="";await addNote({text:t,by:me,created:Date.now()})}
-function snapTile(n){const v=n.kind==="video",ic=v?"🎬":"📷",mine=n.by===me;
-  const t=mine?(n.opened?"Geöffnet ✓":"Gesendet"):(n.opened?"Nochmal ansehen":"Neuer "+(v?"Video-":"")+"Snap – antippen");
+function snapTile(n){const v=n.kind==="video",ic=v?"🎬":"📷",mine=n.by===me,sv=saved.find(g=>g.img===n.img);
+  if(sv)return `<button class="snapsaved" data-snap="${esc(n.img)}" data-kind="${v?"video":"photo"}" data-note="${esc(n.id)}">${v?`<div class="vthumb">🎬</div>`:`<img class="thumb" data-id="${esc(n.img)}" alt="Foto">`}</button><div class="savedby">💾 Gespeichert von ${esc(whoLabel(sv.who))}</div>`;
+  const t=mine?(n.opened?"Geöffnet ✓":"Gesendet"):(n.opened?"Geöffnet":"Neuer "+(v?"Video-":"")+"Snap – antippen");
   return `<button class="snap${!mine&&!n.opened?" new":""}${v?" vid":""}" data-snap="${esc(n.img)}" data-kind="${v?"video":"photo"}" data-note="${esc(n.id)}"><span class="si">${ic}</span><span>${t}</span></button>`}
 function dayLabel(ts){const d=new Date(ts),t=new Date(),y=new Date(Date.now()-864e5),same=(a,b)=>a.toDateString()===b.toDateString();
   return same(d,t)?"Heute":same(d,y)?"Gestern":d.toLocaleDateString("de-AT",{weekday:"short",day:"numeric",month:"long"})}
@@ -980,7 +988,7 @@ async function connect(){
     firstD=false;render();
   },e=>{$("sync").textContent="Keine Verbindung zur Datenbank 😿 ("+(e.code||"Fehler")+")"}));
   unsub.push(base.collection("notes").onSnapshot(snap=>{
-    saved=snap.docs.filter(d=>d.id.startsWith("g_saved_")).map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.t||0)-(a.t||0));if($("galSheet").classList.contains("on"))renderGal();
+    saved=snap.docs.filter(d=>d.id.startsWith("g_saved_")).map(d=>{const v=d.data()||{},who=v.by&&typeof v.by==="object"?Object.keys(v.by).filter(k=>v.by[k]):(v.savedBy?[v.savedBy]:[]);return{id:d.id,img:v.img,kind:v.kind||"photo",who,t:v.t||0}}).filter(g=>g.who.length).sort((a,b)=>b.t-a.t);if($("galSheet").classList.contains("on"))renderGal();if(chatOpen())renderNotes();
     snap.docs.forEach(d=>{if(d.id.startsWith("g_wp_")){const v=d.data()||{};try{const sb=JSON.parse(v.sub);if(v.name&&sb&&sb.endpoint&&(!subs[v.name]||subs[v.name].endpoint!==sb.endpoint))saveSub(v.name,sb)}catch{}}});
     if(!firstN&&!snap.docChanges().some(c=>!c.doc.id.startsWith("g_")))return;// nur Spiel-Daten geändert
     const list=snap.docs.filter(s=>!s.id.startsWith("g_")).map(s=>{const v=clean(s.data());return{id:s.id,text:String(v.text||""),by:String(v.by||""),created:+v.created||0,img:String(v.img||""),kind:String(v.kind||"photo"),opened:!!v.opened}});
@@ -1101,7 +1109,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=32"></script>
-<script src="game.js?v=32"></script>
+<script src="tico3d.js?v=33"></script>
+<script src="game.js?v=33"></script>
 </body>
 </html>

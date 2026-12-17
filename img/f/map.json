@@ -1,4 +1,10 @@
 {
+"Abraham Lincoln": {
+"file": "Abraham_Lincoln_O-77_matte_collodion_print.jpg",
+"artist": "Alexander Gardner",
+"lic": "Public domain",
+"f": "img/f/abraham-lincoln.jpg"
+},
 "Abyssinian cat": {
 "file": "Gustav_chocolate.jpg",
 "artist": "Karin Langner-Bahmann",
@@ -17,29 +23,11 @@
 "lic": "CC BY-SA 2.0",
 "f": "img/f/african-wildcat.jpg"
 },
-"Albinism": {
-"file": "Albino_Alligator_2008.jpg",
-"artist": "Brocken Inaglory",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/albinism.jpg"
-},
 "Alcoholic beverage": {
 "file": "Common_alcoholic_beverages.jpg",
 "artist": "TrafficJan82",
 "lic": "Public domain",
 "f": "img/f/alcoholic-beverage.jpg"
-},
-"Aloe vera": {
-"file": "Aloe_vera_flower_inset.png",
-"artist": "Collage by en:User:MidgleyDJ, original images from Wikimedia commons (Image:Aloe",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/aloe-vera.jpg"
-},
-"American Curl": {
-"file": "American_curl_2.jpg",
-"artist": "",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/american-curl.jpg"
 },
 "Amur leopard": {
 "file": "Amur_Leopard,_Kedrovaya_Pad_Nature_Reserve.jpg",
@@ -52,12 +40,6 @@
 "artist": "Jim Sanderson",
 "lic": "CC BY-SA 3.0",
 "f": "img/f/andean-mountain-cat.jpg"
-},
-"Asiatic cheetah": {
-"file": "Delbar_(Iranian_Cheetah)_01_(cropped).jpg",
-"artist": "Erfan Kouchari",
-"lic": "CC BY 4.0",
-"f": "img/f/asiatic-cheetah.jpg"
 },
 "Avocado": {
 "file": "Persea_americana_fruit_2.JPG",
@@ -89,12 +71,6 @@
 "lic": "CC BY-SA 4.0",
 "f": "img/f/bengal-cat.jpg"
 },
-"Birman": {
-"file": "Birmanstrofe.jpg",
-"artist": "Kristin Kokkersvold",
-"lic": "Copyrighted free use",
-"f": "img/f/birman.jpg"
-},
 "Black cat": {
 "file": "Blackcat-Lilith.jpg",
 "artist": "The original uploader was DrL at English Wikipedia.",
@@ -113,17 +89,11 @@
 "lic": "CC BY 3.0",
 "f": "img/f/black-footed-cat.jpg"
 },
-"Bombay cat": {
-"file": "Bombay_femelle.JPG",
-"artist": "Pititebilette",
+"British Shorthair": {
+"file": "Mystica_from_British_Empire_Cattery.jpg",
+"artist": "BritishEmpire",
 "lic": "CC BY-SA 3.0",
-"f": "img/f/bombay-cat.jpg"
-},
-"Burmese cat": {
-"file": "British_burmese_-_Andel_Alois_at_Cat_show.JPG",
-"artist": "Heikkisiltala",
-"lic": "CC BY 3.0",
-"f": "img/f/burmese-cat.jpg"
+"f": "img/f/british-shorthair.jpg"
 },
 "CC (cat)": {
 "file": "Ccandowner2003.jpg",
@@ -155,18 +125,6 @@
 "lic": "CC BY-SA 4.0",
 "f": "img/f/cat-caf.jpg"
 },
-"Cat flap": {
-"file": "Doggy_door_exit.JPG",
-"artist": "Unbiassed",
-"lic": "Public domain",
-"f": "img/f/cat-flap.jpg"
-},
-"Cat grass": {
-"file": "Cat-staring_at_cat_grass.jpg",
-"artist": "Fodin420",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/cat-grass.jpg"
-},
 "Cat tree": {
 "file": "Lotus-Espresso-Full-Final-window-a.jpg",
 "artist": "Joshjpeg",
@@ -179,29 +137,17 @@
 "lic": "CC BY-SA 3.0",
 "f": "img/f/catnip.jpg"
 },
-"Chartreux": {
-"file": "IC_Blue_Melody_Flipper_CHA_male_EX1_CACIB.jpg",
-"artist": "Heikki Siltala - catza.net",
-"lic": "CC BY 3.0",
-"f": "img/f/chartreux.jpg"
+"Cats and Islam": {
+"file": "New_York_Public_Library,_Spencer_Collection_Turk._MS._3_Siyar-i_Nabî_fol._230r_Abu_Hudhayfa_ibn_Utba_tells_As'ad_ibn_Zurara_he_has_become_Muslim.jpg",
+"artist": "Unknown authorUnknown author",
+"lic": "Public domain",
+"f": "img/f/cats-and-islam.jpg"
 },
 "Cheetah": {
 "file": "Male_cheetah_facing_left_in_South_Africa.jpg",
 "artist": "AfricanConservation",
 "lic": "CC BY-SA 4.0",
 "f": "img/f/cheetah.jpg"
-},
-"Chicken as food": {
-"file": "Chickens_in_market.jpg",
-"artist": "Tomás Castelazo",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/chicken-as-food.jpg"
-},
-"Chimera (genetics)": {
-"file": "TwoColoredRoseChimera.jpg",
-"artist": "Raquel Baranow",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/chimera-genetics.jpg"
 },
 "Chives": {
 "file": "Allium_schoenoprasum_-_Bombus_lapidarius_-_Tootsi.jpg",
@@ -239,6 +185,12 @@
 "lic": "Public domain",
 "f": "img/f/cougar.jpg"
 },
+"Devon Rex": {
+"file": "Devon_Rex_Cassini.jpeg",
+"artist": "Anna Belial",
+"lic": "CC BY 4.0",
+"f": "img/f/devon-rex.jpg"
+},
 "Domestication of the cat": {
 "file": "African_Wild_Cat_(Felis_lybica)_(6549450873)_(cropped).jpg",
 "artist": "Bernard DUPONT from FRANCE",
@@ -257,35 +209,17 @@
 "lic": "CC BY-SA 4.0",
 "f": "img/f/egg-as-food.jpg"
 },
-"Egyptian Mau": {
-"file": "RoyalNefertt_Serket_of_AchetAton.jpg",
-"artist": "Achet Aton",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/egyptian-mau.jpg"
-},
 "Eurasian lynx": {
 "file": "Lynx_Nationalpark_Bayerischer_Wald_01.jpg",
 "artist": "Aconcagua (talk)",
 "lic": "CC BY-SA 3.0",
 "f": "img/f/eurasian-lynx.jpg"
 },
-"European Shorthair": {
-"file": "European_Shorthair_EUR_d_22.jpg",
-"artist": "Tessa",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/european-shorthair.jpg"
-},
 "European wildcat": {
 "file": "Felis_silvestris_silvestris_Luc_Viatour.jpg",
 "artist": "Lviatour",
 "lic": "CC BY-SA 3.0",
 "f": "img/f/european-wildcat.jpg"
-},
-"Fel d 1": {
-"file": "Fel_d_1.png",
-"artist": "Alex.g at English Wikipedia",
-"lic": "Public domain",
-"f": "img/f/fel-d-1.jpg"
 },
 "Felidae": {
 "file": "Panthera_tigris_tigris_edit2.jpg",
@@ -298,6 +232,12 @@
 "artist": "en:User:Persian Poet Gal (original PNG version); Surachit (SVG version)",
 "lic": "CC BY-SA 3.0",
 "f": "img/f/feline-lower-urinary-tract-disease.jpg"
+},
+"Fishing cat": {
+"file": "Prionailurus_viverrinus_01.jpg",
+"artist": "Kelinahandbasket",
+"lic": "CC BY 2.0",
+"f": "img/f/fishing-cat.jpg"
 },
 "Flat-headed cat": {
 "file": "Flat-headed_cat_1_Jim_Sanderson.JPG",
@@ -323,12 +263,6 @@
 "lic": "Public domain",
 "f": "img/f/freyja.jpg"
 },
-"Garlic": {
-"file": "Allium_sativum_Woodwill_1793.jpg",
-"artist": "",
-"lic": "Public domain",
-"f": "img/f/garlic.jpg"
-},
 "Gayer-Anderson cat": {
 "file": "British_Museum_Egypt_101-black.jpg",
 "artist": "Einsamer Schütze",
@@ -352,18 +286,6 @@
 "artist": "Backyardsounds",
 "lic": "CC BY-SA 3.0",
 "f": "img/f/hairball.jpg"
-},
-"Havana Brown": {
-"file": "Havana_kittens.jpg",
-"artist": "Havanabrowngirl",
-"lic": "CC BY 4.0",
-"f": "img/f/havana-brown.jpg"
-},
-"Heterochromia iridum": {
-"file": "Cuando_el_color_llama_la_atención.JPG",
-"artist": "Xavier Nájera, foto by author",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/heterochromia-iridum.jpg"
 },
 "Hodge (cat)": {
 "file": "Hodgecat_flickr.jpg",
@@ -395,12 +317,6 @@
 "lic": "CC BY-SA 3.0",
 "f": "img/f/japanese-bobtail.jpg"
 },
-"Khao Manee": {
-"file": "Khaomanee_cat.jpg",
-"artist": "Octavio.hgc",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/khao-manee.jpg"
-},
 "King cheetah": {
 "file": "Male_cheetah_facing_left_in_South_Africa.jpg",
 "artist": "AfricanConservation",
@@ -412,24 +328,6 @@
 "artist": "Mauro Tammone",
 "lic": "CC BY 3.0",
 "f": "img/f/kodkod.jpg"
-},
-"Korat": {
-"file": "Face_et_profil_du_korat.JPG",
-"artist": "Yog-Hurt's_Atlach-Nacha_at_Turok_Cat_Show.JPG: Heikkisiltala\nGIC_Lucky_Uffe_at_c",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/korat.jpg"
-},
-"Kurilian Bobtail": {
-"file": "KURILIAN_BOBTAIL_Maschio_Veika_2011_(cropped).JPG",
-"artist": "TRUE KURILIANS",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/kurilian-bobtail.jpg"
-},
-"Largo di Torre Argentina": {
-"file": "Curia_of_Pompey.jpg",
-"artist": "Sotamies",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/largo-di-torre-argentina.jpg"
 },
 "Larry (cat)": {
 "file": "Larry_Chief_Mouser_(cropped).jpg",
@@ -467,12 +365,6 @@
 "lic": "CC BY-SA 4.0",
 "f": "img/f/lion.jpg"
 },
-"Lykoi": {
-"file": "8-month-old_male_Lykoi.jpg",
-"artist": "steptacular",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/lykoi.jpg"
-},
 "Maine Coon": {
 "file": "Mâle_Black_Silver_Blotched_Tabby.jpeg",
 "artist": "",
@@ -484,6 +376,12 @@
 "artist": "",
 "lic": "Public domain",
 "f": "img/f/maneki-neko.jpg"
+},
+"Manx cat": {
+"file": "Manx_cat_Latte.jpg",
+"artist": "Hekl01999",
+"lic": "CC0",
+"f": "img/f/manx-cat.jpg"
 },
 "Margay": {
 "file": "Margay_in_Costa_Rica.jpg",
@@ -503,12 +401,6 @@
 "lic": "CC BY 2.0",
 "f": "img/f/milk.jpg"
 },
-"Monstera deliciosa": {
-"file": "Monstera_deliciosa2.jpg",
-"artist": "",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/monstera-deliciosa.jpg"
-},
 "Mrs Chippy": {
 "file": "Mrschippy.jpg",
 "artist": "Frank Hurley",
@@ -520,12 +412,6 @@
 "artist": "Sg0668commons",
 "lic": "CC BY 3.0",
 "f": "img/f/munchkin-cat.jpg"
-},
-"Nebelung": {
-"file": "Aleksandr_van_Song_de_Chine.jpg",
-"artist": "Nebelung",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/nebelung.jpg"
 },
 "Nictitating membrane": {
 "file": "Nictating_membrane_of_a_blue_shark.tiff",
@@ -545,23 +431,11 @@
 "lic": "CC BY-SA 3.0",
 "f": "img/f/norwegian-forest-cat.jpg"
 },
-"Ocicat": {
-"file": "Topspot_La_Colombina_(Liina)_OCI_c_24_female_kitten_EX1.JPG",
-"artist": "Heikki Siltala - catza.net",
-"lic": "CC BY 3.0",
-"f": "img/f/ocicat.jpg"
-},
 "Onion": {
 "file": "Mixed_onions.jpg",
 "artist": "Colin",
 "lic": "CC BY-SA 3.0",
 "f": "img/f/onion.jpg"
-},
-"Oriental Shorthair": {
-"file": "Fatale_de_la_légende_d'ali.jpg",
-"artist": "Daly69",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/oriental-shorthair.jpg"
 },
 "Pallas's cat": {
 "file": "Manoel.jpg",
@@ -569,41 +443,17 @@
 "lic": "CC BY-SA 2.0",
 "f": "img/f/pallas-s-cat.jpg"
 },
-"Paper bag": {
-"file": "Nordic_Climate_Solutions_2009-09-09.jpg",
-"artist": "Johannes Jansson",
-"lic": "CC BY 2.5 dk",
-"f": "img/f/paper-bag.jpg"
-},
-"Paracetamol": {
-"file": "Paracetamol-skeletal.svg",
-"artist": "Benjah-bmm27",
-"lic": "Public domain",
-"f": "img/f/paracetamol.jpg"
-},
 "Persian cat": {
 "file": "Persialainen.jpg",
 "artist": "The original uploader was Lajoma at Finnish Wikipedia.",
 "lic": "CC BY-SA 3.0",
 "f": "img/f/persian-cat.jpg"
 },
-"Peterbald": {
-"file": "Tamila_the_lilac_tabby_Peterbald_cat.jpg",
-"artist": "Peterbald",
+"Polydactyl cat": {
+"file": "Polydactyl_cat_7toes_(cropped).jpg",
+"artist": "Onyxrain",
 "lic": "Public domain",
-"f": "img/f/peterbald.jpg"
-},
-"Pheromone": {
-"file": "Nasinov_9024.JPG",
-"artist": "Pollinator",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/pheromone.jpg"
-},
-"Poinsettia": {
-"file": "Weihnachtsstern_-_groß.jpg",
-"artist": "André Karwath aka Aka",
-"lic": "CC BY-SA 2.5",
-"f": "img/f/poinsettia.jpg"
+"f": "img/f/polydactyl-cat.jpg"
 },
 "Pork": {
 "file": "Schweinebauch-2.jpg",
@@ -659,11 +509,11 @@
 "lic": "CC BY 2.0",
 "f": "img/f/scottish-wildcat.jpg"
 },
-"Selkirk Rex": {
-"file": "PolloSelkirkRex.jpg",
-"artist": "",
-"lic": "",
-"f": "img/f/selkirk-rex.jpg"
+"Serval": {
+"file": "Servalcropped.png",
+"artist": "Diego Delso",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/serval.jpg"
 },
 "Siamese cat": {
 "file": "Siamese_cat_Vaillante.JPG",
@@ -689,24 +539,6 @@
 "lic": "Public domain",
 "f": "img/f/snow-leopard.jpg"
 },
-"Snowshoe cat": {
-"file": "Hattikatin_Lumipyry.JPG",
-"artist": "Heikki Siltala",
-"lic": "CC BY 3.0",
-"f": "img/f/snowshoe-cat.jpg"
-},
-"Sokoke": {
-"file": "Kimburu_Sungura_Sana_of_Moosegrove_SOK_n_22_(cropped).jpg",
-"artist": "Heikki Siltala https://catza.net/",
-"lic": "CC BY 3.0",
-"f": "img/f/sokoke.jpg"
-},
-"Somali cat": {
-"file": "Сомалийская_кошка.jpg",
-"artist": "Матвеева Ирина Владимировна",
-"lic": "Public domain",
-"f": "img/f/somali-cat.jpg"
-},
 "Sphynx cat": {
 "file": "Sphynx_-_cat._img_031.jpg",
 "artist": "Dmitry Makeev",
@@ -731,41 +563,11 @@
 "lic": "CC BY-SA 3.0",
 "f": "img/f/tama-cat.jpg"
 },
-"Tapetum lucidum": {
-"file": "Bovine_Tapetum_Lucidum.jpg",
-"artist": "Andrewmeyerson",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/tapetum-lucidum.jpg"
-},
-"Taurine": {
-"file": "Taurin.svg",
-"artist": "NEUROtiker",
-"lic": "Public domain",
-"f": "img/f/taurine.jpg"
-},
-"Tea tree oil": {
-"file": "Melaleuca_alternifolia_(Maria_Serena).jpg",
-"artist": "Tangopaso",
-"lic": "Public domain",
-"f": "img/f/tea-tree-oil.jpg"
-},
 "Tiger": {
 "file": "Bengal_tiger_(Panthera_tigris_tigris)_female_3_crop.jpg",
 "artist": "Charles J. Sharp",
 "lic": "CC BY-SA 4.0",
 "f": "img/f/tiger.jpg"
-},
-"Toxoplasmosis": {
-"file": "Toxoplasma_gondii_tachy.jpg",
-"artist": "DPDx Image Library",
-"lic": "Public domain",
-"f": "img/f/toxoplasmosis.jpg"
-},
-"Toyger": {
-"file": "Toyger_cat.jpg",
-"artist": "Heyocato",
-"lic": "CC0",
-"f": "img/f/toyger.jpg"
 },
 "Tsushima leopard cat": {
 "file": "Prionailurus_bengalensis_bengalensis_2-Découpe.JPG",
@@ -773,17 +575,17 @@
 "lic": "CC BY-SA 3.0",
 "f": "img/f/tsushima-leopard-cat.jpg"
 },
-"Tuna": {
-"file": "Tuna_assortment.png",
-"artist": "NOAA",
-"lic": "Public domain",
-"f": "img/f/tuna.jpg"
-},
 "Turkish Angora": {
 "file": "Turkish_Angora_in_Ankara_Zoo_(AOÇ).JPG",
 "artist": "Ankarakediler",
 "lic": "CC BY 3.0",
 "f": "img/f/turkish-angora.jpg"
+},
+"Turkish Van": {
+"file": "Turkish_Van_cat_transparent_(cropped).png",
+"artist": "Matsu1024",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/turkish-van.jpg"
 },
 "Unsinkable Sam": {
 "file": "Oscar,_cat_from_the_German_ship_'Bismarck'.jpg",
@@ -797,18 +599,6 @@
 "lic": "CC BY 3.0",
 "f": "img/f/whiskers.jpg"
 },
-"White tiger": {
-"file": "Standing_white_tiger.jpg",
-"artist": "Basile Morin",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/white-tiger.jpg"
-},
-"Winston Churchill": {
-"file": "Sir_Winston_Churchill_-_19086236948_(restored).jpg",
-"artist": "",
-"lic": "Public domain",
-"f": "img/f/winston-churchill.jpg"
-},
 "Xylitol": {
 "file": "Xylitol_crystals.jpg",
 "artist": "Anders Østergaard Madsen, Denmark",
@@ -821,521 +611,11 @@
 "lic": "Public domain",
 "f": "img/f/s-f-licette-cat.jpg"
 },
-"search:Simon cat HMS Amethyst": {
-"file": "Simon Bening - Villagers on Their Way to Church - Google Art Project.jpg",
-"artist": "Simon Bening",
-"lic": "Public domain",
-"f": "img/f/s-simon-cat-hms-amethyst.jpg"
-},
-"search:bored cat": {
-"file": "A bored cat (4108686501).jpg",
-"artist": "Yellow.Cat from Roma, Italy",
-"lic": "CC BY 2.0",
-"f": "img/f/s-bored-cat.jpg"
-},
-"search:cat balcony net": {
-"file": "124 Casa del Doctor Net, c. Comte Borrell 17 (Sant Boi de Llobregat), balcó.jpg",
-"artist": "Enric",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-balcony-net.jpg"
-},
-"search:cat ball toy": {
-"file": "Magic8ball.jpg",
-"artist": "ChristianHeldt",
-"lic": "Public domain",
-"f": "img/f/s-cat-ball-toy.jpg"
-},
-"search:cat breeds": {
-"file": "Cat breed (HY).jpg",
-"artist": "Լիլիթ-Գ-5",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-breeds.jpg"
-},
-"search:cat claws": {
-"file": "Cutaneous claws on cat 1.png",
-"artist": "Renée Kools",
-"lic": "CC BY 4.0",
-"f": "img/f/s-cat-claws.jpg"
-},
-"search:cat face close-up": {
-"file": "Cat close-up 2004 b.jpg",
-"artist": "Cayambe",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/s-cat-face-close-up.jpg"
-},
-"search:cat fish toy": {
-"file": "Charles Garjian, Toy Fish, c. 1940, NGA 20445.jpg",
-"artist": "Charles Garjian",
-"lic": "CC0",
-"f": "img/f/s-cat-fish-toy.jpg"
-},
-"search:cat hiding in box": {
-"file": "Cat refuge (2007 photo; cropped 2023).jpg",
-"artist": "Dwight Sipler from Stow, MA, USA",
-"lic": "CC BY 2.0",
-"f": "img/f/s-cat-hiding-in-box.jpg"
-},
-"search:cat hiding under bed": {
-"file": "2020-05-06 16 47 31 A tabby cat hiding under a bed in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg",
-"artist": "Famartin",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-hiding-under-bed.jpg"
-},
-"search:cat ignoring": {
-"file": "Starr-200110-7236-Cordyline fruticosa-with kapu wahi pana and lounging cat ignoring sign-Wailea-Maui (49751312696).jpg",
-"artist": "Forest and Kim Starr",
-"lic": "CC BY 2.0",
-"f": "img/f/s-cat-ignoring.jpg"
-},
-"search:cat in sink": {
-"file": "Bilal Sink - small cat in sink of home bathroom, New Orleans, 1999.jpg",
-"artist": "Bart Everson",
-"lic": "CC BY 2.0",
-"f": "img/f/s-cat-in-sink.jpg"
-},
-"search:cat litter box": {
-"file": "Modkat Cat Litter Box White by Modko.jpg",
-"artist": "ModProducts LLC.",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/s-cat-litter-box.jpg"
-},
-"search:cat looking at person": {
-"file": "Tabby cat with blue eyes-3336579.jpg",
-"artist": "AdinaVoicu",
-"lic": "CC0",
-"f": "img/f/s-cat-looking-at-person.jpg"
-},
-"search:cat mirror reflection": {
-"file": "Cat and photographer reflected from a mirror.jpg",
-"artist": "Beercha",
-"lic": "CC BY 2.0",
-"f": "img/f/s-cat-mirror-reflection.jpg"
-},
-"search:cat playing with string": {
-"file": "Cat playing with a lizard.jpg",
-"artist": "Basile Morin",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-playing-with-string.jpg"
-},
-"search:cat rolling on floor": {
-"file": "Railway and locomotive engineering - a practical journal of railway motive power and rolling stock (1921) (14572193627).jpg",
-"artist": "Internet Archive Book Images",
-"lic": "No restrictions",
-"f": "img/f/s-cat-rolling-on-floor.jpg"
-},
-"search:cat scratching post": {
-"file": "Scratching post.jpg",
-"artist": "MPlauche",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-scratching-post.jpg"
-},
-"search:cat scruff": {
-"file": "Cat scruffing kitten in Tournemire (1).jpg",
-"artist": "Tournasol7",
-"lic": "CC BY 4.0",
-"f": "img/f/s-cat-scruff.jpg"
-},
-"search:cat sleeping on human chest": {
-"file": "Thomas Butler Gunn Diaries- Volume 8, page 152, February 9-15, 1857 - DPLA - 2048b492edd9f7452ef31cf7c954727d.jpg",
-"artist": "Gunn, Thomas Butler, 1826-1903",
-"lic": "Public domain",
-"f": "img/f/s-cat-sleeping-on-human-chest.jpg"
-},
-"search:cat sniffing food": {
-"file": "2016-02-06 Oden&Tortoiseshell cat -おでん・関東煮と三毛猫 DSCF8727.JPG",
-"artist": "松岡明芳",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-sniffing-food.jpg"
-},
-"search:cat tail up": {
-"file": "Curled tabby cat holding its tail.jpg",
-"artist": "Biblio-pencil",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-tail-up.jpg"
-},
-"search:cat tongue": {
-"file": "Polar Bear with its tongue sticking out.jpg",
-"artist": "Christopher Michel",
-"lic": "CC BY 2.0",
-"f": "img/f/s-cat-tongue.jpg"
-},
-"search:cat tunnel toy": {
-"file": "Tunnel cat (7252517804).jpg",
-"artist": "Takashi Hososhima from Tokyo, Japan",
-"lic": "CC BY-SA 2.0",
-"f": "img/f/s-cat-tunnel-toy.jpg"
-},
-"search:cat whiskers close-up": {
-"file": "Brown tabby cat portrait close up 02.jpg",
-"artist": "Catzyofficial",
-"lic": "CC BY 4.0",
-"f": "img/f/s-cat-whiskers-close-up.jpg"
-},
-"search:cat with mouse": {
-"file": "Stray cat caught a mouse in Nawalpur.jpg",
-"artist": "Prasan Shrestha",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-with-mouse.jpg"
-},
-"search:cats in animal shelter": {
-"file": "Cat shelter in České Budějovice 01.jpg",
-"artist": "Czeva",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cats-in-animal-shelter.jpg"
-},
-"search:cats nose to nose": {
-"file": "Runny nose in cat.jpg",
-"artist": ".Anja.",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cats-nose-to-nose.jpg"
-},
-"search:content cat eyes half closed": {
-"file": "Sketchbook 27, Portrait of a Man with Eyes Half Closed by Theo van Doesburg Centraal Museum AB4126-K.jpg",
-"artist": "Theo van Doesburg",
-"lic": "Public domain",
-"f": "img/f/s-content-cat-eyes-half-closed.jpg"
-},
-"search:cooked chicken bones": {
-"file": "Chicken Gravy \"Jhol\".jpg",
-"artist": "Shukanto Das",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cooked-chicken-bones.jpg"
-},
-"search:kittens nursing mother cat": {
-"file": "Cat Sphynx. Kittens. img 20.jpg",
-"artist": "Dmitry Makeev",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-kittens-nursing-mother-cat.jpg"
-},
-"search:old cat": {
-"file": "Six weeks old cat (aka).jpg",
-"artist": "André Karwath aka Aka",
-"lic": "CC BY-SA 2.5",
-"f": "img/f/s-old-cat.jpg"
-},
-"search:orange tabby cat": {
-"file": "Tabby cats of Ōizumi Ryokuchi Park, January 2019 - 8816.jpg",
-"artist": "Laitche",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-orange-tabby-cat.jpg"
-},
-"search:overweight cat": {
-"file": "Cat Hiss.png",
-"artist": "Asklēpiós",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-overweight-cat.jpg"
-},
-"search:wet cat food": {
-"file": "Comedic Wet Cat Food sign in an ASDA supermarket.jpg",
-"artist": "Springnuts",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-wet-cat-food.jpg"
-},
-"search:white tabby cat": {
-"file": "Felis catus-cat on snow.jpg",
-"artist": "Von.grzanka",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/s-white-tabby-cat.jpg"
-},
-"Abraham Lincoln": {
-"file": "Abraham_Lincoln_O-77_matte_collodion_print.jpg",
-"artist": "Alexander Gardner",
-"lic": "Public domain",
-"f": "img/f/abraham-lincoln.jpg"
-},
-"Asiatic lion": {
-"file": "Lions.Gir5_(cropped).jpg",
-"artist": "0720reemagupta",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/asiatic-lion.jpg"
-},
-"British Shorthair": {
-"file": "Mystica_from_British_Empire_Cattery.jpg",
-"artist": "BritishEmpire",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/british-shorthair.jpg"
-},
-"Cats and Islam": {
-"file": "New_York_Public_Library,_Spencer_Collection_Turk._MS._3_Siyar-i_Nabî_fol._230r_Abu_Hudhayfa_ibn_Utba_tells_As'ad_ibn_Zurara_he_has_become_Muslim.jpg",
-"artist": "Unknown authorUnknown author",
-"lic": "Public domain",
-"f": "img/f/cats-and-islam.jpg"
-},
-"Devon Rex": {
-"file": "Devon_Rex_Cassini.jpeg",
-"artist": "Anna Belial",
-"lic": "CC BY 4.0",
-"f": "img/f/devon-rex.jpg"
-},
-"Fishing cat": {
-"file": "Prionailurus_viverrinus_01.jpg",
-"artist": "Kelinahandbasket",
-"lic": "CC BY 2.0",
-"f": "img/f/fishing-cat.jpg"
-},
-"Hedera": {
-"file": "Hedera_algeriensis_kz01.jpg",
-"artist": "Krzysztof Ziarnek, Kenraiz",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/hedera.jpg"
-},
-"LaPerm": {
-"file": "Laperm_LH_blacktortie_white.jpg",
-"artist": "Bebopscrx",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/laperm.jpg"
-},
-"Manx cat": {
-"file": "Manx_cat_Latte.jpg",
-"artist": "Hekl01999",
-"lic": "CC0",
-"f": "img/f/manx-cat.jpg"
-},
-"Ocelot": {
-"file": "016_Ocelot_in_Encontro_das_Águas_State_Park_Photo_by_Giles_Laurent.jpg",
-"artist": "Giles Laurent",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/ocelot.jpg"
-},
-"Polydactyl cat": {
-"file": "Polydactyl_cat_7toes_(cropped).jpg",
-"artist": "Onyxrain",
-"lic": "Public domain",
-"f": "img/f/polydactyl-cat.jpg"
-},
-"Serval": {
-"file": "Servalcropped.png",
-"artist": "Diego Delso",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/serval.jpg"
-},
-"Tabby cat": {
-"file": "Cat_November_2010-1a.jpg",
-"artist": "Alvesgaspar",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/tabby-cat.jpg"
-},
-"Turkish Van": {
-"file": "Turkish_Van_cat_transparent_(cropped).png",
-"artist": "Matsu1024",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/turkish-van.jpg"
-},
 "search:black cat": {
 "file": "Cat November 2010-1a.jpg",
 "artist": "Alvesgaspar",
 "lic": "CC BY-SA 3.0",
 "f": "img/f/s-black-cat.jpg"
-},
-"search:cat and dog together": {
-"file": "Cat and dog sleeping together.jpeg",
-"artist": "",
-"lic": "Public domain",
-"f": "img/f/s-cat-and-dog-together.jpg"
-},
-"search:cat ear close-up": {
-"file": "(Close-up of corn ear on plant.) - DPLA - 19d3f18b78fc6876f466498d5900db8f.jpg",
-"artist": "DeGrazio, John W",
-"lic": "Public domain",
-"f": "img/f/s-cat-ear-close-up.jpg"
-},
-"search:cat ears close-up": {
-"file": "Savannah Cat closeup.jpg",
-"artist": "Jason Douglas",
-"lic": "Public domain",
-"f": "img/f/s-cat-ears-close-up.jpg"
-},
-"search:cat food bowl": {
-"file": "Cat eating wet plant-based cat food.jpg",
-"artist": "Jay KapLon",
-"lic": "CC BY 4.0",
-"f": "img/f/s-cat-food-bowl.jpg"
-},
-"search:cat grooming itself": {
-"file": "Cat Grooming Itself.jpg",
-"artist": "Asabae2752",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-grooming-itself.jpg"
-},
-"search:cat in cardboard box": {
-"file": "Cats in cardboard boxes Philippines.jpg",
-"artist": "FBenjr123",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-in-cardboard-box.jpg"
-},
-"search:cat looking": {
-"file": "Felis catus-cat on snow.jpg",
-"artist": "Von.grzanka",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/s-cat-looking.jpg"
-},
-"search:cat marking territory": {
-"file": "Holmes marking ball.jpg",
-"artist": "Flickerd",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-marking-territory.jpg"
-},
-"search:cat meowing": {
-"file": "Meow cat - Mdebona.jpg",
-"artist": "Mdebona at English Wikipedia",
-"lic": "Public domain",
-"f": "img/f/s-cat-meowing.jpg"
-},
-"search:cat on balcony net": {
-"file": "124 Casa del Doctor Net, c. Comte Borrell 17 (Sant Boi de Llobregat), balcó.jpg",
-"artist": "Enric",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-on-balcony-net.jpg"
-},
-"search:cat on top of shelf": {
-"file": "Larry the cat laying on top of a shelf (GEDC00062).jpg",
-"artist": "Trougnouf (Benoit Brummer)",
-"lic": "CC BY 4.0",
-"f": "img/f/s-cat-on-top-of-shelf.jpg"
-},
-"search:cat panting": {
-"file": "Jaguar (Panthera onca palustris) male Rio Negro 2.JPG",
-"artist": "Charles J. Sharp",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-panting.jpg"
-},
-"search:cat paw pads": {
-"file": "Albino cat translucent paw pads.jpg",
-"artist": "FelinePhenotypes",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-paw-pads.jpg"
-},
-"search:cat portrait": {
-"file": "Calico cat, - Assisi, Italy.jpg",
-"artist": "Terragio67",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-portrait.jpg"
-},
-"search:cat recovering cone": {
-"file": "BLACK GHETTO CHILD SAVORS A SNOW CONE JUST RECEIVED FROM A SIDEWALK VENDOR ON CHICAGO'S WEST SIDE. THIS PORTION OF... - NARA - 556213.jpg",
-"artist": "John H. White",
-"lic": "Public domain",
-"f": "img/f/s-cat-recovering-cone.jpg"
-},
-"search:cat show": {
-"file": "Michael Woods at FCI Championship Cat show.jpg",
-"artist": "G Rahul",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-show.jpg"
-},
-"search:cat sleeping on person": {
-"file": "Cat Sleeping on Keyboard.jpg",
-"artist": "Panini!",
-"lic": "CC0",
-"f": "img/f/s-cat-sleeping-on-person.jpg"
-},
-"search:cat teeth": {
-"file": "Cat skull and teeth drawing.JPG",
-"artist": "Unknown authorUnknown author",
-"lic": "Public domain",
-"f": "img/f/s-cat-teeth.jpg"
-},
-"search:cat toy mouse": {
-"file": "Tabby Cat with Toy Mouse.jpg",
-"artist": "TudorTulok",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-toy-mouse.jpg"
-},
-"search:cat toys": {
-"file": "Tetrakis cuboctahedron cat toy.jpg",
-"artist": "QuarterNotes",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-toys.jpg"
-},
-"search:cat treats": {
-"file": "Catdryfood.jpg",
-"artist": "irrational cat\n\nOriginal uploader was Dodo bird at en.wikipedia",
-"lic": "CC BY-SA 2.0",
-"f": "img/f/s-cat-treats.jpg"
-},
-"search:cat veterinarian": {
-"file": "Veterinarian - DPLA - df13ea55ec6eb0d082d6f45d95327cfe.jpg",
-"artist": "Department of Labor. 1913",
-"lic": "Public domain",
-"f": "img/f/s-cat-veterinarian.jpg"
-},
-"search:cat waiting for food": {
-"file": "Cat waiting for food.jpg",
-"artist": "Sarbast.T.Hameed",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-waiting-for-food.jpg"
-},
-"search:cat water bowl": {
-"file": "Smoked cat fish inside hot water in a bowl 01.jpg",
-"artist": "Samsule2",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-water-bowl.jpg"
-},
-"search:cat window perch": {
-"file": "Kitty cat in a window sill perch.jpg",
-"artist": "Tomwsulcer",
-"lic": "CC0",
-"f": "img/f/s-cat-window-perch.jpg"
-},
-"search:cat yawning teeth": {
-"file": "Cat yawn with exposed teeth and claws.jpg",
-"artist": "DecafPotato",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-yawning-teeth.jpg"
-},
-"search:grumpy cat": {
-"file": "Grumpy Cat (14556024763) (cropped).jpg",
-"artist": "Gage Skidmore from Peoria, AZ, United States of America",
-"lic": "CC BY-SA 2.0",
-"f": "img/f/s-grumpy-cat.jpg"
-},
-"search:kitten eating": {
-"file": "Kitten eating (3338962011).jpg",
-"artist": "Kevin Dooley from Chandler, AZ, USA",
-"lic": "CC BY 2.0",
-"f": "img/f/s-kitten-eating.jpg"
-},
-"search:mother cat carrying kitten": {
-"file": "Mother Cat Stops Traffic photo by Harry Warnecke.jpg",
-"artist": "Harry Warnecke",
-"lic": "Public domain",
-"f": "img/f/s-mother-cat-carrying-kitten.jpg"
-},
-"search:scared cat arched back": {
-"file": "Scared cat2.jpg",
-"artist": "Ambo100",
-"lic": "Public domain",
-"f": "img/f/s-scared-cat-arched-back.jpg"
-},
-"search:sphynx cat": {
-"file": "Cat Sphynx. Kittens. img 11.jpg",
-"artist": "Dmitry Makeev",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-sphynx-cat.jpg"
-},
-"search:two cats": {
-"file": "Jean-Baptiste Oudry - Two Cats.jpg",
-"artist": "Jean-Baptiste Oudry",
-"lic": "Public domain",
-"f": "img/f/s-two-cats.jpg"
-},
-"search:young cat": {
-"file": "Six weeks old cat (aka).jpg",
-"artist": "André Karwath aka Aka",
-"lic": "CC BY-SA 2.5",
-"f": "img/f/s-young-cat.jpg"
-},
-"search:Towser cat Glenturret": {
-"file": "Sic 'Em, Towser (1918).jpg",
-"artist": "Gilbert Pratt",
-"lic": "Public domain",
-"f": "img/f/s-towser-cat-glenturret.jpg"
-},
-"search:albino cat": {
-"file": "Albino cat translucent paw pads.jpg",
-"artist": "FelinePhenotypes",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-albino-cat.jpg"
 },
 "search:cat ball track toy": {
 "file": "Ball Track Cat Toy 1 2017-01-13.jpg",
@@ -1349,29 +629,23 @@
 "lic": "CC BY-SA 4.0",
 "f": "img/f/s-cat-being-petted.jpg"
 },
-"search:cat brain": {
-"file": "Purrple Cat - Brain Fog (album cover).jpg",
-"artist": "Purrplecat",
-"lic": "CC BY 4.0",
-"f": "img/f/s-cat-brain.jpg"
-},
 "search:cat carrier": {
 "file": "Dogtainers Pet Transport Clipper Cat Cage Plastic Travel Crate Labelled.jpg",
 "artist": "Chachacha369",
 "lic": "CC BY-SA 3.0",
 "f": "img/f/s-cat-carrier.jpg"
 },
-"search:cat cave bed": {
-"file": "Volcanic Legacy Scenic Byway - Subway Cave - NARA - 7722698.jpg",
-"artist": "Unknown authorUnknown author or not provided",
-"lic": "Public domain",
-"f": "img/f/s-cat-cave-bed.jpg"
+"search:cat claws": {
+"file": "Cutaneous claws on cat 1.png",
+"artist": "Renée Kools",
+"lic": "CC BY 4.0",
+"f": "img/f/s-cat-claws.jpg"
 },
-"search:cat drinking water": {
-"file": "Negro drinking at \"Colored\" water cooler in streetcar terminal, Oklahoma City, Oklahoma by Russell Lee.jpg",
-"artist": "Russell Lee / Adam Cuerden",
+"search:cat ears close-up": {
+"file": "Savannah Cat closeup.jpg",
+"artist": "Jason Douglas",
 "lic": "Public domain",
-"f": "img/f/s-cat-drinking-water.jpg"
+"f": "img/f/s-cat-ears-close-up.jpg"
 },
 "search:cat eating from bowl": {
 "file": "Cat eating from a bowl.jpg",
@@ -1397,29 +671,77 @@
 "lic": "CC BY-SA 2.0",
 "f": "img/f/s-cat-eyes-closed-relaxed.jpg"
 },
-"search:cat in bag": {
-"file": "Cute Cat in a bag at Christmas.jpg",
-"artist": "Adam-wiki2",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-in-bag.jpg"
+"search:cat face close-up": {
+"file": "Cat close-up 2004 b.jpg",
+"artist": "Cayambe",
+"lic": "CC BY-SA 3.0",
+"f": "img/f/s-cat-face-close-up.jpg"
 },
-"search:cat in car": {
+"search:cat flap cat": {
+"file": "Cat flap between kitchen and bedroom.jpg",
+"artist": "A.-K. D.",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cat-flap-cat.jpg"
+},
+"search:cat grooming itself": {
+"file": "Cat Grooming Itself.jpg",
+"artist": "Asabae2752",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cat-grooming-itself.jpg"
+},
+"search:cat hiding in box": {
+"file": "Cat refuge (2007 photo; cropped 2023).jpg",
+"artist": "Dwight Sipler from Stow, MA, USA",
+"lic": "CC BY 2.0",
+"f": "img/f/s-cat-hiding-in-box.jpg"
+},
+"search:cat hiding under bed": {
+"file": "2020-05-06 16 47 31 A tabby cat hiding under a bed in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg",
+"artist": "Famartin",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cat-hiding-under-bed.jpg"
+},
+"search:cat hunting feather": {
+"file": "Domestic cat with bird feathers on face.jpg",
+"artist": "Johnmumbles",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cat-hunting-feather.jpg"
+},
+"search:cat in cardboard box": {
+"file": "Cats in cardboard boxes Philippines.jpg",
+"artist": "FBenjr123",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cat-in-cardboard-box.jpg"
+},
+"search:cat in sink": {
+"file": "Bilal Sink - small cat in sink of home bathroom, New Orleans, 1999.jpg",
+"artist": "Bart Everson",
+"lic": "CC BY 2.0",
+"f": "img/f/s-cat-in-sink.jpg"
+},
+"search:cat litter box": {
+"file": "Modkat Cat Litter Box White by Modko.jpg",
+"artist": "ModProducts LLC.",
+"lic": "CC BY-SA 3.0",
+"f": "img/f/s-cat-litter-box.jpg"
+},
+"search:cat looking": {
 "file": "Felis catus-cat on snow.jpg",
 "artist": "Von.grzanka",
 "lic": "CC BY-SA 3.0",
-"f": "img/f/s-cat-in-car.jpg"
+"f": "img/f/s-cat-looking.jpg"
 },
-"search:cat jumping": {
-"file": "2020-01-22 Ski Jumping Competition Round Nordic Mixed Team (2020 Winter Youth Olympics) by Sandro Halank–166.jpg",
-"artist": "Sandro Halank, Wikimedia Commons",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-jumping.jpg"
+"search:cat looking at person": {
+"file": "Tabby cat with blue eyes-3336579.jpg",
+"artist": "AdinaVoicu",
+"lic": "CC0",
+"f": "img/f/s-cat-looking-at-person.jpg"
 },
-"search:cat on scale weighing": {
-"file": "A fishmonger, a boy and a cat weighing a piece of ham on a set of scales(112333).jpg",
-"artist": "Bernhard Keil",
+"search:cat meowing": {
+"file": "Meow cat - Mdebona.jpg",
+"artist": "Mdebona at English Wikipedia",
 "lic": "Public domain",
-"f": "img/f/s-cat-on-scale-weighing.jpg"
+"f": "img/f/s-cat-meowing.jpg"
 },
 "search:cat on table": {
 "file": "Cat on table at a cat cafe.jpg",
@@ -1427,17 +749,35 @@
 "lic": "CC0",
 "f": "img/f/s-cat-on-table.jpg"
 },
+"search:cat on top of shelf": {
+"file": "Larry the cat laying on top of a shelf (GEDC00062).jpg",
+"artist": "Trougnouf (Benoit Brummer)",
+"lic": "CC BY 4.0",
+"f": "img/f/s-cat-on-top-of-shelf.jpg"
+},
 "search:cat opening door": {
 "file": "Miyako opening a door (8393574815).jpg",
 "artist": "Takashi Hososhima",
 "lic": "CC BY-SA 2.0",
 "f": "img/f/s-cat-opening-door.jpg"
 },
-"search:cat playing with ball": {
-"file": "Olaf Simony-Jensen - Almue interiør med strikkende kvinde - 1904.png",
-"artist": "Simony Jensen",
-"lic": "Public domain",
-"f": "img/f/s-cat-playing-with-ball.jpg"
+"search:cat playing with string": {
+"file": "Cat playing with a lizard.jpg",
+"artist": "Basile Morin",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cat-playing-with-string.jpg"
+},
+"search:cat playing with toy": {
+"file": "Cat playing with toy mouse.jpg",
+"artist": "Nancy Wong",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cat-playing-with-toy.jpg"
+},
+"search:cat portrait": {
+"file": "Calico cat, - Assisi, Italy.jpg",
+"artist": "Terragio67",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cat-portrait.jpg"
 },
 "search:cat puzzle feeder": {
 "file": "Remus and the slow feeder.jpg",
@@ -1445,17 +785,11 @@
 "lic": "CC BY-SA 4.0",
 "f": "img/f/s-cat-puzzle-feeder.jpg"
 },
-"search:cat rolling on back": {
-"file": "Photo of a Cat Rolling on her back.jpg",
-"artist": "Asabae2752",
+"search:cat scratching post": {
+"file": "Scratching post.jpg",
+"artist": "MPlauche",
 "lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-rolling-on-back.jpg"
-},
-"search:cat running": {
-"file": "Kaarst CAT (City Airport Train) Taurus 1016 016 (51989364825).jpg",
-"artist": "Rob Dammers",
-"lic": "CC BY 2.0",
-"f": "img/f/s-cat-running.jpg"
+"f": "img/f/s-cat-scratching-post.jpg"
 },
 "search:cat sleeping": {
 "file": "Sleeping cat on her back.jpg",
@@ -1469,11 +803,23 @@
 "lic": "CC BY 2.0",
 "f": "img/f/s-cat-sleeping-on-lap.jpg"
 },
+"search:cat sleeping on person": {
+"file": "Cat Sleeping on Keyboard.jpg",
+"artist": "Panini!",
+"lic": "CC0",
+"f": "img/f/s-cat-sleeping-on-person.jpg"
+},
 "search:cat sneaking": {
 "file": "Sneaking cat.jpg",
 "artist": "ANNAFscience",
 "lic": "CC0",
 "f": "img/f/s-cat-sneaking.jpg"
+},
+"search:cat sniffing food": {
+"file": "2016-02-06 Oden&Tortoiseshell cat -おでん・関東煮と三毛猫 DSCF8727.JPG",
+"artist": "松岡明芳",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cat-sniffing-food.jpg"
 },
 "search:cat stretching": {
 "file": "Cat stretching out.jpg",
@@ -1481,131 +827,35 @@
 "lic": "Public domain",
 "f": "img/f/s-cat-stretching.jpg"
 },
-"search:cat turned away": {
-"file": "The Idle 'Prentice Turned Away and Sent to Sea (Industry and Idleness, plate 5) MET DP825273.jpg",
-"artist": "William Hogarth",
-"lic": "CC0",
-"f": "img/f/s-cat-turned-away.jpg"
-},
-"search:cat walking tail up": {
-"file": "Love Cats (2302117417).jpg",
-"artist": "Helgi Halldórsson from Reykjavík, Iceland",
-"lic": "CC BY-SA 2.0",
-"f": "img/f/s-cat-walking-tail-up.jpg"
-},
-"search:cat watching birds window": {
-"file": "Cat Bird Watching.jpg",
-"artist": "Lindsey Barrett",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-watching-birds-window.jpg"
-},
-"search:cat water fountain": {
-"file": "Cat fountain.jpg",
-"artist": "April Killingsworth",
-"lic": "CC BY 2.0",
-"f": "img/f/s-cat-water-fountain.jpg"
-},
-"search:cats different colors": {
-"file": "A blend of different colors of cats.jpg",
-"artist": "Maame Akua Rita",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cats-different-colors.jpg"
-},
-"search:chimera cat": {
-"file": "Chimera di Arezzo.jpg",
-"artist": "Lucarelli",
-"lic": "Public domain",
-"f": "img/f/s-chimera-cat.jpg"
-},
-"search:essential oil bottles": {
-"file": "Essential oil kit.jpg",
-"artist": "Vanilla and lace",
-"lic": "CC BY 2.0",
-"f": "img/f/s-essential-oil-bottles.jpg"
-},
-"search:garlic bulbs": {
-"file": "Garlic bulbs and cloves.jpg",
-"artist": "Ivar Leidus",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-garlic-bulbs.jpg"
-},
-"search:old cat portrait": {
-"file": "Tired 20-year-old cat.jpg",
-"artist": "Dimitri “Diti” Torterat",
-"lic": "CC BY 2.0 fr",
-"f": "img/f/s-old-cat-portrait.jpg"
-},
-"search:paracetamol tablets": {
-"file": "Tylenol paracetamol sustained release tablets, Chinese version (20221212120513).jpg",
-"artist": "N509FZ",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-paracetamol-tablets.jpg"
-},
-"search:white cat ears": {
-"file": "Mackerel tabby cat with green eyes and Mazingar ears-Hisashi-03.jpg",
-"artist": "Hisashi from Japan",
-"lic": "CC BY-SA 2.0",
-"f": "img/f/s-white-cat-ears.jpg"
-},
-"search:cat collar": {
-"file": "Cats in Wat Khung Taphao 01.jpg",
-"artist": "ผู้สร้างสรรค์ผลงาน/ส่งข้อมูลเก็บในคลังข้อมูลเสรีวิกิมีเดียคอมมอนส์ - เทวประภาส",
-"lic": "CC BY-SA 3.0",
-"f": "img/f/s-cat-collar.jpg"
-},
-"search:cat flap cat": {
-"file": "Cat flap between kitchen and bedroom.jpg",
-"artist": "A.-K. D.",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-flap-cat.jpg"
-},
-"search:cat hunting feather": {
-"file": "Domestic cat with bird feathers on face.jpg",
-"artist": "Johnmumbles",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-hunting-feather.jpg"
-},
-"search:cat in airplane carrier": {
-"file": "F---18.jpg",
-"artist": "Photographer’s Mate Airman Apprentice Ricardo Reyes",
-"lic": "Public domain",
-"f": "img/f/s-cat-in-airplane-carrier.jpg"
-},
-"search:cat looking in mirror": {
-"file": "Sphynx cat looking in mirror.jpg",
-"artist": "Shannon Badiee",
-"lic": "CC BY-SA 2.0",
-"f": "img/f/s-cat-looking-in-mirror.jpg"
-},
-"search:cat paw raised": {
-"file": "The Cat's Paw (BM 1868,0808.4392).jpg",
-"artist": "",
-"lic": "Public domain",
-"f": "img/f/s-cat-paw-raised.jpg"
-},
-"search:cat playing with toy": {
-"file": "Cat playing with toy mouse.jpg",
-"artist": "Nancy Wong",
-"lic": "CC BY-SA 4.0",
-"f": "img/f/s-cat-playing-with-toy.jpg"
-},
 "search:cat sunbathing": {
 "file": "Cat sunbathing by the water in Istanbul.jpg",
 "artist": "Cbogsin",
 "lic": "CC BY-SA 4.0",
 "f": "img/f/s-cat-sunbathing.jpg"
 },
-"search:cat training treat": {
-"file": "A nurse's handbook of obstetrics, for use in training-schools (1909) (14782377262).jpg",
-"artist": "Internet Archive Book Images",
-"lic": "No restrictions",
-"f": "img/f/s-cat-training-treat.jpg"
+"search:cat teeth": {
+"file": "Cat skull and teeth drawing.JPG",
+"artist": "Unknown authorUnknown author",
+"lic": "Public domain",
+"f": "img/f/s-cat-teeth.jpg"
 },
-"search:cat treat ball": {
-"file": "Ambroxol cation ball from xtal.png",
-"artist": "Jynto (more from this user)",
-"lic": "CC0",
-"f": "img/f/s-cat-treat-ball.jpg"
+"search:cat toy mouse": {
+"file": "Tabby Cat with Toy Mouse.jpg",
+"artist": "TudorTulok",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cat-toy-mouse.jpg"
+},
+"search:cat treats": {
+"file": "Catdryfood.jpg",
+"artist": "irrational cat\n\nOriginal uploader was Dodo bird at en.wikipedia",
+"lic": "CC BY-SA 2.0",
+"f": "img/f/s-cat-treats.jpg"
+},
+"search:cat tunnel toy": {
+"file": "Tunnel cat (7252517804).jpg",
+"artist": "Takashi Hososhima from Tokyo, Japan",
+"lic": "CC BY-SA 2.0",
+"f": "img/f/s-cat-tunnel-toy.jpg"
 },
 "search:cat vaccination": {
 "file": "Cat rabies vaccination.jpg",
@@ -1613,11 +863,47 @@
 "lic": "CC BY 2.0",
 "f": "img/f/s-cat-vaccination.jpg"
 },
+"search:cat veterinarian": {
+"file": "Veterinarian - DPLA - df13ea55ec6eb0d082d6f45d95327cfe.jpg",
+"artist": "Department of Labor. 1913",
+"lic": "Public domain",
+"f": "img/f/s-cat-veterinarian.jpg"
+},
 "search:cat veterinarian examination": {
 "file": "Veterinarian - DPLA - df13ea55ec6eb0d082d6f45d95327cfe.jpg",
 "artist": "Department of Labor. 1913",
 "lic": "Public domain",
 "f": "img/f/s-cat-veterinarian-examination.jpg"
+},
+"search:cat walking tail up": {
+"file": "Love Cats (2302117417).jpg",
+"artist": "Helgi Halldórsson from Reykjavík, Iceland",
+"lic": "CC BY-SA 2.0",
+"f": "img/f/s-cat-walking-tail-up.jpg"
+},
+"search:cat water fountain": {
+"file": "Cat fountain.jpg",
+"artist": "April Killingsworth",
+"lic": "CC BY 2.0",
+"f": "img/f/s-cat-water-fountain.jpg"
+},
+"search:cat whiskers close-up": {
+"file": "Brown tabby cat portrait close up 02.jpg",
+"artist": "Catzyofficial",
+"lic": "CC BY 4.0",
+"f": "img/f/s-cat-whiskers-close-up.jpg"
+},
+"search:cat window perch": {
+"file": "Kitty cat in a window sill perch.jpg",
+"artist": "Tomwsulcer",
+"lic": "CC0",
+"f": "img/f/s-cat-window-perch.jpg"
+},
+"search:cat with mouse": {
+"file": "Stray cat caught a mouse in Nawalpur.jpg",
+"artist": "Prasan Shrestha",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cat-with-mouse.jpg"
 },
 "search:cat with plush toy": {
 "file": "Waffles Playing.jpg",
@@ -1625,17 +911,71 @@
 "lic": "CC BY 4.0",
 "f": "img/f/s-cat-with-plush-toy.jpg"
 },
-"search:falling cat photographs": {
-"file": "Whistler-Nocturne in black and gold.jpg",
-"artist": "James McNeill Whistler",
-"lic": "Public domain",
-"f": "img/f/s-falling-cat-photographs.jpg"
+"search:cat yawning teeth": {
+"file": "Cat yawn with exposed teeth and claws.jpg",
+"artist": "DecafPotato",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cat-yawning-teeth.jpg"
 },
-"search:house cat indoor": {
-"file": "Indoor Sports - Chasing the Cat Out of the House.jpg",
-"artist": "Tad Dorgan",
+"search:cats nose to nose": {
+"file": "Runny nose in cat.jpg",
+"artist": ".Anja.",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cats-nose-to-nose.jpg"
+},
+"search:cooked chicken bones": {
+"file": "Chicken Gravy \"Jhol\".jpg",
+"artist": "Shukanto Das",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-cooked-chicken-bones.jpg"
+},
+"search:garlic bulbs": {
+"file": "Garlic bulbs and cloves.jpg",
+"artist": "Ivar Leidus",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-garlic-bulbs.jpg"
+},
+"search:grumpy cat": {
+"file": "Grumpy Cat (14556024763) (cropped).jpg",
+"artist": "Gage Skidmore from Peoria, AZ, United States of America",
+"lic": "CC BY-SA 2.0",
+"f": "img/f/s-grumpy-cat.jpg"
+},
+"search:kitten eating": {
+"file": "Kitten eating (3338962011).jpg",
+"artist": "Kevin Dooley from Chandler, AZ, USA",
+"lic": "CC BY 2.0",
+"f": "img/f/s-kitten-eating.jpg"
+},
+"search:old cat": {
+"file": "Six weeks old cat (aka).jpg",
+"artist": "André Karwath aka Aka",
+"lic": "CC BY-SA 2.5",
+"f": "img/f/s-old-cat.jpg"
+},
+"search:old cat portrait": {
+"file": "Tired 20-year-old cat.jpg",
+"artist": "Dimitri “Diti” Torterat",
+"lic": "CC BY 2.0 fr",
+"f": "img/f/s-old-cat-portrait.jpg"
+},
+"search:overweight cat": {
+"file": "Cat Hiss.png",
+"artist": "Asklēpiós",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-overweight-cat.jpg"
+},
+"search:scared cat arched back": {
+"file": "Scared cat2.jpg",
+"artist": "Ambo100",
 "lic": "Public domain",
-"f": "img/f/s-house-cat-indoor.jpg"
+"f": "img/f/s-scared-cat-arched-back.jpg"
+},
+"search:sphynx cat": {
+"file": "Cat Sphynx. Kittens. img 11.jpg",
+"artist": "Dmitry Makeev",
+"lic": "CC BY-SA 4.0",
+"f": "img/f/s-sphynx-cat.jpg"
 },
 "search:street cats Istanbul": {
 "file": "20101106 Galata Tower Istanbul Turkey Panorama.jpg",
@@ -1649,10 +989,22 @@
 "lic": "CC BY-SA 4.0",
 "f": "img/f/s-tabby-cat-indoor.jpg"
 },
-"search:two cats eating": {
-"file": "Racist Springfield, Ohio cat-eating hoax.jpg",
-"artist": "Unknown authorUnknown author",
+"search:two cats": {
+"file": "Jean-Baptiste Oudry - Two Cats.jpg",
+"artist": "Jean-Baptiste Oudry",
 "lic": "Public domain",
-"f": "img/f/s-two-cats-eating.jpg"
+"f": "img/f/s-two-cats.jpg"
+},
+"search:white cat ears": {
+"file": "Mackerel tabby cat with green eyes and Mazingar ears-Hisashi-03.jpg",
+"artist": "Hisashi from Japan",
+"lic": "CC BY-SA 2.0",
+"f": "img/f/s-white-cat-ears.jpg"
+},
+"search:young cat": {
+"file": "Six weeks old cat (aka).jpg",
+"artist": "André Karwath aka Aka",
+"lic": "CC BY-SA 2.5",
+"f": "img/f/s-young-cat.jpg"
 }
 }

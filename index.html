@@ -78,6 +78,20 @@ h3 .pill{margin-left:auto}
 .empty{text-align:center;color:var(--soft);font-weight:800;padding:14px 8px}
 .empty img{width:86px;display:block;margin:0 auto 6px;filter:drop-shadow(0 3px 6px #0003)}
 /* places */
+
+.kw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kw button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);text-align:center}
+.kw button i{font-style:normal;font-size:30px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--chip)}
+.kw button b{font:600 15px Fredoka,sans-serif;line-height:1.15}.kw button small{font-size:11px;font-weight:800;color:var(--soft)}
+.kw button.hot{border:2px solid var(--ink)}.kw button.wide{grid-column:1/-1;flex-direction:row;justify-content:center}
+.kw button:active{transform:scale(.96)}
+#fact .fimg{position:relative;margin:-14px -16px 10px;border-radius:22px 22px 0 0;overflow:hidden;background:var(--chip);aspect-ratio:16/10}
+#fact .fimg img{width:100%;height:100%;object-fit:cover;display:block}
+#fact .fimg a{position:absolute;right:6px;bottom:6px;max-width:80%;font-size:10px;font-weight:700;background:#000a;color:#fff;border-radius:8px;padding:2px 7px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fact .fimg.none{display:none}
+#fact .shops{display:flex;gap:6px;margin:-2px 0 10px}#fact .shops a{flex:1;text-align:center;text-decoration:none;font-weight:900;font-size:13px;border-radius:12px;padding:8px 4px;background:var(--chip);color:var(--ink)}
+#fact .shops[hidden]{display:none}
+#fact.on{max-height:calc(100dvh - 120px);overflow:auto}
 #fact{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:14px 16px 12px;box-shadow:0 14px 40px #0005;transform:translateY(30px) scale(.96);opacity:0;pointer-events:none;transition:.3s cubic-bezier(.2,.9,.3,1.2)}
 #fact.on{transform:none;opacity:1;pointer-events:auto}
 #fact .fh{display:flex;align-items:center;gap:8px;font:600 14px Fredoka,sans-serif;opacity:.75}#fact .fh img{width:30px}#fact .fh span{flex:1}
@@ -347,8 +361,9 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
         <div style="font-size:14px;font-weight:700;opacity:.8">Tico ist verletzt – verjagt zu zweit die frechen Ratten. Jetzt in 3D!</div>
         <button class="btn" id="gOpen">Spielen 🐾</button></div>
     </div>
-    <h3>Tico 🐾 <small style="font:700 13px Nunito;color:var(--soft)">antippen zum Miauen</small></h3>
-    <div class="gallery" id="gallery"></div>
+    <h3>Katzen-Wissen 🐾 <small style="font:700 13px Nunito;color:var(--soft)" id="kwCount"></small></h3>
+    <div class="kw" id="kw"></div>
+    <p class="sync">Fotos: Wikimedia Commons (freie Lizenzen, Urheber steht beim Bild)</p>
   </section>
 
   <p class="sync" id="sync">Verbinde…</p>
@@ -446,16 +461,16 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div id="fact" role="dialog" aria-live="polite"><div class="fh"><img src="img/tico-peek.svg" alt=""><span id="factCat">Wusstest du?</span><button id="factX" aria-label="Schließen">✕</button></div><p id="factTxt"></p><div class="fr"><small id="factN"></small><button class="btn soft" id="factMore">Noch einer 🐾</button></div></div>
+<div id="fact" role="dialog" aria-live="polite"><div class="fimg none" id="factImg"><img id="factPic" alt=""><a id="factCred" target="_blank" rel="noopener"></a></div><div class="fh"><img src="img/tico-peek.svg" alt=""><span id="factCat">Wusstest du?</span><button id="factX" aria-label="Schließen">✕</button></div><p id="factTxt"></p><div class="shops" id="factShops" hidden></div><div class="fr"><small id="factN"></small><button class="btn soft" id="factMore">Noch einer 🐾</button></div></div>
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="38";
+window.APP_VERSION="39";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=38"></script>
+<script src="facts.js?v=39"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -765,16 +780,35 @@ $("spin").onclick=()=>{const paw=$("paw");paw.classList.add("spin");$("roulAdd")
     if(++n>16){clearInterval(iv);paw.classList.remove("spin");$("roulAdd").hidden=false;const r=$("roulRes").getBoundingClientRect();burst(r.left+r.width/2,r.top+10,18)}},90)};
 $("roulAdd").onclick=()=>pick&&openForm(pick[0]);
 
-/* ---------- Katzenfakten ---------- */
-const FACTS=window.CAT_FACTS||[],FCATS=window.CAT_FACT_CATS||[];let factT;
-function nextFact(){let bag=store.get("rt_fbag",[]);if(!Array.isArray(bag)||!bag.length||bag.some(i=>i>=FACTS.length)){bag=FACTS.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}
-  const i=bag.pop();store.set("rt_fbag",bag);store.set("rt_fseen",(store.get("rt_fseen",0)|0)+1);return FACTS[i]}
-function showFact(){if(!FACTS.length)return;const f=nextFact(),el=$("fact");
-  $("factCat").textContent="Wusstest du? · "+(FCATS[f[0]]||"Katzen");$("factTxt").textContent=f[1];
-  $("factN").textContent=Math.min(store.get("rt_fseen",0),FACTS.length)+" / "+FACTS.length+" Fakten entdeckt";
-  el.classList.remove("on");void el.offsetWidth;el.classList.add("on");clearTimeout(factT);factT=setTimeout(()=>el.classList.remove("on"),12000);try{navigator.vibrate?.(30)}catch{}}
+/* ---------- Katzenfakten (mit Fotos & Kategorien) ---------- */
+const FACTS=window.CAT_FACTS||[],FCATS=window.CAT_FACT_CATS||[],FIMGS=window.CAT_FACT_IMGS||[];let factT,factCat=-1,IMAP=null;
+fetch("img/f/map.json?v="+window.APP_VERSION).then(r=>r.json()).then(j=>{IMAP=j;FACTS.slice(0,20).forEach(f=>{const m=j[FIMGS[f[2]]];if(m)new Image().src=m.f})}).catch(()=>{IMAP={}});
+function bagFor(c){const k="rt_fbag"+(c<0?"":"_"+c);let bag=store.get(k,[]);const pool=FACTS.map((f,i)=>[f,i]).filter(([f])=>c<0||f[0]===c).map(x=>x[1]);
+  if(!Array.isArray(bag)||!bag.length||bag.some(i=>i>=FACTS.length)){bag=pool.slice();for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}
+  const i=bag.pop();store.set(k,bag);const seen=new Set(store.get("rt_fseen2",[]));seen.add(i);store.set("rt_fseen2",[...seen]);return FACTS[i]}
+const SHOPQ={"Federangel":"Katzenangel Federn","Spielmaus":"Katzenspielzeug Maus","Katzentunnel":"Katzentunnel","Fummelbrett":"Fummelbrett Katze","Intelligenzspielzeug":"Intelligenzspielzeug Katze","Ballbahn":"Katzen Ballbahn",
+ "Katzenminze-Kissen":"Katzenminze Kissen","Kickkissen":"Kickkissen Katze","Kratzbaum":"Kratzbaum","Kratzbrett aus Karton":"Kratzbrett Karton Katze","Laserpointer":"Laserpointer Katze","Elektrischer Zappelfisch":"Katzenspielzeug zappelnder Fisch",
+ "Futterball":"Futterball Katze","Knisterball":"Knisterbälle Katze","Fensterliege":"Fensterliege Katze","Katzenhöhle":"Katzenhöhle","Trinkbrunnen":"Trinkbrunnen Katze","Silvervine-Sticks":"Matatabi Sticks Katze","Kartonbox":"Katzenhaus Karton","Papiertüte":"Raschelsack Katze","Schnurspiel":"Katzenspielzeug","Spielidee":"Katzenspielzeug"};
+function shops(t){const k=t.split(":")[0].trim();const q=SHOPQ[k];if(!q)return"";const e=encodeURIComponent(q);
+  return `<a href="https://www.amazon.de/s?k=${e}" target="_blank" rel="noopener">Amazon</a><a href="https://www.temu.com/search_result.html?search_key=${e}" target="_blank" rel="noopener">Temu</a><a href="https://de.shein.com/pdsearch/${e}/" target="_blank" rel="noopener">Shein</a>`}
+function showFact(c){if(!FACTS.length)return;if(typeof c!=="number")c=-1;factCat=c;const f=bagFor(c),el=$("fact"),C=FCATS[f[0]]||["","🐾","Katzen"];
+  $("factCat").textContent=C[1]+" "+C[2];$("factTxt").textContent=f[1];
+  const m=IMAP&&IMAP[FIMGS[f[2]]],box=$("factImg");
+  if(m){box.classList.remove("none");$("factPic").src=m.f;$("factPic").alt=f[1];const cr=$("factCred");cr.textContent="📷 "+((m.artist||"Wikimedia Commons").slice(0,40))+(m.lic?" · "+m.lic:"");cr.href=m.file?"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(m.file):"https://commons.wikimedia.org"}
+  else{box.classList.add("none")}
+  const sh=shops(f[1]),se=$("factShops");se.innerHTML=sh;se.hidden=!sh||C[0]!=="Spiele";
+  $("factN").textContent=Math.min(store.get("rt_fseen2",[]).length,FACTS.length)+" / "+FACTS.length+" entdeckt";
+  $("factMore").textContent=c<0?"Noch einer 🐾":"Noch einer "+C[1];
+  el.classList.remove("on");void el.offsetWidth;el.classList.add("on");el.scrollTop=0;clearTimeout(factT);factT=setTimeout(()=>el.classList.remove("on"),25000);try{navigator.vibrate?.(30)}catch{}}
 window.showFact=showFact;
-$("factMore").onclick=e=>{e.stopPropagation();showFact()};$("factX").onclick=e=>{e.stopPropagation();$("fact").classList.remove("on")};
+$("factMore").onclick=e=>{e.stopPropagation();showFact(factCat)};$("factX").onclick=e=>{e.stopPropagation();$("fact").classList.remove("on")};
+$("factPic").onerror=()=>$("factImg").classList.add("none");
+function renderKW(){const n=c=>FACTS.filter(f=>f[0]===c).length;
+  $("kw").innerHTML=FCATS.map((C,i)=>`<button data-k="${i}"${C[0]==="Seltenes"||C[0]==="Spiele"?' class="hot"':""}><i>${C[1]}</i><b>${C[2]}</b><small>${n(i)} ${C[0]==="Spiele"?"Ideen":"Fakten"}</small></button>`).join("")+
+    `<button data-k="-1" class="wide"><i>🎲</i><b>Zufälliger Fakt</b></button>`;
+  $("kwCount").textContent=FACTS.length+" Fakten"}
+renderKW();
+$("kw").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;b.querySelector("i").animate([{transform:"scale(1)"},{transform:"scale(1.2) rotate(-8deg)"},{transform:"scale(1)"}],{duration:400});showFact(+b.dataset.k)};
 
 /* ---------- In der Nähe: Live-Standort, nächste Orte, Wegzeit ---------- */
 const NCATS=[["Restaurant","🍽️",'nwr["amenity"="restaurant"]'],["Kino","🎬",'nwr["amenity"="cinema"]'],["Café","☕",'nwr["amenity"="cafe"]'],["Bar","🍸",'nwr["amenity"~"^(bar|pub)$"]'],["Eis","🍦",'nwr["amenity"="ice_cream"];nwr["cuisine"~"ice_cream"]'],["Fast Food","🍔",'nwr["amenity"="fast_food"]'],["Park","🌳",'nwr["leisure"="park"]["name"]'],["Bowling","🎳",'nwr["leisure"="bowling_alley"]'],["Museum","🏛️",'nwr["tourism"="museum"]'],["Supermarkt","🛒",'nwr["shop"="supermarket"]']];
@@ -1163,11 +1197,6 @@ window.TicoSound=TicoSound;
 function meow(){return TicoSound.cat()}
 window.meow=meow;
 document.addEventListener("pointerdown",function first(){TicoSound.ctx();TicoSound.preload();document.removeEventListener("pointerdown",first)},{once:true});
-const GAL=[["wave","Was guckst du? 👀"],["paws","Hallo! 👋"],["sit","Tico sitzt brav"],["back","Bauch kraulen?"],["sleep","Schläfchen 💤"],["peek","Kuckuck!"]];
-$("gallery").innerHTML=GAL.map(([f,t])=>`<button data-g="${f}"><img src="img/tico-${f}.svg" alt="${t}" loading="lazy">${t}</button>`).join("");
-$("gallery").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;showFact();
-  b.querySelector("img").animate([{transform:"scale(1)"},{transform:"scale(1.12) rotate(-5deg)"},{transform:"scale(1)"}],{duration:450});
-  const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+40,10,["🤍","🐾","✨","💕"])};
 // Tico kommt vorbei, läuft herum und flieht gemütlich vor deinem Finger – antippen = gefangen
 const SAYS=["Meowii!","Fang mich! 😼","Meow? 👀","Hihi 🐾","Prrrr…"];
 const V={on:false,x:0,y:0,tx:0,ty:0,dir:1,until:0,caught:0,leaving:false,raf:0,px:-999,py:-999,said:0};
@@ -1219,7 +1248,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=38"></script>
-<script src="game.js?v=38"></script>
+<script src="tico3d.js?v=39"></script>
+<script src="game.js?v=39"></script>
 </body>
 </html>

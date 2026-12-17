@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#111111">
 <title>Riebal &amp; Tatjana &lt;3</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png?v=52">
-<link rel="icon" href="icon.png?v=52">
+<link rel="apple-touch-icon" href="icon.png?v=53">
+<link rel="icon" href="icon.png?v=53">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -270,6 +270,7 @@ nav .dot.on{display:grid}
 .sptimes{display:flex;justify-content:space-between;font-size:11px;font-weight:800;opacity:.7;margin-top:6px}
 .spctl{display:flex;justify-content:center;margin:8px 0 10px}.spctl button{width:64px;height:64px;border-radius:50%;border:0;background:#fff;color:#111;font-size:24px;font-weight:900;box-shadow:0 8px 24px #0006}
 .splyr{flex:1;min-height:0;overflow:auto;border-radius:18px;background:#0003;padding:16px 18px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+#songPv .spfollow{display:none;position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);border:0;border-radius:999px;background:#fff;color:#111;font-weight:900;font-size:13px;padding:10px 16px;box-shadow:0 8px 20px #0006;z-index:2}#songPv .spfollow.on{display:block}
 .splh{font-weight:900;font-size:13px;letter-spacing:.08em;opacity:.7;margin-bottom:8px}
 #spLines p{margin:0 0 10px;font:700 21px/1.3 Fredoka,sans-serif;opacity:.55;transition:opacity .4s,color .4s}#spLines p.on{opacity:1}#spLines p.gap{height:8px;margin:0}
 .sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:40}
@@ -381,7 +382,7 @@ input,textarea,select{accent-color:#ff6fa3}
       <p id="heroPlace">Noch nichts geplant – schlag was Süßes vor!</p>
       <div class="count" id="heroCount"></div>
       <div class="bubble" id="bubble"></div>
-      <img class="cat" id="cat" src="img/tico-wave.svg?v=52" alt="Tico – antippen zum Miauen" role="button" tabindex="0">
+      <img class="cat" id="cat" src="img/tico-wave.svg?v=53" alt="Tico – antippen zum Miauen" role="button" tabindex="0">
     </div>
 
     <div class="quick">
@@ -457,7 +458,7 @@ input,textarea,select{accent-color:#ff6fa3}
   <!-- TICO -->
   <section class="page" id="p-tico">
     <div class="card gcard">
-      <img src="img/tico-paws.svg?v=52" alt="">
+      <img src="img/tico-paws.svg?v=53" alt="">
       <div><div class="ttl" style="margin:0">Rettet Tico! 🩹</div>
         <div style="font-size:14px;font-weight:700;opacity:.8">Tico ist verletzt – verjagt zu zweit die frechen Ratten. Jetzt in 3D!</div>
         <button class="btn" id="gOpen">Spielen 🐾</button></div>
@@ -519,7 +520,7 @@ input,textarea,select{accent-color:#ff6fa3}
 
 <!-- geheimer Code -->
 <div class="big" id="codeBox"><div class="box">
-  <img src="img/tico-peek.svg?v=52" alt="">
+  <img src="img/tico-peek.svg?v=53" alt="">
   <p>Euer geheimer Liebescode</p>
   <div style="font-size:14px;font-weight:700;color:var(--soft);margin:-8px 0 12px">Ihr müsst beide genau dieselben 3 Ziffern eingeben. Eure bisherigen Dates kommen automatisch mit.</div>
   <input id="codeIn" inputmode="numeric" maxlength="3" autocomplete="off" autocapitalize="off" placeholder="z.B. 427" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg2);font-size:16px;text-align:center">
@@ -529,13 +530,13 @@ input,textarea,select{accent-color:#ff6fa3}
 
 <!-- wer bin ich -->
 <div class="big" id="whoBox"><div class="box">
-  <img src="img/tico-sit.svg?v=52" alt="">
+  <img src="img/tico-sit.svg?v=53" alt="">
   <p>Wer bist du, Schatz?</p>
   <div class="who"><button data-me="Riebal">Riebal</button><button data-me="Tatjana">Tatjana</button></div>
 </div></div>
 
 <div class="big" id="yay"><div class="box"><div id="yayArt"></div><p id="yayTxt"></p><button class="btn" id="yayOk">Aww 💕</button></div></div>
-<div id="visit" hidden><div class="say"></div><div class="wrap2"><img src="img/tico-sit.svg?v=52" alt="Tico"></div></div>
+<div id="visit" hidden><div class="say"></div><div class="wrap2"><img src="img/tico-sit.svg?v=53" alt="Tico"></div></div>
 <div id="game">
   <canvas id="gCanvas"></canvas><div id="gSafe"></div>
   <div id="gSkills"><button data-sk="0"><i>🌀</i><small>Wirbel</small></button><button data-sk="1"><i>⚡</i><small>Sprint</small></button><button data-sk="2"><i>💚</i><small>Heilen</small></button></div>
@@ -566,7 +567,7 @@ input,textarea,select{accent-color:#ff6fa3}
   <div class="sppick" id="spPick"><div class="sphint">👆 Tippe auf eine Textzeile oder schieb den Regler – das sind deine 20 Sekunden</div>
     <input type="range" id="spRange" min="0" max="200" step="0.5" value="0"><div class="spsync"><button id="spEarly">Text früher</button><span id="spOff">Sync 0,0 s</span><button id="spLate">Text später</button></div></div>
   <div class="spctl"><button id="spPlay" aria-label="Abspielen">▶</button><button id="spSend" class="spsend">Diese 20 Sek. senden 💌</button></div>
-  <div class="splyr" id="spLyr"><div class="splh">Songtext</div><div id="spLines"></div></div>
+  <div class="splyr" id="spLyr"><div class="splh">Songtext</div><div id="spLines"></div></div><button id="spFollow" class="spfollow">⤓ Zur Stelle im Lied</button>
   <audio id="spAudio" preload="auto" playsinline></audio></div>
 <div class="sheet" id="galSheet"><div class="panel"><h2>🖼️ Unsere Galerie</h2><div class="galgrid" id="galGrid"></div><div class="btns"><button type="button" class="btn wide" id="galClose">Schließen</button></div></div></div>
 <div id="cam">
@@ -582,16 +583,16 @@ input,textarea,select{accent-color:#ff6fa3}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div id="fact" role="dialog" aria-live="polite"><div class="fimg none" id="factImg"><img id="factPic" alt=""><a id="factCred" target="_blank" rel="noopener"></a></div><div class="fh"><img src="img/tico-peek.svg?v=52" alt=""><span id="factCat">Wusstest du?</span><button id="factX" aria-label="Schließen">✕</button></div><p id="factTxt"></p><div class="shops" id="factShops" hidden></div><div class="fr"><small id="factN"></small><button class="btn soft" id="factMore">Noch einer 🐾</button></div></div>
+<div id="fact" role="dialog" aria-live="polite"><div class="fimg none" id="factImg"><img id="factPic" alt=""><a id="factCred" target="_blank" rel="noopener"></a></div><div class="fh"><img src="img/tico-peek.svg?v=53" alt=""><span id="factCat">Wusstest du?</span><button id="factX" aria-label="Schließen">✕</button></div><p id="factTxt"></p><div class="shops" id="factShops" hidden></div><div class="fr"><small id="factN"></small><button class="btn soft" id="factMore">Noch einer 🐾</button></div></div>
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="52";
+window.APP_VERSION="53";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href),k="rt_upd_"+j.v,n=+(sessionStorage.getItem(k)||0);if(n>=4)return;sessionStorage.setItem(k,n+1);u.searchParams.set("v",j.v);u.searchParams.set("r",Date.now().toString(36));location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=52"></script>
+<script src="facts.js?v=53"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -759,7 +760,7 @@ function burst(x,y,n=10,set=BITS){
     document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}
 }
 document.addEventListener("click",e=>{if(e.target.closest("button,a,.day,#cat,input,textarea"))burst(e.clientX,e.clientY,6)});
-const CATSVG='<img src="img/tico-peek.svg?v=52" alt="">';
+const CATSVG='<img src="img/tico-peek.svg?v=53" alt="">';
 let tt;function toast(txt){const t=$("toast");t.innerHTML=CATSVG+"<span>"+esc(txt)+"</span>";t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3600);try{navigator.vibrate?.(80)}catch{}}
 function yay(txt,art){$("yayArt").innerHTML=art||CATSVG.replace("<svg",'<svg style="width:130px"');$("yayTxt").textContent=txt;$("yay").classList.add("on");
   const r=innerWidth/2,h=innerHeight/2;for(let i=0;i<3;i++)setTimeout(()=>burst(r,h,16),i*250)}
@@ -1202,7 +1203,7 @@ function stopTimer(){clearInterval(SP.timer);SP.timer=0}
 function tick(){const t=now2(),rel=t-SP.s;$("spProg").style.width=Math.max(0,Math.min(100,rel/20*100))+"%";$("spCur").textContent=fmtS(Math.max(SP.s,Math.min(SP.s+20,t)));markLyrics(t);
   if(rel>=20){pauseSong();$("spPlay").textContent="↺"}}
 function playing(){return SP.mode==="yt"?(SP.yt&&SP.ytReady&&SP.yt.getPlayerState&&SP.yt.getPlayerState()===1):!$("spAudio").paused}
-function playSong(){SP.userScroll=false;const t=now2();
+function playSong(){const t=now2();
   if(SP.mode==="yt"){if(!SP.ytReady)return;if(t<SP.s-.3||t>=SP.s+19.8)SP.yt.seekTo(SP.s,true);SP.yt.unMute&&SP.yt.unMute();SP.yt.playVideo()}
   else{const a=$("spAudio");if(a.currentTime>=20)a.currentTime=0;a.play().catch(()=>{})}
   $("spPlay").textContent="⏸";stopTimer();SP.timer=setInterval(tick,100)}
@@ -1227,11 +1228,11 @@ async function openSongUI(g,pick,from){SP.g=g;SP.pick=pick;SP.s=+g.s||0;SP.off=+
   else if(pick){$("spFrom").textContent="Suche das ganze Lied…";SP.cands=await ytFind(g);if(SP.g!==g)return;$("spFrom").textContent=SP.cands.length?"Wähle deine 20 Sekunden 🎧":"Nur Hörprobe verfügbar";SP.cands.length?useYtCand():toPreview()}
   else toPreview()}
 function openSong(n){const g=n.song;if(!g)return;openSongUI(g,false,(n.by===me?"Du hast es "+other():n.by+" hat es dir")+" empfohlen 💌")}
-function closeSong(){pauseSong();try{SP.yt&&SP.yt.destroy()}catch{}SP.yt=null;SP.ytReady=false;$("spYtBox").innerHTML='<div id="spYt"></div>';$("songPv").classList.remove("on","pick","yt");SP.g=null}
+function closeSong(){pauseSong();try{SP.yt&&SP.yt.destroy()}catch{}SP.yt=null;SP.ytReady=false;$("spYtBox").innerHTML='<div id="spYt"></div>';$("songPv").classList.remove("on","pick","yt");$("spFollow").classList.remove("on");SP.userScroll=false;SP.g=null}
 $("spPlay").onclick=()=>{playing()?pauseSong():playSong()};
 $("spX").onclick=closeSong;
 $("spRange").oninput=e=>{pauseSong();setStart(+e.target.value,true)};
-$("spLines").onclick=e=>{const p=e.target.closest("p[data-i]");if(!p||!SP.synced)return;const lt=SP.lines[+p.dataset.i].t+SP.off;SP.userScroll=false;
+$("spLines").onclick=e=>{const p=e.target.closest("p[data-i]");if(!p||!SP.synced)return;const lt=SP.lines[+p.dataset.i].t+SP.off;SP.userScroll=false;$("spFollow").classList.remove("on");
   if(SP.pick){pauseSong();setStart(lt-.4,true);playSong();return}
   // Beim Anhören: zur angetippten Zeile springen (innerhalb der gewählten 20 Sekunden)
   if(lt<SP.s-.5||lt>=SP.s+20){toast("Nur die gewählten 20 Sekunden 🎧");return}
@@ -1241,7 +1242,10 @@ $("spEarly").onclick=()=>{SP.off=Math.round((SP.off-.3)*10)/10;$("spOff").textCo
 $("spLate").onclick=()=>{SP.off=Math.round((SP.off+.3)*10)/10;$("spOff").textContent="Sync "+SP.off.toFixed(1).replace(".",",")+" s";markLyrics(now2())};
 $("spSend").onclick=async()=>{const g=Object.assign({},SP.g,{s:Math.round(SP.s*10)/10,off:SP.off,yt:SP.mode==="yt"&&SP.cands[SP.ci]?SP.cands[SP.ci].id:""});closeSong();stickBottom=true;
   await addNote({text:"🎵 "+g.t+" – "+g.a,song:g,by:me,created:Date.now()});yay("Lied an "+other()+" geschickt 🎵")};
-$("spLyr").addEventListener("touchstart",()=>{SP.userScroll=true;setTimeout(()=>SP.userScroll=false,4000)},{passive:true});
+// Selber scrollen: Auto-Scroll aus, bis man „Zur Stelle“ drückt oder eine Zeile antippt
+function userScrolled(){if(!SP.userScroll){SP.userScroll=true;$("spFollow").classList.add("on")}}
+["touchstart","wheel"].forEach(ev=>$("spLyr").addEventListener(ev,userScrolled,{passive:true}));
+$("spFollow").onclick=()=>{SP.userScroll=false;$("spFollow").classList.remove("on");markLyrics(now2())};
 $("notes").addEventListener("click",e=>{const b=e.target.closest("[data-song]");if(!b)return;const n=notes.find(x=>x.id===b.dataset.song);if(n)openSong(n)});
 async function sendNote(t){t=t.trim().slice(0,200);if(!t)return;stickBottom=true;if(!me)return $("whoBox").classList.add("on");$("noteIn").value="";await addNote({text:t,by:me,created:Date.now()})}
 function snapTile(n){const v=n.kind==="video",ic=v?"🎬":"📷",mine=n.by===me,sv=saved.find(g=>g.img===n.img);
@@ -1483,7 +1487,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=52"></script>
-<script src="game.js?v=52"></script>
+<script src="tico3d.js?v=53"></script>
+<script src="game.js?v=53"></script>
 </body>
 </html>

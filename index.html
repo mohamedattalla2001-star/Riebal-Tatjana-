@@ -288,6 +288,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 #visit .say{position:absolute;bottom:96%;left:50%;transform:translateX(-50%) scale(.8);background:var(--pri);color:var(--on);font:600 15px Fredoka,sans-serif;padding:6px 12px;border-radius:14px;white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
 #visit.on .say{opacity:1;transform:translateX(-50%) scale(1)}
+#visit.sl .say{left:82%}#visit.sr .say{left:18%}
 #visit.bye .wrap2{animation:vout .4s cubic-bezier(.5,-.4,.8,.6) forwards}
 @keyframes vout{to{opacity:0;transform:scale(.2) translateY(20px)}}
 /* Spiel */
@@ -538,12 +539,12 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="48";
+window.APP_VERSION="49";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href),k="rt_upd_"+j.v,n=+(sessionStorage.getItem(k)||0);if(n>=4)return;sessionStorage.setItem(k,n+1);u.searchParams.set("v",j.v);u.searchParams.set("r",Date.now().toString(36));location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=48"></script>
+<script src="facts.js?v=49"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -729,7 +730,7 @@ $("hello").onclick=()=>$("whoBox").classList.add("on");
 
 /* ---------- cat ---------- */
 let catT;
-function pet(e){const c=$("cat");const said="Wusstest du? 🐾";showFact();
+function pet(e){const c=$("cat");const said=meow();
   const b=$("bubble");b.textContent=said;b.classList.add("on");
   const r=c.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,12,["💕","😽","🐾","🤍","✨"]);
   c.animate([{transform:"rotate(0) scale(1)"},{transform:"rotate(-6deg) scale(1.06,.94)"},{transform:"rotate(6deg) scale(.96,1.05)"},{transform:"rotate(0) scale(1)"}],{duration:500});
@@ -1379,7 +1380,7 @@ const V={on:false,x:0,y:0,tx:0,ty:0,dir:1,until:0,caught:0,leaving:false,raf:0,p
 let vT=null;
 function vBounds(){return{w:innerWidth,h:innerHeight,top:90,bot:innerHeight-120}}
 // Tico bleibt am Bildschirmrand (links oder rechts) und läuft nur am Rand auf und ab
-function vStrip(){const b=vBounds();return V.side<0?[-48,4]:[b.w-124,b.w-72]}
+function vStrip(){const b=vBounds();return V.side<0?[-74,-50]:[b.w-70,b.w-46]}// nur halb sichtbar am Rand
 function vPick(){const b=vBounds(),[a,z]=vStrip();V.tx=a+Math.random()*(z-a);V.ty=b.top+Math.random()*Math.max(40,b.bot-b.top-120)}
 let lastTouch=Date.now();["pointerdown","touchstart","keydown","wheel"].forEach(ev=>addEventListener(ev,e=>{if(!(e.target&&e.target.closest&&e.target.closest("#visit")))lastTouch=Date.now()},{passive:true,capture:true}));
 function visit(){const v=$("visit"),idle=Date.now()-lastTouch;if(idle<4000&&!V.on){vT=setTimeout(visit,4000-idle+300);return}if(document.hidden||$("game").classList.contains("on")||document.querySelector(".sheet.on,.big.on")){vT=setTimeout(visit,15000);return}
@@ -1399,13 +1400,13 @@ function vStep(dt,now){const v=$("visit"),b=vBounds();
   // weiches Abbremsen kurz vor dem Ziel
   if(speed&&d>1){const sp=speed*Math.min(1,.35+d/90),k=Math.min(1,sp*dt/d);V.x+=dx*k;V.y+=dy*k;V.dir=-V.side}
   v.style.transform=`translate3d(${V.x}px,${V.y}px,0)`;v.querySelector("img").style.transform=`scaleX(${V.dir})`;
-  v.classList.toggle("moving",speed>0&&d>2);v.classList.toggle("fast",speed>100);
+  v.classList.toggle("sl",V.side<0);v.classList.toggle("sr",V.side>0);v.classList.toggle("moving",speed>0&&d>2);v.classList.toggle("fast",speed>100);
   if(V.leaving&&(V.x<-180||V.x>b.w+60)){V.on=false;v.hidden=true;v.className="";vT=setTimeout(visit,25000+Math.random()*35000)}}
 const vTrack=e=>{const p=e.touches?e.touches[0]:e;if(p){V.px=p.clientX;V.py=p.clientY}};
 addEventListener("pointermove",vTrack,{passive:true});addEventListener("touchmove",vTrack,{passive:true});
 addEventListener("pointerdown",e=>{if(!e.target.closest("#visit"))vTrack(e)},{passive:true});
 addEventListener("pointerup",()=>{setTimeout(()=>{V.px=V.py=-999},250)},{passive:true});
-$("visit").addEventListener("pointerdown",e=>{e.stopPropagation();if(!V.on||V.bye)return;const said="Psst… ein Fakt! 🐾";showFact();V.caught=performance.now()+5000;V.bye=true;
+$("visit").addEventListener("pointerdown",e=>{e.stopPropagation();if(!V.on||V.bye)return;const said=meow();V.caught=performance.now()+5000;V.bye=true;
   const v=$("visit");v.querySelector(".say").textContent=said;v.classList.add("on");const r=v.getBoundingClientRect();burst(r.left+r.width/2,r.top+30,14,["🤍","🐾","💕","✨"]);
   setTimeout(()=>v.classList.add("bye"),650);
   setTimeout(()=>{V.on=false;V.bye=false;cancelAnimationFrame(V.raf);v.hidden=true;v.className="";lastTouch=Date.now();clearTimeout(vT);vT=setTimeout(visit,25000+Math.random()*35000)},1050)});
@@ -1426,7 +1427,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=48"></script>
-<script src="game.js?v=48"></script>
+<script src="tico3d.js?v=49"></script>
+<script src="game.js?v=49"></script>
 </body>
 </html>

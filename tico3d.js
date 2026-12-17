@@ -5,14 +5,14 @@ window.makeTico3D=function(T,pose){
   const M=(c,o)=>new T.MeshToonMaterial(Object.assign({color:c,gradientMap:gm},o||{}));
   // Tiger-Muster als Textur
   function tabby(rings){const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
-    x.fillStyle="#6e6155";x.fillRect(0,0,256,256);
-    for(let i=0;i<14;i++){x.fillStyle=i%2?"#2f2721":"#4f443a";const y=i*19+((i*7)%9);x.beginPath();
+    x.fillStyle="#3a3843";x.fillRect(0,0,256,256);
+    for(let i=0;i<14;i++){x.fillStyle=i%2?"#24222b":"#4d4a58";const y=i*19+((i*7)%9);x.beginPath();
       for(let k=0;k<=256;k+=16){x.lineTo(k,y+Math.sin(k*.05+i)*5)}for(let k=256;k>=0;k-=16){x.lineTo(k,y+8+Math.sin(k*.06+i)*4)}x.fill()}
-    for(let i=0;i<400;i++){x.fillStyle=Math.random()<.5?"#a8987f55":"#2e261f44";x.fillRect(Math.random()*256,Math.random()*256,2,6)}
+    for(let i=0;i<400;i++){x.fillStyle=Math.random()<.5?"#8a87a055":"#1c1a2244";x.fillRect(Math.random()*256,Math.random()*256,2,6)}
     const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;if(rings){t.rotation=Math.PI/2;t.repeat.set(1,1)}return t}
   function ringTex(){const c=document.createElement("canvas");c.width=256;c.height=32;const x=c.getContext("2d");
-    for(let i=0;i<8;i++){x.fillStyle=i%2?"#2a221d":"#6e6152";x.fillRect(i*32,0,32,32)}
-    x.fillStyle="#1f1915";x.fillRect(224,0,32,32);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t}
+    for(let i=0;i<8;i++){x.fillStyle=i%2?"#26242d":"#5c5967";x.fillRect(i*32,0,32,32)}
+    x.fillStyle="#1d1b23";x.fillRect(224,0,32,32);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t}
   const WH=M(0xffffff),TAB=M(0xffffff,{map:tabby()}),PINK=M(0xffb6c6),NOSE=M(0xff9fb4),DARK=M(0x231a17),GREEN=M(0x6f8f3a);
   const S=(r,m,sx,sy,sz)=>{const o=new T.Mesh(new T.SphereGeometry(r,32,24),m);o.scale.set(sx||1,sy||1,sz||1);o.castShadow=true;return o};
   const g=new T.Group(),body=new T.Group(),head=new T.Group();g.add(body);

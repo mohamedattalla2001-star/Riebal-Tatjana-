@@ -8,15 +8,17 @@
 <meta name="theme-color" content="#111111">
 <title>Riebal &amp; Tatjana &lt;3</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png?v=52">
+<link rel="icon" href="icon.png?v=52">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#f3f2f0,#0c0c0c);--bg2:light-dark(#fafaf9,#151515);--card:light-dark(#ffffff,#1a1a1a);
-  --ink:light-dark(#111111,#f2f2f2);--soft:light-dark(#7a7a7a,#9b9b9b);--line:light-dark(#e6e4e1,#2a2a2a);
-  --pri:light-dark(#111111,#f2f2f2);--on:light-dark(#ffffff,#111111);--chip:light-dark(#efeeec,#232323);
+  /* Pastell-Thema: rosa & süß (dunkel = Pastell-Nacht) */
+  --bg:light-dark(#fff4f8,#1d1426);--bg2:light-dark(#fff9fb,#251a31);--card:light-dark(#ffffff,#2a1f37);
+  --ink:light-dark(#4a2f4f,#fbeaf3);--soft:light-dark(#a27f9d,#c4a6c0);--line:light-dark(#ffdce9,#3e2d4f);
+  --pri:light-dark(#ff6fa3,#ff8fb8);--on:#ffffff;--chip:light-dark(#ffe7f0,#3a2a4a);
+  --pri2:light-dark(#b58cff,#c7a6ff);--grad:linear-gradient(135deg,#ff8fb8,#c79bff);--shadow:0 10px 26px light-dark(#ff8fb82e,#00000055);
   --nose:#ff9fb4;--rose:var(--pri);--deep:var(--ink);--lilac:var(--pri);--rose2:var(--nose)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -35,9 +37,29 @@ header{display:flex;align-items:center;gap:10px;padding:4px 0 12px}
 /* cards */
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin:12px 0}
 .ttl{display:flex;align-items:center;gap:8px;font:600 17px Fredoka,Nunito,sans-serif;margin:0 0 6px}
-.hero{background:#111;color:#fff;border:0;position:relative;overflow:hidden;min-height:200px;padding:18px}
+.hero{background:#c79bff;color:#fff;border:0!important;position:relative;overflow:hidden;min-height:210px;padding:18px;box-shadow:0 14px 34px #ff6fa340!important}
+.hero>*:not(.scene){position:relative;z-index:2}.hero .cat{z-index:3}.hero h2,.hero p,.hero .count,.hero .clock{text-shadow:0 2px 12px #7a2f8a88}
+.scene{position:absolute!important;inset:0;overflow:hidden;pointer-events:none;z-index:0!important}
+.scene .sky{position:absolute;inset:-20%;background:linear-gradient(165deg,#9d7bff,#c79bff 30%,#ff9fc8 62%,#ffc4b8 85%,#ffe3c2);background-size:100% 160%;animation:skyMove 16s ease-in-out infinite alternate}
+@keyframes skyMove{to{background-position:0 100%;filter:hue-rotate(-18deg)}}
+.scene .moon{position:absolute;top:16px;left:58%;width:34px;height:34px;border-radius:50%;background:#fff6dc;box-shadow:0 0 22px 8px #fff3c870,0 0 60px 20px #ffb7d940;animation:float 6s ease-in-out infinite}
+.scene .st{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.2;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:1;transform:scale(1.6)}}
+.scene .cl{position:absolute;height:22px;border-radius:20px;background:#ffffff38;filter:blur(2px);animation:cloud linear infinite}
+.scene .cl::before,.scene .cl::after{content:"";position:absolute;border-radius:50%;background:inherit}.scene .cl::before{width:30px;height:30px;left:14px;top:-14px}.scene .cl::after{width:22px;height:22px;left:38px;top:-8px}
+@keyframes cloud{from{transform:translateX(-120px)}to{transform:translateX(520px)}}
+.scene .pt{position:absolute;top:-14px;width:11px;height:9px;background:linear-gradient(135deg,#ffe3ee,#ffa8c8);border-radius:70% 0 70% 0;opacity:.9;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(-24px,130px) rotate(200deg)}100%{transform:translate(10px,260px) rotate(420deg);opacity:0}}
+.scene .ht{position:absolute;bottom:-20px;font-size:14px;opacity:0;animation:rise ease-in infinite}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(-230px) scale(1.2);opacity:0}}
+.scene .hill{position:absolute;left:-5%;right:-5%;bottom:-2px;height:58px}
+.scene .paw{position:absolute;bottom:10px;font-size:12px;opacity:0;animation:pawStep 9s linear infinite}
+@keyframes pawStep{0%,100%{opacity:0}10%,60%{opacity:.55}}
+@keyframes float{50%{transform:translateY(-5px)}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.03)}}
+.hero .cat{animation:breathe 3.2s ease-in-out infinite}
 :root[data-theme=dark] .hero,.hero{--soft:#aaa}
-@media (prefers-color-scheme:dark){.hero{background:#f2f2f2;color:#111}}
+
 .hero .clock{font:600 14px Fredoka,sans-serif;opacity:.7}
 .hero h2{margin:6px 0 0;font-weight:600;font-size:24px;line-height:1.15;max-width:60%}
 .hero p{margin:6px 0 0;font-weight:700;max-width:58%;opacity:.85;font-size:14px}
@@ -201,9 +223,8 @@ h3 .pill{margin-left:auto}
 .gallery button{border:1px solid var(--line);background:var(--bg2);border-radius:20px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 14px Fredoka,sans-serif;position:relative}
 .gallery img{width:100%;aspect-ratio:1;object-fit:contain;transition:transform .2s;filter:drop-shadow(0 4px 8px #0003)}
 .gallery button:active img{transform:scale(.92) rotate(-4deg)}
-.gcard{background:#111;color:#fff;border:0;display:flex;gap:12px;align-items:center}
-.gcard img{width:96px;flex:none;filter:drop-shadow(0 4px 10px #0008)}.gcard .btn{background:#fff;color:#111;margin-top:8px}
-@media (prefers-color-scheme:dark){.gcard{background:#f2f2f2;color:#111}.gcard .btn{background:#111;color:#fff}}
+.gcard{background:linear-gradient(140deg,#2b2260,#5a3a9e 55%,#ff8fb8);color:#fff;border:0!important;display:flex;gap:12px;align-items:center;box-shadow:0 14px 30px #5a3a9e44!important}
+.gcard img{width:96px;flex:none;filter:drop-shadow(0 6px 12px #0006)}.gcard .btn{background:#fff;color:#5a3a9e;margin-top:8px;box-shadow:0 8px 18px #0003}
 /* nav */
 nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:540px;margin:0 auto;display:flex;justify-content:space-between;gap:2px;padding:6px;background:light-dark(#111111f2,#f2f2f2f2);backdrop-filter:blur(14px);border-radius:24px;z-index:20;box-shadow:0 10px 30px #0003}
 nav button{flex:1;border:0;background:none;border-radius:18px;padding:6px 0;font-weight:800;font-size:11px;color:light-dark(#9a9a9a,#777);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;min-height:52px}
@@ -316,6 +337,30 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 .gpanel b{font:600 24px Fredoka,sans-serif}.gpanel p{margin:6px 0 12px;font-weight:700;font-size:14px}
 .gmsg{color:var(--soft)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Pastell-Feinschliff: Karten, Buttons, Navigation ===== */
+body{background:radial-gradient(60% 40% at 0% 0%,light-dark(#ffe1ee,#3a2048) 0%,transparent 70%),radial-gradient(60% 40% at 100% 20%,light-dark(#efe4ff,#2a1f4a) 0%,transparent 70%),radial-gradient(70% 50% at 50% 100%,light-dark(#ffeef5,#24182e) 0%,transparent 70%),var(--bg);background-attachment:fixed}
+.card{border:1.5px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}
+.names h1{background:linear-gradient(90deg,#ff6fa3,#b58cff);-webkit-background-clip:text;background-clip:text;color:transparent}.names h1 i{color:#ff9fc2;-webkit-text-fill-color:#ff9fc2}
+.iconbtn{border-radius:16px;box-shadow:var(--shadow);border:1.5px solid var(--line)}
+.btn{background:var(--grad);color:#fff;border-radius:999px;box-shadow:0 8px 18px #ff6fa340;font-weight:900;letter-spacing:.01em}
+.btn.soft{background:var(--chip);color:var(--ink);box-shadow:none}.btn.lilac{background:linear-gradient(135deg,#b58cff,#8fb8ff)}
+.pill{border:1.5px solid var(--line);background:var(--card)}.pill.on{background:var(--grad);border-color:transparent;color:#fff}
+.qa{border:1.5px solid var(--line);border-radius:24px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .15s}
+.qa:active{transform:scale(.97)}.qa span{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--chip);font-size:22px}
+.qa.dark{background:var(--grad);color:#fff;box-shadow:0 10px 24px #ff6fa344}.qa.dark span{background:#ffffff40}
+.qa::after{content:"";position:absolute;right:-18px;bottom:-18px;width:70px;height:70px;border-radius:50%;background:#ff8fb81a}
+.msg{border-radius:20px}.msg.mine{background:var(--grad);color:#fff}.msg.their{background:var(--card);border:1.5px solid var(--line)}
+nav{background:light-dark(#ffffffe8,#2a1f37ee)!important;border:1.5px solid var(--line)!important;box-shadow:0 12px 30px light-dark(#ff6fa333,#0008)}
+nav button{color:light-dark(#c3a1bb,#9b829a)!important}nav button.on{color:#fff!important;background:var(--grad)!important;box-shadow:0 6px 14px #ff6fa355}
+input,textarea,select{accent-color:#ff6fa3}
+.empty img{filter:drop-shadow(0 6px 10px #ff6fa333)}
+.kw button{border:1.5px solid var(--line);box-shadow:var(--shadow);border-radius:24px}.kw button i{background:var(--chip)}.kw button.hot{border:2px solid #ff9fc2}
+.place{border:1.5px solid var(--line);box-shadow:var(--shadow)}
+.shop .shopbar,.songsearch{border-color:#ff9fc2}.shop .pill.on{background:var(--grad);color:#fff}
+.daysep{background:var(--chip);color:var(--soft)}
+#fact{border:1.5px solid var(--line);box-shadow:0 18px 44px #ff6fa333}
+.toast{border:1.5px solid var(--line)}
 </style>
 
 </head>
@@ -329,12 +374,14 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
   <!-- START -->
   <section class="page on" id="p-home">
     <div class="card hero">
+      <div class="scene" id="scene" aria-hidden="true"><div class="sky"></div><div class="moon"></div>
+        <svg class="hill" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 40Q60 10 130 30T260 26T400 22V60H0Z" fill="#ff7fb0" opacity=".45"/><path d="M0 50Q90 30 180 44T400 40V60H0Z" fill="#e0609a" opacity=".55"/></svg></div>
       <div class="clock"><span id="time">--:--</span> · <span id="dateTxt"></span></div>
       <h2 id="heroTitle">Nächstes Date</h2>
       <p id="heroPlace">Noch nichts geplant – schlag was Süßes vor!</p>
       <div class="count" id="heroCount"></div>
       <div class="bubble" id="bubble"></div>
-      <img class="cat" id="cat" src="img/tico-wave.svg" alt="Tico – antippen zum Miauen" role="button" tabindex="0">
+      <img class="cat" id="cat" src="img/tico-wave.svg?v=52" alt="Tico – antippen zum Miauen" role="button" tabindex="0">
     </div>
 
     <div class="quick">
@@ -410,7 +457,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
   <!-- TICO -->
   <section class="page" id="p-tico">
     <div class="card gcard">
-      <img src="img/tico-paws.svg" alt="">
+      <img src="img/tico-paws.svg?v=52" alt="">
       <div><div class="ttl" style="margin:0">Rettet Tico! 🩹</div>
         <div style="font-size:14px;font-weight:700;opacity:.8">Tico ist verletzt – verjagt zu zweit die frechen Ratten. Jetzt in 3D!</div>
         <button class="btn" id="gOpen">Spielen 🐾</button></div>
@@ -472,7 +519,7 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <!-- geheimer Code -->
 <div class="big" id="codeBox"><div class="box">
-  <img src="img/tico-peek.svg" alt="">
+  <img src="img/tico-peek.svg?v=52" alt="">
   <p>Euer geheimer Liebescode</p>
   <div style="font-size:14px;font-weight:700;color:var(--soft);margin:-8px 0 12px">Ihr müsst beide genau dieselben 3 Ziffern eingeben. Eure bisherigen Dates kommen automatisch mit.</div>
   <input id="codeIn" inputmode="numeric" maxlength="3" autocomplete="off" autocapitalize="off" placeholder="z.B. 427" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg2);font-size:16px;text-align:center">
@@ -482,13 +529,13 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <!-- wer bin ich -->
 <div class="big" id="whoBox"><div class="box">
-  <img src="img/tico-sit.svg" alt="">
+  <img src="img/tico-sit.svg?v=52" alt="">
   <p>Wer bist du, Schatz?</p>
   <div class="who"><button data-me="Riebal">Riebal</button><button data-me="Tatjana">Tatjana</button></div>
 </div></div>
 
 <div class="big" id="yay"><div class="box"><div id="yayArt"></div><p id="yayTxt"></p><button class="btn" id="yayOk">Aww 💕</button></div></div>
-<div id="visit" hidden><div class="say"></div><div class="wrap2"><img src="img/tico-sit.svg" alt="Tico"></div></div>
+<div id="visit" hidden><div class="say"></div><div class="wrap2"><img src="img/tico-sit.svg?v=52" alt="Tico"></div></div>
 <div id="game">
   <canvas id="gCanvas"></canvas><div id="gSafe"></div>
   <div id="gSkills"><button data-sk="0"><i>🌀</i><small>Wirbel</small></button><button data-sk="1"><i>⚡</i><small>Sprint</small></button><button data-sk="2"><i>💚</i><small>Heilen</small></button></div>
@@ -535,16 +582,16 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div id="fact" role="dialog" aria-live="polite"><div class="fimg none" id="factImg"><img id="factPic" alt=""><a id="factCred" target="_blank" rel="noopener"></a></div><div class="fh"><img src="img/tico-peek.svg" alt=""><span id="factCat">Wusstest du?</span><button id="factX" aria-label="Schließen">✕</button></div><p id="factTxt"></p><div class="shops" id="factShops" hidden></div><div class="fr"><small id="factN"></small><button class="btn soft" id="factMore">Noch einer 🐾</button></div></div>
+<div id="fact" role="dialog" aria-live="polite"><div class="fimg none" id="factImg"><img id="factPic" alt=""><a id="factCred" target="_blank" rel="noopener"></a></div><div class="fh"><img src="img/tico-peek.svg?v=52" alt=""><span id="factCat">Wusstest du?</span><button id="factX" aria-label="Schließen">✕</button></div><p id="factTxt"></p><div class="shops" id="factShops" hidden></div><div class="fr"><small id="factN"></small><button class="btn soft" id="factMore">Noch einer 🐾</button></div></div>
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="50";
+window.APP_VERSION="52";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href),k="rt_upd_"+j.v,n=+(sessionStorage.getItem(k)||0);if(n>=4)return;sessionStorage.setItem(k,n+1);u.searchParams.set("v",j.v);u.searchParams.set("r",Date.now().toString(36));location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=50"></script>
+<script src="facts.js?v=52"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -712,7 +759,7 @@ function burst(x,y,n=10,set=BITS){
     document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}
 }
 document.addEventListener("click",e=>{if(e.target.closest("button,a,.day,#cat,input,textarea"))burst(e.clientX,e.clientY,6)});
-const CATSVG='<img src="img/tico-peek.svg" alt="">';
+const CATSVG='<img src="img/tico-peek.svg?v=52" alt="">';
 let tt;function toast(txt){const t=$("toast");t.innerHTML=CATSVG+"<span>"+esc(txt)+"</span>";t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3600);try{navigator.vibrate?.(80)}catch{}}
 function yay(txt,art){$("yayArt").innerHTML=art||CATSVG.replace("<svg",'<svg style="width:130px"');$("yayTxt").textContent=txt;$("yay").classList.add("on");
   const r=innerWidth/2,h=innerHeight/2;for(let i=0;i<3;i++)setTimeout(()=>burst(r,h,16),i*250)}
@@ -728,6 +775,14 @@ function setMe(n){me=n;store.set("rt_me",n);$("whoBox").classList.remove("on");r
 document.querySelectorAll("[data-me]").forEach(b=>b.onclick=()=>setMe(b.dataset.me));
 $("hello").onclick=()=>$("whoBox").classList.add("on");
 
+/* ---------- animierte Szene hinter dem großen Tico ---------- */
+(function(){const sc=$("scene");if(!sc)return;let h="";const R=Math.random;
+  for(let i=0;i<22;i++)h+=`<i class="st" style="left:${(R()*100).toFixed(1)}%;top:${(R()*55).toFixed(1)}%;animation-delay:${(R()*3).toFixed(2)}s"></i>`;
+  for(let i=0;i<3;i++)h+=`<i class="cl" style="top:${14+i*26}px;width:${60+i*14}px;animation-duration:${38+i*14}s;animation-delay:-${i*13}s"></i>`;
+  for(let i=0;i<12;i++)h+=`<i class="pt" style="left:${(R()*100).toFixed(1)}%;animation-duration:${(6+R()*5).toFixed(1)}s;animation-delay:-${(R()*10).toFixed(1)}s"></i>`;
+  for(let i=0;i<6;i++)h+=`<i class="ht" style="left:${(5+R()*55).toFixed(1)}%;animation-duration:${(5+R()*4).toFixed(1)}s;animation-delay:-${(R()*8).toFixed(1)}s">${["💗","💕","🤍","✨"][i%4]}</i>`;
+  for(let i=0;i<6;i++)h+=`<i class="paw" style="left:${6+i*9}%;bottom:${8+(i%2)*6}px;animation-delay:${(i*.45).toFixed(2)}s">🐾</i>`;
+  sc.insertAdjacentHTML("beforeend",h)})();
 /* ---------- cat ---------- */
 let catT;
 function pet(e){const c=$("cat");const said=meow();
@@ -1428,7 +1483,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=50"></script>
-<script src="game.js?v=50"></script>
+<script src="tico3d.js?v=52"></script>
+<script src="game.js?v=52"></script>
 </body>
 </html>

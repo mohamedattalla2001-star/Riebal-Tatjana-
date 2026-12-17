@@ -482,12 +482,12 @@ label{display:block;font-weight:900;font-size:14px;margin:10px 0 4px}
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="41";
+window.APP_VERSION="42";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href);if(u.searchParams.get("v")===String(j.v))return;u.searchParams.set("v",j.v);location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=41"></script>
+<script src="facts.js?v=42"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -1232,10 +1232,12 @@ const SAYS=["Meowii!","Fang mich! 😼","Meow? 👀","Hihi 🐾","Prrrr…"];
 const V={on:false,x:0,y:0,tx:0,ty:0,dir:1,until:0,caught:0,leaving:false,raf:0,px:-999,py:-999,said:0};
 let vT=null;
 function vBounds(){return{w:innerWidth,h:innerHeight,top:90,bot:innerHeight-120}}
-function vPick(){const b=vBounds();V.tx=20+Math.random()*(b.w-160);V.ty=b.top+Math.random()*Math.max(40,b.bot-b.top-120)}
+// Tico bleibt am Bildschirmrand (links oder rechts) und läuft nur am Rand auf und ab
+function vStrip(){const b=vBounds();return V.side<0?[-48,4]:[b.w-124,b.w-72]}
+function vPick(){const b=vBounds(),[a,z]=vStrip();V.tx=a+Math.random()*(z-a);V.ty=b.top+Math.random()*Math.max(40,b.bot-b.top-120)}
 let lastTouch=Date.now();["pointerdown","touchstart","keydown","wheel"].forEach(ev=>addEventListener(ev,e=>{if(!(e.target&&e.target.closest&&e.target.closest("#visit")))lastTouch=Date.now()},{passive:true,capture:true}));
 function visit(){const v=$("visit"),idle=Date.now()-lastTouch;if(idle<4000&&!V.on){vT=setTimeout(visit,4000-idle+300);return}if(document.hidden||$("game").classList.contains("on")||document.querySelector(".sheet.on,.big.on")){vT=setTimeout(visit,15000);return}
-  const b=vBounds(),fromLeft=Math.random()<.5;V.on=true;V.leaving=false;V.caught=0;V.x=fromLeft?-130:b.w+10;V.y=b.top+60+Math.random()*Math.max(40,b.bot-b.top-200);V.dir=fromLeft?1:-1;
+  const b=vBounds(),fromLeft=Math.random()<.5;V.on=true;V.leaving=false;V.caught=0;V.x=fromLeft?-130:b.w+10;V.y=b.top+60+Math.random()*Math.max(40,b.bot-b.top-200);V.dir=fromLeft?1:-1;V.side=fromLeft?-1:1;
   vPick();V.until=performance.now()+14000;v.querySelector("img").src="img/tico-"+(Math.random()<.5?"sit":"paws")+".svg";
   v.hidden=false;v.className="";void v.offsetWidth;v.querySelector(".say").textContent=SAYS[Math.random()*SAYS.length|0];setTimeout(()=>V.on&&v.classList.add("on"),700);
   cancelAnimationFrame(V.raf);let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;vStep(dt,now);if(V.on)V.raf=requestAnimationFrame(loop)};V.raf=requestAnimationFrame(loop)}
@@ -1244,12 +1246,12 @@ function vStep(dt,now){const v=$("visit"),b=vBounds();
   const cx=V.x+60,cy=V.y+60,dpx=cx-V.px,dpy=cy-V.py,dp=Math.hypot(dpx,dpy);
   let speed=70;
   if(V.caught>now)speed=0;
-  else if(dp<130&&!V.leaving){speed=165;const k=1/(dp||1);V.tx=Math.max(10,Math.min(b.w-130,V.x+dpx*k*120));V.ty=Math.max(b.top,Math.min(b.bot-110,V.y+dpy*k*120));
+  else if(dp<130&&!V.leaving){speed=165;const k=1/(dp||1),[sa,sz]=vStrip();V.tx=Math.max(sa,Math.min(sz,V.x+dpx*k*40));V.ty=Math.max(b.top,Math.min(b.bot-110,V.y+(dpy>=0?1:-1)*Math.max(.5,Math.abs(dpy*k))*140));
     if(now-V.said>1500){V.said=now;v.querySelector(".say").textContent=["Nö! 😹","Fang mich!","Hihi 🐾","Zu langsam! 😼"][Math.random()*4|0];v.classList.add("on")}}
   const dx=V.tx-V.x,dy=V.ty-V.y,d=Math.hypot(dx,dy);
   if(d<6&&!V.leaving)vPick();
   // weiches Abbremsen kurz vor dem Ziel
-  if(speed&&d>1){const sp=speed*Math.min(1,.35+d/90),k=Math.min(1,sp*dt/d);V.x+=dx*k;V.y+=dy*k;if(Math.abs(dx)>2)V.dir=dx>0?1:-1}
+  if(speed&&d>1){const sp=speed*Math.min(1,.35+d/90),k=Math.min(1,sp*dt/d);V.x+=dx*k;V.y+=dy*k;V.dir=-V.side}
   v.style.transform=`translate3d(${V.x}px,${V.y}px,0)`;v.querySelector("img").style.transform=`scaleX(${V.dir})`;
   v.classList.toggle("moving",speed>0&&d>2);v.classList.toggle("fast",speed>100);
   if(V.leaving&&(V.x<-180||V.x>b.w+60)){V.on=false;v.hidden=true;v.className="";vT=setTimeout(visit,25000+Math.random()*35000)}}
@@ -1278,7 +1280,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=41"></script>
-<script src="game.js?v=41"></script>
+<script src="tico3d.js?v=42"></script>
+<script src="game.js?v=42"></script>
 </body>
 </html>

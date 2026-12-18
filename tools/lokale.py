@@ -38,7 +38,11 @@ for el in data["elements"]:
     if k in seen: continue
     seen.add(k)
     cu = (t.get("cuisine") or "").replace("_", " ").replace(";", ", ")[:40]
-    out.append([n[:70], c, plz, st[:60], round(lat, 5), round(lon, 5), cu])
+    oh = (t.get("opening_hours") or "")[:120]
+    web = (t.get("website") or t.get("contact:website") or t.get("url") or "")[:120]
+    tel = (t.get("phone") or t.get("contact:phone") or "")[:30]
+    rs = (t.get("reservation") or "")[:12]
+    out.append([n[:70], c, plz, st[:60], round(lat, 5), round(lon, 5), cu, oh, web, tel, rs])
 out.sort(key=lambda x: x[0].lower())
 json.dump({"t": int(time.time()), "n": len(out), "p": out}, open("data/wien-lokale.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("Lokale:", len(out))

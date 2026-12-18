@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#111111">
 <title>Riebal &amp; Tatjana &lt;3</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon.png?v=77">
-<link rel="icon" href="icon.png?v=77">
+<link rel="apple-touch-icon" href="icon.png?v=78">
+<link rel="icon" href="icon.png?v=78">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -478,6 +478,12 @@ input,textarea,select{accent-color:#ff6fa3}
 .msg.snapm .rcpt,.msg.songm .rcpt{display:block;text-align:right;margin-top:3px}
 .rstat{align-self:flex-end;text-align:right;font-size:11px;font-weight:700;opacity:.6;margin:-4px 6px 8px}
 #lkSheet select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);font:inherit;font-weight:700;color:inherit}
+.vopts{display:none;justify-content:center;gap:10px;margin-bottom:10px}#cam.vid.shot .vopts,#cam.vid .vopts{display:flex}
+.vopts button{border:0;border-radius:999px;padding:9px 14px;font:800 14px Fredoka,system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.vopts button.off{background:rgba(255,255,255,.85);color:#222}
+#pvMute{position:absolute;left:10px;top:10px;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff;font:800 12px system-ui;z-index:3}
+.s.oh{font-size:12px;margin-top:2px}.ohok{color:#1f9d55}.ohno{color:#e0245e}
+.resv{margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--chip);font-size:13px;font-weight:700}.resv small{display:block;font-weight:600;opacity:.75;margin:2px 0 6px}.resv .acts{margin-top:4px}
+.resv.ok{background:rgba(31,157,85,.12);color:#1f7a45}.resv.warn{background:rgba(224,36,94,.12);color:#b81c4c}.resv .pill{margin:4px 4px 0 0}
 </style>
 
 </head>
@@ -498,7 +504,7 @@ input,textarea,select{accent-color:#ff6fa3}
       <p id="heroPlace">Noch nichts geplant – schlag was Süßes vor!</p>
       <div class="count" id="heroCount"></div>
       <div class="bubble" id="bubble"></div>
-      <img class="cat" id="cat" src="img/tico-wave.svg?v=77" alt="Tico – antippen zum Miauen" role="button" tabindex="0">
+      <img class="cat" id="cat" src="img/tico-wave.svg?v=78" alt="Tico – antippen zum Miauen" role="button" tabindex="0">
     </div>
 
     <div class="quick">
@@ -575,7 +581,7 @@ input,textarea,select{accent-color:#ff6fa3}
   <!-- TICO -->
   <section class="page" id="p-tico">
     <div class="card gcard">
-      <img src="img/tico-paws.svg?v=77" alt="">
+      <img src="img/tico-paws.svg?v=78" alt="">
       <div><div class="ttl" style="margin:0">Rettet Tico! 🩹</div>
         <div style="font-size:14px;font-weight:700;opacity:.8">Tico ist verletzt – verjagt zu zweit die frechen Ratten. Jetzt in 3D!</div>
         <button class="btn" id="gOpen">Spielen 🐾</button></div>
@@ -637,7 +643,7 @@ input,textarea,select{accent-color:#ff6fa3}
 
 <!-- geheimer Code -->
 <div class="big" id="codeBox"><div class="box">
-  <img src="img/tico-peek.svg?v=77" alt="">
+  <img src="img/tico-peek.svg?v=78" alt="">
   <p>Euer geheimer Liebescode</p>
   <div style="font-size:14px;font-weight:700;color:var(--soft);margin:-8px 0 12px">Ihr müsst beide genau dieselben 3 Ziffern eingeben. Eure bisherigen Dates kommen automatisch mit.</div>
   <input id="codeIn" inputmode="numeric" maxlength="3" autocomplete="off" autocapitalize="off" placeholder="z.B. 427" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg2);font-size:16px;text-align:center">
@@ -647,13 +653,13 @@ input,textarea,select{accent-color:#ff6fa3}
 
 <!-- wer bin ich -->
 <div class="big" id="whoBox"><div class="box">
-  <img src="img/tico-sit.svg?v=77" alt="">
+  <img src="img/tico-sit.svg?v=78" alt="">
   <p>Wer bist du, Schatz?</p>
   <div class="who"><button data-me="Riebal">Riebal</button><button data-me="Tatjana">Tatjana</button></div>
 </div></div>
 
 <div class="big" id="yay"><div class="box"><div id="yayArt"></div><p id="yayTxt"></p><button class="btn" id="yayOk">Aww 💕</button></div></div>
-<div id="visit" hidden><div class="say"></div><div class="wrap2"><img src="img/tico-sit.svg?v=77" alt="Tico"></div></div>
+<div id="visit" hidden><div class="say"></div><div class="wrap2"><img src="img/tico-sit.svg?v=78" alt="Tico"></div></div>
 <div id="game">
   <canvas id="gCanvas"></canvas><div id="gSafe"></div><div id="gSafeR"></div>
   <div id="gJoy"><b></b><i></i></div><div id="gHot"><button class="hact" id="gMine" aria-label="Abbauen">⛏<small>Abbauen</small></button><button data-b="w"><b>🪵</b><small></small></button><button data-b="s"><b>🪨</b><small></small></button><button data-b="b"><b>🧱</b><small></small></button><button data-b="l"><b>🏮</b><small></small></button><button data-b="t"><b>🗼</b><small></small></button><button data-b="e"><b>🛏️</b><small></small></button><button class="hact eat" id="gEat" aria-label="Essen">🫐<small>0🫐</small></button><button class="hact cr" id="gCraftB" aria-label="Werkbank">🛠️<small>Werkbank</small></button><button class="hact put" id="gPut" aria-label="Setzen">＋<small>Setzen</small></button></div><div id="gCraft"><div class="crh"><b>🛠️ Werkbank</b><button id="gCraftX">✕</button></div><div id="gCraftL"></div></div><div id="gSkills"><div class="nm" id="gSkName"></div><div class="cx" id="gSkCx">✕</div><button class="sk" data-sk="0"></button><button class="sk" data-sk="1"></button><button class="sk" data-sk="2"></button><button class="sk ult" data-sk="3"></button><button class="mv jmp" id="gJump" aria-label="Springen"><svg viewBox="0 0 24 24"><path d="M12 20V6M6 11l6-6 6 6"/></svg></button><button class="mv dsh" id="gDash" aria-label="Rolle"></button></div>
@@ -675,7 +681,7 @@ input,textarea,select{accent-color:#ff6fa3}
     <p id="gMsg" class="gmsg" style="margin:10px 0 0"></p></div>
   <div class="gpanel" id="gEnd"><b id="gEndT"></b><p id="gEndS"></p><div style="display:flex;gap:8px;justify-content:center"><button class="btn" id="gAgain">Nochmal 🐾</button><button class="btn soft" id="gBack">Zurück</button></div></div>
 </div>
-<div id="pv"><img id="pvImg" alt="Snap" hidden><div id="pvBox" hidden><video id="pvVid" playsinline loop></video><img id="pvOv" alt=""></div><div class="pvload">🐾</div><div class="pvbar"><button class="btn" id="pvStar">⭐ In Galerie</button><button class="btn soft" id="pvUnstar" hidden>✖️ Aus Galerie</button><button class="btn" id="pvSave">⬇️ Aufs iPhone</button><button class="btn soft" id="pvClose">Schließen</button></div></div>
+<div id="pv"><img id="pvImg" alt="Snap" hidden><div id="pvBox" hidden><video id="pvVid" playsinline loop></video><img id="pvOv" alt=""><span id="pvMute" hidden>🔇 ohne Ton</span></div><div class="pvload">🐾</div><div class="pvbar"><button class="btn" id="pvStar">⭐ In Galerie</button><button class="btn soft" id="pvUnstar" hidden>✖️ Aus Galerie</button><button class="btn" id="pvSave">⬇️ Aufs iPhone</button><button class="btn soft" id="pvClose">Schließen</button></div></div>
 <div class="sheet" id="songSheet"><div class="panel songpanel"><h2>🎵 Lied empfehlen</h2>
   <form class="songsearch" id="songForm"><span>🔍</span><input id="songQ" type="search" enterkeyhint="search" placeholder="Song oder Künstler suchen…" autocomplete="off"></form>
   <div id="songRes" class="songres"><p class="songhint">Such ein Lied – jedes Lied, das es online gibt. Dein Schatz hört dann 20 Sekunden davon mit Songtext.</p></div>
@@ -723,20 +729,21 @@ input,textarea,select{accent-color:#ff6fa3}
   <div class="cambot">
     <div class="camf" id="camF"></div>
     <div class="camrow live"><button class="camside" id="camLib" aria-label="Mediathek">🖼️</button><button id="camGo" aria-label="Foto machen"></button><span class="camside" style="visibility:hidden"></span></div>
+    <div class="vopts"><button id="camSnd" aria-label="Ton an/aus">🔊 Mit Ton</button><button id="camLoop" aria-label="Wiederholen">🔁 Loop an</button></div>
     <div class="camrow after"><button class="btn soft" id="camRetake">↺ Nochmal</button><button class="btn" id="camSend">Senden ➤</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<div id="fact" role="dialog" aria-live="polite"><div class="fimg none" id="factImg"><img id="factPic" alt=""><a id="factCred" target="_blank" rel="noopener"></a></div><div class="fh"><img src="img/tico-peek.svg?v=77" alt=""><span id="factCat">Wusstest du?</span><button id="factX" aria-label="Schließen">✕</button></div><p id="factTxt"></p><div class="shops" id="factShops" hidden></div><div class="fr"><small id="factN"></small><button class="btn soft" id="factMore">Noch einer 🐾</button></div></div>
+<div id="fact" role="dialog" aria-live="polite"><div class="fimg none" id="factImg"><img id="factPic" alt=""><a id="factCred" target="_blank" rel="noopener"></a></div><div class="fh"><img src="img/tico-peek.svg?v=78" alt=""><span id="factCat">Wusstest du?</span><button id="factX" aria-label="Schließen">✕</button></div><p id="factTxt"></p><div class="shops" id="factShops" hidden></div><div class="fr"><small id="factN"></small><button class="btn soft" id="factMore">Noch einer 🐾</button></div></div>
 
 <script>
 /* Auto-Update: prüft version.json ohne Zwischenspeicher und lädt sofort die neue Version */
-window.APP_VERSION="77";
+window.APP_VERSION="78";
 (function(){function check(){fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{
   if(j&&j.v&&String(j.v)!==window.APP_VERSION){const u=new URL(location.href),k="rt_upd_"+j.v,n=+(sessionStorage.getItem(k)||0);if(n>=4)return;sessionStorage.setItem(k,n+1);u.searchParams.set("v",j.v);u.searchParams.set("r",Date.now().toString(36));location.replace(u.toString())}}).catch(()=>{})}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setInterval(check,60000)})();
 </script>
-<script src="facts.js?v=77"></script>
+<script src="facts.js?v=78"></script>
 <script src="config.js"></script>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
@@ -888,7 +895,7 @@ const parse=(s,t)=>{const[a,b,c]=s.split("-").map(Number);const[h,m]=(t||"00:00"
 const gmaps=n=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(/wien/i.test(n)?n:n+" Wien");
 // ---- Alle Lokale in Wien (aus OpenStreetMap, monatlich aktualisiert) ----
 const ICON2={Restaurant:"🍽️",Imbiss:"🥙",Club:"🪩",Bad:"🏊",Anderes:"📍"};let ALL=null,allP=null,USERLK=[];
-function loadAll(){if(ALL)return Promise.resolve(ALL);if(allP)return allP;allP=fetch("data/wien-lokale.json?v="+window.APP_VERSION).then(r=>r.ok?r.json():{p:[]}).then(j=>{ALL=(j.p||[]).map(a=>({n:a[0],c:a[1],plz:a[2],st:a[3],lat:a[4],lon:a[5],cu:a[6],k:(a[0]+" "+a[3]+" "+a[2]+" "+a[6]+" "+a[1]).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}));ALL.unshift(...EXTRA.map(a=>({n:a[0],c:a[1],plz:a[2],st:a[3],lat:a[4],lon:a[5],cu:a[6],k:(a[0]+" "+a[3]+" "+a[2]+" "+a[6]+" "+a[1]+" "+(a[7]||"")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),al:(a[7]||"")})));
+function loadAll(){if(ALL)return Promise.resolve(ALL);if(allP)return allP;allP=fetch("data/wien-lokale.json?v="+window.APP_VERSION).then(r=>r.ok?r.json():{p:[]}).then(j=>{ALL=(j.p||[]).map(a=>({n:a[0],c:a[1],plz:a[2],st:a[3],lat:a[4],lon:a[5],cu:a[6],oh:a[7]||"",web:a[8]||"",tel:a[9]||"",rs:a[10]||"",k:(a[0]+" "+a[3]+" "+a[2]+" "+a[6]+" "+a[1]).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}));ALL.unshift(...EXTRA.map(a=>({n:a[0],c:a[1],plz:a[2],st:a[3],lat:a[4],lon:a[5],cu:a[6],k:(a[0]+" "+a[3]+" "+a[2]+" "+a[6]+" "+a[1]+" "+(a[7]||"")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),al:(a[7]||"")})));
   for(const x of ALL)if(/house/.test(norm(x.n))&&!x.al){x.k+=" hause haus";x.al="hause haus"}return ALL}).catch(()=>{ALL=[];return ALL});return allP}
 // Lokale, die in OpenStreetMap fehlen (von euch gewünscht)
 const EXTRA=[["Das House – Katzencafé","Café","1060","Gumpendorfer Straße 51",48.19745,16.35538,"Katzen, Kaffee, Cocktails, vegan, Frühstück","hause haus katzencafe katzen cat cafe dashouse"]];
@@ -917,7 +924,7 @@ function burst(x,y,n=10,set=BITS){
     document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}
 }
 document.addEventListener("click",e=>{if(e.target.closest("button,a,.day,#cat,input,textarea"))burst(e.clientX,e.clientY,6)});
-const CATSVG='<img src="img/tico-peek.svg?v=77" alt="">';
+const CATSVG='<img src="img/tico-peek.svg?v=78" alt="">';
 let tt;function toast(txt){const t=$("toast");t.innerHTML=CATSVG+"<span>"+esc(txt)+"</span>";t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3600);try{navigator.vibrate?.(80)}catch{}}
 function yay(txt,art){$("yayArt").innerHTML=art||CATSVG.replace("<svg",'<svg style="width:130px"');$("yayTxt").textContent=txt;$("yay").classList.add("on");
   const r=innerWidth/2,h=innerHeight/2;for(let i=0;i<3;i++)setTimeout(()=>burst(r,h,16),i*250)}
@@ -962,10 +969,10 @@ function dateHTML(d){
   const canAnswer=d.by!==me&&d.status!=="ja";
   return `<div class="date${isNew?" new":""}">
     <div class="when"><small>${dt.toLocaleDateString("de-AT",{weekday:"short"})}</small><b>${dt.getDate()}</b><small>${esc(d.time)}</small></div>
-    <div class="info"><div class="t">${esc(d.place)}</div>${d.addr?`<div class="s" style="font-weight:600">📍 ${esc(d.addr)}</div>`:""}
+    <div class="info"><div class="t">${esc(d.place)}</div>${d.addr?`<div class="s" style="font-weight:600">📍 ${esc(d.addr)}</div>`:""}${d.oh?(()=>{const o=ohOpen(d.oh,d.date,d.time);return`<div class="s oh">🕒 ${esc(ohText(d.oh))}${o===true?` <b class="ohok">✓ um ${esc(d.time)} offen</b>`:o===false?` <b class="ohno">⚠️ um ${esc(d.time)} geschlossen!</b>`:""}</div>`})():""}
       <div class="s">${MON[dt.getMonth()]} · von ${esc(d.by)} ${d.mood?"· "+esc(d.mood):""}</div>
       ${d.note?`<div class="note">„${esc(d.note)}“</div>`:""}
-      <div class="acts">${statusTag(d)}</div>
+      <div class="acts">${statusTag(d)}</div>${resBlock(d)}
       <div class="acts">
         ${canAnswer?`<button class="pill on" data-yes="${esc(d.id)}">Ja, gerne! 💖</button><button class="pill" data-no="${esc(d.id)}">Anderer Tag?</button>`:""}
         <a class="pill" href="${gmaps(d.place+(d.addr?", "+d.addr:""))}" target="_blank" rel="noopener" style="text-decoration:none">Karte</a>
@@ -1013,11 +1020,35 @@ $("prev").onclick=()=>{view.setMonth(view.getMonth()-1);renderCal()};
 $("next").onclick=()=>{view.setMonth(view.getMonth()+1);renderCal()};
 $("addDay").onclick=()=>openForm("",sel);
 
+/* ---------- Öffnungszeiten & Reservierung ---------- */
+const OHD=["Mo","Tu","We","Th","Fr","Sa","Su"],OHDE={Mo:"Mo",Tu:"Di",We:"Mi",Th:"Do",Fr:"Fr",Sa:"Sa",Su:"So"};
+function ohText(oh){return String(oh).replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su)\b/g,m=>OHDE[m]).replace(/\boff\b|\bclosed\b/g,"zu").replace(/\bPH\b/g,"Feiertag").replace(/;\s*/g," · ").replace("24/7","rund um die Uhr")}
+// true = offen, false = zu, null = unklar
+function ohOpen(oh,dateStr,time){try{if(!oh)return null;if(/24\/7/.test(oh))return true;const dt=parse(dateStr,time),wd=(dt.getDay()+6)%7,mins=dt.getHours()*60+dt.getMinutes();let res=null,any=false;
+  for(let rule of oh.split(";")){rule=rule.trim();if(!rule||/^PH|SH|week|[A-Z][a-z]{2} \d/.test(rule))continue;const m=rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?\s*)+)?\s*(.*)$/);if(!m)continue;
+    let days=[0,1,2,3,4,5,6];if(m[1]){days=[];for(const part of m[1].split(",")){const p=part.trim();if(!p)continue;const [a,b]=p.split("-");const ia=OHD.indexOf(a),ib=b?OHD.indexOf(b):ia;if(ia<0)continue;for(let k=ia;;k=(k+1)%7){days.push(k);if(k===ib)break}}}
+    const tp=(m[2]||"").trim(),prev=(wd+6)%7;
+    if(/^(off|closed)$/.test(tp)){if(days.includes(wd))res=false;continue}
+    for(const r of tp.split(",")){const tm=r.trim().match(/^(\d\d?):(\d\d)\s*-\s*(\d\d?):(\d\d)\+?$/);if(!tm)continue;any=true;const a=+tm[1]*60+ +tm[2];let b=+tm[3]*60+ +tm[4];if(b<=a)b+=1440;
+      if(days.includes(wd)){if(res!==true)res=(mins>=a&&mins<b)?true:(res===null?false:res)}if(days.includes(prev)&&b>1440&&mins<b-1440)res=true}
+    if(!tp&&m[1]&&days.includes(wd))res=true}
+  return any?(res===null?false:res):res}catch(e){return null}}
+const rvT=r=>{const [dd,tt]=String(r).split(" ");if(!/^\d{4}-\d\d-\d\d$/.test(dd||""))return r;const x=parse(dd,tt);return x.toLocaleDateString("de-AT",{weekday:"short",day:"numeric",month:"numeric"})+" "+(tt||"")};
+function resBlock(d){if(!d.web&&!d.tel&&!d.resv)return"";const when=nice(d),txt="Tisch für 2 Personen am "+when+(me?", auf den Namen "+me:"");
+  const links=(d.web?`<a class="pill" href="${esc(/^https?:/.test(d.web)?d.web:"https://"+d.web)}" target="_blank" rel="noopener" style="text-decoration:none">🌐 Online reservieren</a>`:"")+(d.tel?`<a class="pill" href="tel:${esc(d.tel.replace(/[^+\d]/g,""))}" style="text-decoration:none">📞 Anrufen</a>`:"");
+  if(d.status!=="ja")return d.resv?`<div class="resv warn">⚠️ Es gibt noch eine Reservierung (${esc(rvT(d.resv))}) – bitte stornieren! ${links}<button class="pill" data-resun="${esc(d.id)}">Storniert ✓</button></div>`:"";
+  if(d.resv&&d.resv===d.date+" "+d.time)return`<div class="resv ok">✅ Tisch reserviert${d.resBy?" von "+esc(d.resBy):""} · 2 Personen <button class="pill" data-resun="${esc(d.id)}">Storno</button></div>`;
+  if(d.resv)return`<div class="resv warn">⚠️ Reservierung war für ${esc(rvT(d.resv))} – bitte auf ${esc(rvT(d.date+" "+d.time))} ändern! ${links}<button class="pill" data-resok="${esc(d.id)}">Geändert ✓</button></div>`;
+  return`<div class="resv">🍽️ <b>Tisch reservieren</b><small>${esc(txt)}</small><div class="acts">${links}<button class="pill on" data-resok="${esc(d.id)}">Hab reserviert ✓</button></div></div>`}
+
 /* ---------- answers ---------- */
 document.addEventListener("click",async e=>{
   const y=e.target.closest("[data-yes]"),n=e.target.closest("[data-no]"),x=e.target.closest("[data-del]");
-  if(y){await patch(y.dataset.yes,{status:"ja"});yay("Juhu! Date ist fix! 💖")}
-  if(n){await patch(n.dataset.no,{status:"nein"});toast("Okay – schlag einen anderen Tag vor 💌");const d=dates.find(d=>d.id===n.dataset.no);if(d)openForm(d.place,"")}
+  if(y){await patch(y.dataset.yes,{status:"ja"});yay("Juhu! Date ist fix! 💖");const d=dates.find(v=>v.id===y.dataset.yes);if(d&&(d.web||d.tel))setTimeout(()=>toast("🍽️ Jetzt noch einen Tisch reservieren – Knopf beim Date"),1800)}
+  const rv=e.target.closest("[data-resok]"),ru=e.target.closest("[data-resun]");
+  if(rv){const d=dates.find(v=>v.id===rv.dataset.resok);if(d){await patch(d.id,{resv:d.date+" "+d.time,resBy:me});toast("✅ Reservierung gespeichert");push("🍽️ "+me+" hat reserviert",d.place+" · "+nice(d))}}
+  if(ru){if(!confirm("Reservierung als storniert markieren?"))return;await patch(ru.dataset.resun,{resv:"",resBy:""});toast("Reservierung entfernt")}
+  if(n){await patch(n.dataset.no,{status:"nein"});toast("Okay – schlag einen anderen Tag vor 💌");const d=dates.find(d=>d.id===n.dataset.no);if(d)openForm(d.place,"",d.addr,{oh:d.oh,web:d.web,tel:d.tel})}
   if(x){const d=dates.find(v=>v.id===x.dataset.del);if(!confirm(d&&d.status==="ja"?"Dieses Date ist schon zugesagt. Wirklich löschen? "+other()+" bekommt eine Mitteilung.":"Date wirklich löschen?"))return;await remove(x.dataset.del);toast("Gelöscht 🗑️");if(d&&base)push("🗑️ "+me+" hat ein Date gelöscht",d.place+" · "+nice(d))}
 });
 
@@ -1026,7 +1057,7 @@ let mood="";
 $("moods").innerHTML=MOODS.map(m=>`<button type="button" class="pill" data-m="${m}">${m}</button>`).join("");
 $("moods").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mood=mood===b.dataset.m?"":b.dataset.m;
   $("moods").querySelectorAll(".pill").forEach(p=>p.classList.toggle("on",p.dataset.m===mood))};
-function openForm(place="",date="",addr=""){
+function openForm(place="",date="",addr="",info=null){fSel=info&&place?Object.assign({n:place},info):null;
   if(!me)return $("whoBox").classList.add("on");
   $("fPlace").value=place;fAddr=addr||"";$("fAddr").textContent=fAddr?"📍 "+fAddr:"";$("fDate").value=date||ymd(new Date(Date.now()+864e5));$("fNote").value="";$("sugg").innerHTML="";
   mood="";$("moods").querySelectorAll(".pill").forEach(p=>p.classList.remove("on"));$("sheet").classList.add("on");
@@ -1035,8 +1066,9 @@ $("addBtn").onclick=()=>openForm();
 $("cancel").onclick=()=>$("sheet").classList.remove("on");
 $("sheet").onclick=e=>{if(e.target.id==="sheet")$("sheet").classList.remove("on")};
 let fAddr="",suggT=0;
-const suggRow=a=>`<button type="button" data-n="${esc(a.n)}" data-a="${esc(adrOf(a))}" data-ll="${a.lat&&!a.gaddr?a.lat+","+a.lon:""}">${ICON[a.c]||ICON2[a.c]||"📍"} ${esc(a.n)}${a.g?' <span style="font-size:10px;font-weight:800;color:#4285f4">Google</span>':""}<small style="display:block;opacity:.6;font-weight:600">${esc(adrOf(a))}${a.cu?" · "+esc(a.cu):""}</small></button>`;
-$("fPlace").oninput=()=>{fAddr="";const q=$("fPlace").value.trim();clearTimeout(suggT);if(q.length<2){$("sugg").innerHTML="";return}
+let LSUG=[],fSel=null;
+const suggRow=a=>`<button type="button" data-si="${LSUG.push(a)-1}" data-n="${esc(a.n)}" data-a="${esc(adrOf(a))}" data-ll="${a.lat&&!a.gaddr?a.lat+","+a.lon:""}">${ICON[a.c]||ICON2[a.c]||"📍"} ${esc(a.n)}${a.g?' <span style="font-size:10px;font-weight:800;color:#4285f4">Google</span>':""}<small style="display:block;opacity:.6;font-weight:600">${esc(adrOf(a))}${a.cu?" · "+esc(a.cu):""}</small></button>`;
+$("fPlace").oninput=()=>{fAddr="";fSel=null;LSUG=[];const q=$("fPlace").value.trim();clearTimeout(suggT);if(q.length<2){$("sugg").innerHTML="";return}
   loadAll().then(()=>{if($("fPlace").value.trim()!==q)return;const res=searchAll(q,7);
     $("sugg").innerHTML=res.map(suggRow).join("")+(res.length<3?`<button type="button" data-web="1" style="opacity:.75">🔎 Weiter online suchen: „${esc(q)}“</button>`:"")+`<button type="button" data-own="1" style="color:var(--pri)">➕ Fehlt? „${esc(q)}“ selbst eintragen</button>`;
     if(!res.length)suggT=setTimeout(()=>webSugg(q),500)})};
@@ -1062,12 +1094,13 @@ async function googleFind(q){try{if(!PUSH_URL)return[];const r=await fetch(PUSH_
   if(!j.ok)return[];return(j.items||[]).map(p=>({n:p.n,c:/café|cafe|kaffee|bäckerei|konditorei/i.test(p.typ)?"Café":/bar|pub|club/i.test(p.typ)?"Bar":"Restaurant",gaddr:String(p.addr||"").replace(/, (Österreich|Austria)$/,""),lat:p.lat,lon:p.lon,cu:p.typ,g:1}))}catch(e){return[]}}
 async function webSugg(q){const own=`<button type="button" data-own="1" style="color:var(--pri)">➕ Fehlt? „${esc(q)}“ selbst eintragen</button>`;const g=await googleFind(q);if($("fPlace").value.trim()!==q)return;if(g.length){$("sugg").innerHTML=g.slice(0,6).map(suggRow).join("")+own;return}
   const l=await photonFind(q+" Wien");if($("fPlace").value.trim()!==q)return;$("sugg").innerHTML=(l.length?l.slice(0,6).map(suggRow).join(""):`<div style="padding:10px 12px;font-size:13px;opacity:.7">Nicht gefunden.</div>`)+own}
-$("sugg").onclick=e=>{if(e.target.closest("[data-own]")){openLk($("fPlace").value.trim());return}const w=e.target.closest("[data-web]");if(w){webSugg($("fPlace").value.trim());return}const b=e.target.closest("[data-n]");if(b){$("fPlace").value=b.dataset.n;fAddr=b.dataset.a||"";$("sugg").innerHTML="";$("fAddr").textContent=fAddr?"📍 "+fAddr:"";
+$("sugg").onclick=e=>{if(e.target.closest("[data-own]")){openLk($("fPlace").value.trim());return}const w=e.target.closest("[data-web]");if(w){webSugg($("fPlace").value.trim());return}const b=e.target.closest("[data-n]");if(b){$("fPlace").value=b.dataset.n;fAddr=b.dataset.a||"";fSel=LSUG[+b.dataset.si]||null;$("sugg").innerHTML="";$("fAddr").textContent=fAddr?"📍 "+fAddr:"";
   // fehlt die Straße? über die Koordinaten nachschlagen
   if(b.dataset.ll&&!fAddr.includes(",")){const [la,lo]=b.dataset.ll.split(","),nm=b.dataset.n;fetch(`https://photon.komoot.io/reverse?lat=${la}&lon=${lo}&lang=de`).then(r=>r.json()).then(j=>{const p=((j.features||[])[0]||{}).properties||{};
     const st=[p.street,p.housenumber].filter(Boolean).join(" ");if(st&&$("fPlace").value===nm){fAddr=st+", "+(p.postcode?p.postcode+" ":"")+"Wien";$("fAddr").textContent="📍 "+fAddr}}).catch(()=>{})}}};
 $("form").onsubmit=async e=>{e.preventDefault();
-  const d={place:$("fPlace").value.trim().slice(0,80),addr:fAddr.slice(0,120),date:$("fDate").value,time:$("fTime").value,note:$("fNote").value.trim().slice(0,200),mood,by:me,status:"vorgeschlagen",created:Date.now()};
+  const sl=fSel&&fSel.n===$("fPlace").value.trim()?fSel:null;
+  const d={place:$("fPlace").value.trim().slice(0,80),addr:fAddr.slice(0,120),oh:sl?String(sl.oh||"").slice(0,120):"",web:sl?String(sl.web||"").slice(0,120):"",tel:sl?String(sl.tel||"").slice(0,30):"",date:$("fDate").value,time:$("fTime").value,note:$("fNote").value.trim().slice(0,200),mood,by:me,status:"vorgeschlagen",created:Date.now()};
   $("sheet").classList.remove("on");await add(d);sel=d.date;yay("Vorschlag an "+other()+" geschickt! 💌");
 };
 
@@ -1078,10 +1111,10 @@ $("chips").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.d
 $("q").oninput=()=>{shown=25;renderPlaces()};
 function allHtml(q,have){if(!q||q.length<2)return have?"":empty("Such ein Lokal, eine Straße oder Küche 👆");if(!ALL){loadAll().then(renderPlaces);return`<div class="s" style="padding:10px;opacity:.7">Lade alle Lokale in Wien…</div>`}
   const ownB=`<div class="more"><button class="btn soft" data-ownp="1">➕ Lokal fehlt? Selbst eintragen</button></div>`;
-  const res=searchAll(q,40);if(!res.length&&!have)return empty("Nichts gefunden 😿")+ownB;
+  LSUG=[];const res=searchAll(q,40);if(!res.length&&!have)return empty("Nichts gefunden 😿")+ownB;
   return (res.length?`<div class="s" style="margin:12px 4px 6px;font-weight:800;opacity:.7">Alle Lokale in Wien (${res.length>=40?"40+":res.length})</div>`:"")+res.map(a=>`<div class="place"><div class="ic">${ICON[a.c]||ICON2[a.c]||"📍"}</div>
     <div class="info"><div class="t">${esc(a.n)}</div><div class="s">${esc(a.c)}${a.cu?" · "+esc(a.cu):""}</div><div class="s" style="font-weight:600">📍 ${esc(adrOf(a))}</div></div>
-    <div class="go"><button class="add" data-add="${esc(a.n)}" data-addr="${esc(adrOf(a))}">Date 💖</button><a href="${gmaps(a.n+", "+adrOf(a))}" target="_blank" rel="noopener">Maps</a></div></div>`).join("")+ownB}
+    <div class="go"><button class="add" data-add="${esc(a.n)}" data-addr="${esc(adrOf(a))}" data-si="${LSUG.push(a)-1}">Date 💖</button><a href="${gmaps(a.n+", "+adrOf(a))}" target="_blank" rel="noopener">Maps</a></div></div>`).join("")+ownB}
 function renderPlaces(){
   const q=$("q").value.toLowerCase().trim();
   const list=PLACES.filter(p=>(cat==="Alle"||p[1]===cat)&&(!q||p.join(" ").toLowerCase().includes(q)));
@@ -1092,7 +1125,7 @@ function renderPlaces(){
   $("gmLink").href=gmaps(q||"Restaurant");
   $("gmLink").textContent=q?`„${$("q").value.trim()}“ in Google Maps suchen`:"In Google Maps suchen";
 }
-$("placeList").onclick=e=>{if(e.target.closest("[data-ownp]")){openLk($("q").value.trim());return}if(e.target.id==="moreBtn"){shown+=25;renderPlaces()}const b=e.target.closest("[data-add]");if(b)openForm(b.dataset.add,undefined,b.dataset.addr||"")};
+$("placeList").onclick=e=>{if(e.target.closest("[data-ownp]")){openLk($("q").value.trim());return}if(e.target.id==="moreBtn"){shown+=25;renderPlaces()}const b=e.target.closest("[data-add]");if(b)openForm(b.dataset.add,undefined,b.dataset.addr||"",b.dataset.si!==undefined?LSUG[+b.dataset.si]:null)};
 
 /* roulette */
 let pick=null;
@@ -1213,7 +1246,7 @@ async function loadMedia(id){if(mediaCache[id])return mediaCache[id];const col=a
   if(v.data){mediaCache[id]={kind:"photo",url:v.data};return mediaCache[id]}
   const parts=await Promise.all(Array.from({length:v.n},(_,i)=>col.doc(id+"_c"+i).get().then(x=>x.data().d)));
   const bin=atob(parts.join("")),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-  mediaCache[id]={kind:"video",url:URL.createObjectURL(new Blob([u8],{type:v.mime||"video/mp4"})),mime:v.mime||"video/mp4",ov:v.ov||"",ar:+v.ar||0,mir:!!v.mir};return mediaCache[id]}
+  mediaCache[id]={kind:"video",url:URL.createObjectURL(new Blob([u8],{type:v.mime||"video/mp4"})),mime:v.mime||"video/mp4",ov:v.ov||"",ar:+v.ar||0,mir:!!v.mir,mute:!!v.mute,loop:v.loop!==false};return mediaCache[id]}
 function loadPhotos(){document.querySelectorAll("img.thumb[data-id]").forEach(async el=>{if(el.dataset.done)return;el.dataset.done=1;try{const m=await loadMedia(el.dataset.id);if(m.kind==="photo")el.src=m.url}catch(e){}})}
 function shrink(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight,m=1280;
     const c=document.createElement("canvas");let q=.78,data="";for(let k=0;k<6;k++){const s=Math.min(1,m/Math.max(w,h));c.width=Math.round(w*s);c.height=Math.round(h*s);
@@ -1223,11 +1256,11 @@ function blobB64(b){return new Promise((ok,no)=>{const r=new FileReader();r.onlo
 async function sendPhotoData(data){const id=uid();mediaCache[id]={kind:"photo",url:data};stickBottom=true;
   const w1=(await photoCol()).doc(id).set({data,by:me,created:Date.now()}),w2=base.collection("notes").doc(uid()).set({text:"📷 Snap",img:id,kind:"photo",by:me,created:Date.now(),opened:false});
   Promise.all([w1,w2]).then(()=>{toast("Snap gesendet ✅");push("📷 Neuer Snap von "+me,"Tippe hier, um ihn anzusehen 💕")}).catch(()=>toast("Senden ging nicht 😿"))}
-async function sendVideoBlob(blob,ov,ar,mir){if(blob.size>5.5e6)return toast("Video ist zu groß (max. ca. 15 Sekunden) 😿");
+async function sendVideoBlob(blob,ov,ar,mir,snd=true,loop=true){if(blob.size>5.5e6)return toast("Video ist zu groß (max. ca. 15 Sekunden) 😿");
   toast("Video wird gesendet… 🎬");const id=uid(),b64=await blobB64(blob),n=Math.ceil(b64.length/CH),col=await photoCol(),mime=(blob.type||"video/mp4").split(";")[0];
-  mediaCache[id]={kind:"video",url:URL.createObjectURL(blob),mime,ov:ov||"",ar:ar||0,mir:!!mir};stickBottom=true;
+  mediaCache[id]={kind:"video",url:URL.createObjectURL(blob),mime,ov:ov||"",ar:ar||0,mir:!!mir,mute:!snd,loop:!!loop};stickBottom=true;
   const ws=[];for(let i=0;i<n;i++)ws.push(col.doc(id+"_c"+i).set({d:b64.slice(i*CH,(i+1)*CH)}));
-  ws.push(col.doc(id).set(Object.assign({kind:"video",mime,n,by:me,created:Date.now(),mir:!!mir},ov?{ov,ar}:{})));
+  ws.push(col.doc(id).set(Object.assign({kind:"video",mime,n,by:me,created:Date.now(),mir:!!mir,mute:!snd,loop:!!loop},ov?{ov,ar}:{})));
   ws.push(base.collection("notes").doc(uid()).set({text:"🎬 Video-Snap",img:id,kind:"video",by:me,created:Date.now(),opened:false}));
   Promise.all(ws).then(()=>{toast("Video gesendet ✅");push("🎬 Neues Video von "+me,"Tippe hier, um es anzusehen 💕")}).catch(()=>toast("Video senden ging nicht 😿"))}
 $("photoIn").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;if(!me)return $("whoBox").classList.add("on");
@@ -1236,7 +1269,8 @@ $("photoIn").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.targ
 
 /* ---------- Snap-Kamera: tippen = Foto, gedrückt halten = Video ---------- */
 const CF=[["Normal","none"],["S/W","grayscale(1) contrast(1.15)"],["Warm","sepia(.35) saturate(1.4) brightness(1.05)"],["Rosa","saturate(1.3) hue-rotate(-12deg) brightness(1.08)"],["Kühl","saturate(1.1) hue-rotate(15deg) brightness(1.03)"],["Retro","sepia(.6) contrast(1.1) brightness(.95)"],["Traum","brightness(1.12) saturate(1.5) contrast(.9)"]];
-const CAM={stream:null,facing:"user",f:0,rec:null,chunks:[],recT:0,hold:0,video:null};
+const CAM={stream:null,facing:"user",f:0,rec:null,chunks:[],recT:0,hold:0,video:null,snd:true,loop:true};
+function vOptsUi(){$("camSnd").textContent=CAM.snd?"🔊 Mit Ton":"🔇 Ohne Ton";$("camLoop").textContent=CAM.loop?"🔁 Loop an":"▶️ 1× abspielen";$("camSnd").classList.toggle("off",!CAM.snd);$("camLoop").classList.toggle("off",!CAM.loop);const p=$("camPlay");p.muted=!CAM.snd;p.loop=CAM.loop;if(!CAM.loop)p.onended=()=>setTimeout(()=>{if(CAM.video&&!CAM.loop){p.currentTime=0;p.play().catch(()=>{})}},900);else p.onended=null}
 $("camF").innerHTML=CF.map((f,i)=>`<button class="cf${i?"":" on"}" data-cf="${i}">${f[0]}</button>`).join("");
 function pixFilter(d,f){const cl=v=>v<0?0:v>255?255:v;for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2];const l=.299*r+.587*g+.114*b;
   if(f===1){const v=cl((l-128)*1.15+128);r=g=b=v}
@@ -1269,7 +1303,7 @@ async function camStartRec(){if(!window.MediaRecorder||!CAM.stream)return camSna
   CAM.rec.ondataavailable=e=>{if(e.data&&e.data.size)CAM.chunks.push(e.data)};
   CAM.rec.onstop=()=>{if(CAM.mic){CAM.mic.getTracks().forEach(t=>t.stop());CAM.mic=null}if(CAM.cancel){CAM.cancel=false;return}
     const blob=new Blob(CAM.chunks,{type:(CAM.rec.mimeType||type||"video/mp4").split(";")[0]});CAM.video=blob;
-    CAM.mir=CAM.facing==="user";const p=$("camPlay");p.classList.toggle("mirror",CAM.mir);p.src=URL.createObjectURL(blob);p.play().catch(()=>{});
+    CAM.mir=CAM.facing==="user";const p=$("camPlay");p.classList.toggle("mirror",CAM.mir);p.src=URL.createObjectURL(blob);vOptsUi();p.play().catch(()=>{});
     $("cam").classList.add("shot","vid");drawReset();camStop()};
   CAM.rec.start(250);CAM.recT=performance.now();$("cam").classList.add("rec");
   const tick=()=>{if(!CAM.rec||CAM.rec.state!=="recording")return;const p=(performance.now()-CAM.recT)/15000;$("camGo").style.setProperty("--p",Math.min(1,p));if(p>=1)camStopRec();else requestAnimationFrame(tick)};tick()}
@@ -1308,6 +1342,7 @@ function camCaption(c){if(!hasOverlay())return c.toDataURL("image/jpeg",.8);cons
   x.drawImage(c,0,0);x.drawImage(makeOverlay(c.width,c.height),0,0);return o.toDataURL("image/jpeg",.8)}
 $("camBtn").onclick=camOpen;$("camX").onclick=camClose;
 $("camFlip").onclick=()=>{CAM.facing=CAM.facing==="user"?"environment":"user";camStart()};
+$("camSnd").onclick=()=>{CAM.snd=!CAM.snd;vOptsUi()};$("camLoop").onclick=()=>{CAM.loop=!CAM.loop;vOptsUi();$("camPlay").play().catch(()=>{})};
 $("camRetake").onclick=()=>{$("cam").classList.remove("shot","vid","draw");$("camPlay").pause();CAM.video=null;drawReset();camStart()};
 $("camLib").onclick=()=>{camClose();$("photoIn").click()};
 $("camF").onclick=e=>{const b=e.target.closest("[data-cf]");if(b){CAM.f=+b.dataset.cf;camFilter()}};
@@ -1315,14 +1350,14 @@ $("camF").onclick=e=>{const b=e.target.closest("[data-cf]");if(b){CAM.f=+b.datas
   if(Math.abs(d)>50){CAM.f=(CAM.f+(d<0?1:CF.length-1))%CF.length;camFilter()}},{passive:true})}
 $("camSend").onclick=async()=>{const vid=CAM.video,A=innerWidth/innerHeight;let data=null,ov="",ar=0;
   if(vid){if(hasOverlay()){const W=720,H=Math.round(720/A);ov=makeOverlay(W,H).toDataURL("image/png");ar=A}}else data=camCaption($("camShot"));camClose();
-  try{if(vid)await sendVideoBlob(vid,ov,ar,CAM.mir);else{toast("Snap wird gesendet… 📷");await sendPhotoData(data)}}catch(e){toast("Senden ging nicht 😿")}};
+  try{if(vid)await sendVideoBlob(vid,ov,ar,CAM.mir,CAM.snd,CAM.loop);else{toast("Snap wird gesendet… 📷");await sendPhotoData(data)}}catch(e){toast("Senden ging nicht 😿")}};
 
 /* ---------- Snap ansehen (Vollbild), Galerie, Speichern ---------- */
 let pvId="",pvKind="photo";
 async function openSnap(id,kind,noteId){pvId=id;pvKind=kind||"photo";const img=$("pvImg"),vid=$("pvVid");img.hidden=true;$("pvBox").hidden=true;vid.pause();
   $("pv").classList.add("on","loading");const isS=iSaved(id);$("pvStar").hidden=isS;$("pvUnstar").hidden=!isS;
   try{const m=await loadMedia(id);$("pv").classList.remove("loading");
-    if(m.kind==="video"){const box=$("pvBox"),ar=m.ar||(9/16);box.style.setProperty("--ar",ar);box.style.setProperty("--ar-inv",1/ar);$("pvOv").src=m.ov||"";$("pvOv").hidden=!m.ov;vid.classList.toggle("mirror",!!m.mir);vid.src=m.url;box.hidden=false;vid.play().catch(()=>{})}else{img.src=m.url;img.hidden=false}
+    if(m.kind==="video"){const box=$("pvBox"),ar=m.ar||(9/16);box.style.setProperty("--ar",ar);box.style.setProperty("--ar-inv",1/ar);$("pvOv").src=m.ov||"";$("pvOv").hidden=!m.ov;vid.classList.toggle("mirror",!!m.mir);vid.muted=!!m.mute;vid.loop=m.loop!==false;vid.src=m.url;box.hidden=false;vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})});$("pvMute").hidden=!m.mute}else{img.src=m.url;img.hidden=false}
     if(base){const n=notes.find(x=>x.id===noteId)||notes.find(x=>x.img===id);if(n&&n.by!==me&&!n.opened){n.opened=true;renderNotes();base.collection("notes").doc(n.id).set({opened:true,openedAt:Date.now()},{merge:true}).catch(()=>{})}}}
   catch(e){$("pv").classList.remove("on","loading");toast("Snap konnte nicht geladen werden 😿")}}
 function closeSnap(){$("pv").classList.remove("on","loading");$("pvVid").pause()}
@@ -1447,7 +1482,7 @@ async function plTryYt(){const g=PL.list[PL.cur];if(!g)return;let c=PL.cands[PL.
 function plPreview(){const g=PL.list[PL.cur];if(!g||!g.p){toast("Dieses Lied kann gerade nicht abgespielt werden 😿");return plNext(1)}
   PL.mode="pre";try{PL.ytReady&&PL.yt.pauseVideo()}catch(e){}const a=$("plAudio");a.src=g.p;a.play().catch(()=>{});PL.playing=true;plUi();plTick()}
 $("plAudio").onended=()=>plNext(1);
-if(/[?&]debug/.test(location.search))window.__plDbg={get PL(){return PL},setBase(b){base=b},setNotes(l){notes=l},readAt:()=>readAt,renderNotes:()=>renderNotes()};
+if(/[?&]debug/.test(location.search))window.__plDbg={get PL(){return PL},setBase(b){base=b},setNotes(l){notes=l},setDates(l){dates=l;render()},readAt:()=>readAt,renderNotes:()=>renderNotes()};
 function plNext(dir){const n=PL.list.length;if(!n)return;let i;if(PL.shuf&&dir>0){i=Math.floor(Math.random()*n);if(n>1&&i===PL.cur)i=(i+1)%n}else i=(PL.cur+dir+n)%n;plPlay(i)}
 function plToggle(){if(PL.cur<0||!PL.list[PL.cur]){if(PL.list.length)plPlay(PL.shuf?Math.floor(Math.random()*PL.list.length):0);return}
   if(PL.playing){if(PL.mode==="yt"&&PL.ytReady)PL.yt.pauseVideo();else $("plAudio").pause();PL.playing=false}else{if(PL.mode==="yt"&&PL.ytReady)PL.yt.playVideo();else $("plAudio").play().catch(()=>{});PL.playing=true;plTick()}plUi()}
@@ -1661,7 +1696,7 @@ async function connect(){
     await nb.collection("notes").doc("g_reset_1").set({t:Date.now(),by:me||""})}catch(e){resetting=false}})()}
   unsub.push(base.collection("dates").onSnapshot({includeMetadataChanges:true},snap=>{
     $("sync").textContent=snap.metadata.fromCache?"📴 Offline – wird synchronisiert, sobald Internet da ist":"💞 Synchron mit "+other();
-    const list=snap.docs.map(s=>{const v=clean(s.data());return{id:s.id,place:String(v.place||""),date:String(v.date||""),time:String(v.time||""),note:String(v.note||""),addr:String(v.addr||"").slice(0,120),mood:String(v.mood||""),by:String(v.by||""),status:String(v.status||"vorgeschlagen"),created:+v.created||0}}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d.date));
+    const list=snap.docs.map(s=>{const v=clean(s.data());return{id:s.id,place:String(v.place||""),date:String(v.date||""),time:String(v.time||""),note:String(v.note||""),addr:String(v.addr||"").slice(0,120),oh:String(v.oh||"").slice(0,120),web:String(v.web||"").slice(0,120),tel:String(v.tel||"").slice(0,30),resv:String(v.resv||"").slice(0,30),resBy:String(v.resBy||"").slice(0,20),mood:String(v.mood||""),by:String(v.by||""),status:String(v.status||"vorgeschlagen"),created:+v.created||0}}).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d.date));
     if(!firstD){
       for(const d of list){const old=dates.find(x=>x.id===d.id);
         if(!old&&d.by!==me)toast(d.by+" hat ein Date vorgeschlagen: "+d.place+" 💌");
@@ -1795,7 +1830,7 @@ connect();
 }
 </script>
 <script src="lib/three.min.js"></script>
-<script src="tico3d.js?v=77"></script>
-<script src="game.js?v=77"></script>
+<script src="tico3d.js?v=78"></script>
+<script src="game.js?v=78"></script>
 </body>
 </html>

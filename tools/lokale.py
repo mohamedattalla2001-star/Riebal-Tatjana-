@@ -2,11 +2,14 @@
 import json, urllib.request, urllib.parse, time, sys
 Q = """[out:json][timeout:180];
 area["boundary"="administrative"]["admin_level"="4"]["name"="Wien"]->.w;
-(nwr["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|biergarten|cinema|nightclub)$"](area.w);
+(nwr["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|biergarten|cinema|nightclub|public_bath)$"](area.w);
+ nwr["leisure"~"^(water_park|swimming_area)$"](area.w);
+ nwr["leisure"="sports_centre"]["sport"~"swimming"](area.w);
+ nwr["leisure"="swimming_pool"]["access"!~"^(private|customers|no)$"]["name"](area.w);
  nwr["shop"~"^(bakery|pastry|confectionery)$"]["cafe"~"yes"](area.w););
 out center tags;"""
 EPS = ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"]
-CAT = {"restaurant":"Restaurant","cafe":"Café","bar":"Bar","pub":"Bar","biergarten":"Bar","nightclub":"Club","fast_food":"Imbiss","ice_cream":"Eis","cinema":"Kino"}
+CAT = {"restaurant":"Restaurant","cafe":"Café","bar":"Bar","pub":"Bar","biergarten":"Bar","nightclub":"Club","fast_food":"Imbiss","ice_cream":"Eis","cinema":"Kino","public_bath":"Bad"}
 data = None
 for ep in EPS * 2:
     try:
@@ -22,7 +25,7 @@ for el in data["elements"]:
     if not n: continue
     lat = el.get("lat") or el.get("center", {}).get("lat"); lon = el.get("lon") or el.get("center", {}).get("lon")
     if lat is None: continue
-    c = CAT.get(t.get("amenity"), "Café")
+    c = CAT.get(t.get("amenity")) or ("Bad" if t.get("leisure") in ("water_park","swimming_area","sports_centre","swimming_pool") else "Café")
     st = (t.get("addr:street", "") + " " + t.get("addr:housenumber", "")).strip()
     plz = t.get("addr:postcode", "")
     k = (n.lower(), round(lat, 3), round(lon, 3))

@@ -1,0 +1,34 @@
+# Holt ALLE Lokale in Wien aus OpenStreetMap und speichert sie kompakt für die App
+import json, urllib.request, urllib.parse, time, sys
+Q = """[out:json][timeout:180];
+area["boundary"="administrative"]["admin_level"="4"]["name"="Wien"]->.w;
+(nwr["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|biergarten|cinema|nightclub)$"](area.w);
+ nwr["shop"~"^(bakery|pastry|confectionery)$"]["cafe"~"yes"](area.w););
+out center tags;"""
+EPS = ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"]
+CAT = {"restaurant":"Restaurant","cafe":"Café","bar":"Bar","pub":"Bar","biergarten":"Bar","nightclub":"Club","fast_food":"Imbiss","ice_cream":"Eis","cinema":"Kino"}
+data = None
+for ep in EPS * 2:
+    try:
+        req = urllib.request.Request(ep, data=urllib.parse.urlencode({"data": Q}).encode(), headers={"User-Agent": "riebal-tatjana-app/1.0"})
+        data = json.load(urllib.request.urlopen(req, timeout=240)); break
+    except Exception as e:
+        print("Fehler", ep, e, file=sys.stderr); time.sleep(10)
+if not data: sys.exit(1)
+out, seen = [], set()
+for el in data["elements"]:
+    t = el.get("tags", {}); n = (t.get("name") or "").strip()
+    if not n: continue
+    lat = el.get("lat") or el.get("center", {}).get("lat"); lon = el.get("lon") or el.get("center", {}).get("lon")
+    if lat is None: continue
+    c = CAT.get(t.get("amenity"), "Café")
+    st = (t.get("addr:street", "") + " " + t.get("addr:housenumber", "")).strip()
+    plz = t.get("addr:postcode", "")
+    k = (n.lower(), round(lat, 3), round(lon, 3))
+    if k in seen: continue
+    seen.add(k)
+    cu = (t.get("cuisine") or "").replace("_", " ").replace(";", ", ")[:40]
+    out.append([n[:70], c, plz, st[:60], round(lat, 5), round(lon, 5), cu])
+out.sort(key=lambda x: x[0].lower())
+json.dump({"t": int(time.time()), "n": len(out), "p": out}, open("data/wien-lokale.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+print("Lokale:", len(out))

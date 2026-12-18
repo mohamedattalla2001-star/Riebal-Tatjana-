@@ -8,15 +8,21 @@ area["boundary"="administrative"]["admin_level"="4"]["name"="Wien"]->.w;
  nwr["leisure"="swimming_pool"]["access"!~"^(private|customers|no)$"]["name"](area.w);
  nwr["shop"~"^(bakery|pastry|confectionery)$"]["cafe"~"yes"](area.w););
 out center tags;"""
-EPS = ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"]
+EPS = ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter","https://overpass.private.coffee/api/interpreter"]
+# IPv4 bevorzugen (GitHub-Runner haben oft kein IPv6)
+import socket
+_g=socket.getaddrinfo
+socket.getaddrinfo=lambda *a,**k:[x for x in _g(*a,**k) if x[0]==socket.AF_INET] or _g(*a,**k)
 CAT = {"restaurant":"Restaurant","cafe":"Café","bar":"Bar","pub":"Bar","biergarten":"Bar","nightclub":"Club","fast_food":"Imbiss","ice_cream":"Eis","cinema":"Kino","public_bath":"Bad"}
 data = None
-for ep in EPS * 2:
+for ep in EPS * 3:
     try:
         req = urllib.request.Request(ep, data=urllib.parse.urlencode({"data": Q}).encode(), headers={"User-Agent": "riebal-tatjana-app/1.0"})
-        data = json.load(urllib.request.urlopen(req, timeout=240)); break
+        raw = urllib.request.urlopen(req, timeout=240).read()
+        try: data = json.loads(raw); break
+        except Exception: print("Keine JSON-Antwort", ep, raw[:300], file=sys.stderr); time.sleep(30)
     except Exception as e:
-        print("Fehler", ep, e, file=sys.stderr); time.sleep(10)
+        print("Fehler", ep, e, file=sys.stderr); time.sleep(20)
 if not data: sys.exit(1)
 import os; os.makedirs("data", exist_ok=True)
 out, seen = [], set()

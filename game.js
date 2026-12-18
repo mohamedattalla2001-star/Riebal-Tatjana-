@@ -19,7 +19,7 @@ function ebHits(i){return sumMap(state&&state.eh&&state.eh[i],myEh[i]||0)}
 function ebHeal(i,t){return ebList()[i]==="brut"?Math.floor(Math.max(0,t-ebAt(i))/9)*3:0}
 function ebMax(i){return Math.round(EBT[ebList()[i]].hp*LV().hpM)}
 function ebHP(i,t){return Math.max(0,Math.min(ebMax(i),ebMax(i)-ebHits(i)+ebHeal(i,t)))}
-function ebAlive(i,t){return t>=ebAt(i)&&ebHits(i)<ebMax(i)+ebHeal(i,t)}
+function ebAlive(i,t){return t>=ebAt(i)&&ebHits(i)<ebMax(i)+ebHeal(i,t)&&isNight(t)}
 function ebShield(i,t){return ebList()[i]==="brut"&&((t-ebAt(i))%9)>6}
 function ebPos(i,t){if(BS["e"+i])return{x:BS["e"+i].x,y:BS["e"+i].y,d:999};const T0=ticoPos(),ty=ebList()[i],B=EBT[ty],e=t-ebAt(i);let a=(ebAng[i]||0)+e*.15,d=Math.max(B.minD,360-B.ap*e+7*ebHits(i));
   if(ty==="blitz"){a=(ebAng[i]||0)+Math.floor(e/6)*1.9+e*.08}
@@ -89,7 +89,12 @@ const BSZ=40,DAYLEN=180,NIGHT_AT=110,RESPAWN=150;// Blockgröße, Tageslänge, N
 const NS=n=>(n-1)*DAYLEN+NIGHT_AT;// Beginn von Nacht n
 const dayOf=t=>Math.floor(Math.max(0,t)/DAYLEN)+1,isNight=t=>t>=0&&(t%DAYLEN)>=NIGHT_AT;
 const BT={w:{n:"Holz",e:"🪵",cost:{wood:1},hp:8},s:{n:"Stein",e:"🪨",cost:{stone:1},hp:16},b:{n:"Ziegel",e:"🧱",cost:{stone:2},hp:30},l:{n:"Laterne",e:"🏮",cost:{wood:1,crystal:1},hp:6},t:{n:"Turm",e:"🗼",cost:{wood:6,stone:6,crystal:1},hp:30}};
-const BORD=["w","s","b","l","t"],INVN={wood:"🪵",stone:"🪨",berry:"🫐",crystal:"💎"};
+BT.e={n:"Bett",e:"🛏️",cost:{wood:6,berry:2},hp:8};
+const TOOLS={s1:{n:"Holzschwert",e:"🗡️",cost:{wood:5},slot:"sword",v:1,d:"+1 Schaden"},s2:{n:"Steinschwert",e:"⚔️",cost:{wood:2,stone:5},slot:"sword",v:2,d:"+2 Schaden"},s3:{n:"Kristallschwert",e:"🔱",cost:{wood:2,crystal:3},slot:"sword",v:4,d:"+4 Schaden"},
+  p1:{n:"Holzspitzhacke",e:"⛏️",cost:{wood:4},slot:"pick",v:1,d:"schneller abbauen"},p2:{n:"Steinspitzhacke",e:"⚒️",cost:{wood:2,stone:4},slot:"pick",v:2,d:"viel schneller abbauen"},
+  a1:{n:"Lederrüstung",e:"🦺",cost:{wood:3,berry:3},slot:"armor",v:.2,d:"−20 % Schaden"},a2:{n:"Kristallrüstung",e:"🛡️",cost:{stone:6,crystal:4},slot:"armor",v:.45,d:"−45 % Schaden"}};
+let gear={sword:0,pick:0,armor:0},food=20,foodT=0,spawnPt=null,deadUntil=0;
+const BORD=["w","s","b","l","t","e"],INVN={wood:"🪵",stone:"🪨",berry:"🫐",crystal:"💎"};
 let inv={wood:0,stone:0,berry:0,crystal:0},selB=null,blkHit={},bIdx={},bVer=0,hvHit={},dawnDone={},lastBlStr="";
 const bKey=(i,j,k)=>i+"_"+j+"_"+k;
 function rebuildBlocks(){bIdx={};const bl=(state&&state.bl)||{};for(const key in bl){const v=bl[key];if(!v||!BT[v])continue;const [i,j,l]=key.split("_").map(Number);const c=i+"_"+j;(bIdx[c]||(bIdx[c]=[])).push({key,i,j,k:l,ty:v,x:i*BSZ,y:j*BSZ,w:BSZ,h:BSZ,z0:l*BSZ,z:l*BSZ+BSZ})}bVer++}
@@ -111,7 +116,7 @@ function placeBlock(){const t=gameTime();if(!state||t<0||ended||ko)return;if(!se
   const tg=placeTarget();if(!tg){toast2("Hier geht nichts hin");tone(160,120,.08,"square",.05);return}
   if(!canPay(selB)){toast2("Zu wenig: "+Object.entries(BT[selB].cost).map(([k,v])=>v+INVN[k]).join(" "));tone(160,120,.08,"square",.05);return}
   if(selB==="t"&&tg.k>0){toast2("Turm nur auf den Boden");return}
-  for(const [k,v] of Object.entries(BT[selB].cost))inv[k]-=v;const key=bKey(tg.i,tg.j,tg.k);setBlock(key,selB);
+  for(const [k,v] of Object.entries(BT[selB].cost))inv[k]-=v;const key=bKey(tg.i,tg.j,tg.k);setBlock(key,selB);if(selB==="e"){spawnPt={i:tg.i,j:tg.j,k:tg.k+1};toast2("🛏️ Hier wachst du nach dem Tod auf")}
   if(selB==="t"){const v={x:tg.i*BSZ+BSZ/2,y:tg.j*BSZ+BSZ/2,t:+t.toFixed(2),by:PID,l:3,p:1};state.tw=Object.assign({},state.tw,{[key]:v});upd({["tw."+key]:v})}
   tone(330+tg.k*40,260,.07,"square",.08);castFx.push({c:"#ffffff",t:performance.now()/1000,r:26,x:tg.i*BSZ+BSZ/2,y:tg.j*BSZ+BSZ/2});updHot()}
 function breakBlock(b,byRat){const ty=b.ty;setBlock(b.key,"");delete blkHit[b.key];if(ty==="t"){state.tw=Object.assign({},state.tw,{[b.key]:{}});upd({["tw."+b.key]:{}})}
@@ -123,14 +128,19 @@ function mineAct(){const t=gameTime(),now=performance.now()/1000;if(!state||t<0|
   const b=breakTarget();if(b&&(!selB||true)){breakBlock(b,false);return}
   let bi=-1,bd=62;RES.forEach((r0,i)=>{if(!resUp(i,t))return;const d=Math.hypot(r0.x-mine.x,r0.y-mine.y);if(d<bd&&mine.z<40){bd=d;bi=i}});
   if(bi<0){toast2("Geh zu einem Baum, Felsen, Busch oder Kristall");return}
-  const r0=RES[bi],D=RESD[r0.ty];hvHit[bi]=(hvHit[bi]||0)+1;dirs.me=Math.atan2(r0.x-mine.x,r0.y-mine.y);shake=Math.max(shake,.08);
+  const r0=RES[bi],D=RESD[r0.ty];hvHit[bi]=(hvHit[bi]||0)+1+(r0.ty!=="berry"?gear.pick:0);dirs.me=Math.atan2(r0.x-mine.x,r0.y-mine.y);shake=Math.max(shake,.08);
   for(let k=0;k<5;k++)parts.push({x:r0.x,y:r0.y-10,vx:(Math.random()-.5)*120,vy:-60-Math.random()*60,l:.5,fade:2,dot:r0.ty==="tree"?"#5fae6a":r0.ty==="rock"?"#9a98a8":r0.ty==="berry"?"#ff5d8f":"#8fe8ff"});
   tone(r0.ty==="tree"?240:r0.ty==="rock"?420:700,180,.06,"square",.08);
   if(hvHit[bi]>=D.hits){hvHit[bi]=0;state.hv=Object.assign({},state.hv,{[bi]:+t.toFixed(1)});upd({["hv."+bi]:+t.toFixed(1)});
-    for(const k in D.give)inv[k]+=D.give[k];if(r0.ty==="berry")hp=Math.min(st.maxHp,hp+30);
-    parts.push({x:r0.x,y:r0.y-30,vx:0,vy:-50,g:0,l:1,c:"+"+Object.entries(D.give).map(([k,v])=>v+" "+INVN[k]).join(" ")+(r0.ty==="berry"?" ❤️":""),txt:1,big:1});tone(660,1320,.12,"triangle",.1);updHot()}}
+    for(const k in D.give)inv[k]+=D.give[k];
+    parts.push({x:r0.x,y:r0.y-30,vx:0,vy:-50,g:0,l:1,c:"+"+Object.entries(D.give).map(([k,v])=>v+" "+INVN[k]).join(" "),txt:1,big:1});tone(660,1320,.12,"triangle",.1);updHot()}}
 let t2T=0;function toast2(x){banner={txt:x,l:1.3}}
-function updHot(){const el=document.getElementById("gHot");if(!el)return;el.querySelectorAll("[data-b]").forEach(b=>{const ty=b.dataset.b,ok=canPay(ty);b.classList.toggle("sel",selB===ty);b.classList.toggle("no",!ok);
+function eat(){if(inv.berry<=0){toast2("Keine Beeren – sammle welche 🫐");return}if(food>=20){toast2("Du bist satt");return}inv.berry--;food=Math.min(20,food+5);hp=Math.min(st.maxHp,hp+8);tone(520,300,.1,"square",.08);tone(420,260,.1,"square",.08,.12);parts.push({x:mine.x,y:mine.y-30,vx:0,vy:-50,g:0,l:.8,c:"🫐 +Hunger",txt:1});updHot()}
+function renderCraft(){const el=document.getElementById("gCraftL");if(!el)return;el.innerHTML=Object.entries(TOOLS).map(([id,T0])=>{const have=gear[T0.slot]>=T0.v,ok=Object.entries(T0.cost).every(([k,v])=>inv[k]>=v);
+  return `<button data-cr="${id}" class="${have?"have":ok?"":"no"}"><b>${T0.e}</b><span>${T0.n}<small>${have?"✓ hast du":T0.d+" · "+Object.entries(T0.cost).map(([k,v])=>v+INVN[k]).join(" ")}</small></span></button>`}).join("")}
+function craft(id){const T0=TOOLS[id];if(!T0||gear[T0.slot]>=T0.v)return;if(!Object.entries(T0.cost).every(([k,v])=>inv[k]>=v)){toast2("Zu wenig Material");return}
+  for(const [k,v] of Object.entries(T0.cost))inv[k]-=v;gear[T0.slot]=T0.v;recalcStats(Math.max(0,gameTime()));tone(500,1000,.15,"triangle",.1);toast2(T0.e+" "+T0.n+" hergestellt!");renderCraft();updHot()}
+function updHot(){const el=document.getElementById("gHot");if(!el)return;{const eb=document.getElementById("gEat");if(eb)eb.querySelector("small").textContent=inv.berry+"🫐"}el.querySelectorAll("[data-b]").forEach(b=>{const ty=b.dataset.b,ok=canPay(ty);b.classList.toggle("sel",selB===ty);b.classList.toggle("no",!ok);
     b.querySelector("small").textContent=Object.entries(BT[ty].cost).map(([k,v])=>v+INVN[k]).join("")})}
 // Nacht/Tag: Ratten kommen nachts; bei Sonnenaufgang verbrennen sie
 function stepSurvival(t,now,dt){const n=dayOf(t),ph=t%DAYLEN;
@@ -194,17 +204,17 @@ function sumMap(m,mineV){let n=0;m=m||{};for(const k in m)if(k!==PID)n+=+m[k]||0
 function bossHits(){return sumMap(state&&state.bh,myBossHits)}
 const bossHP=()=>Math.max(0,BOSS_HP-bossHits());
 const bossAt=()=>NS(7)+6;
-function bossAlive(t){return t>=bossAt()&&bossHP()>0}
+function bossAlive(t){return t>=bossAt()&&bossHP()>0&&isNight(t)}
 function bossPos(t){if(BS.k)return{x:BS.k.x,y:BS.k.y,d:999};const T0=ticoPos(),R0=340,d=Math.max(74,Math.min(R0,R0-24*(t-bossAt())+12*bossHits())),a=bossAng+(t-bossAt())*.22;
   return{x:T0.x+Math.cos(a)*d,y:T0.y+Math.sin(a)*d*.9,d,ang:a}}
 let myMb=0;const mbHits=()=>sumMap(state&&state.mb,myMb),mbHP=()=>Math.max(0,MB_HP-mbHits());
 const mbAt=()=>NS(3)+6;
-function mbAlive(t){return t>=mbAt()&&mbHP()>0&&!(state&&state.mbx)}
+function mbAlive(t){return t>=mbAt()&&mbHP()>0&&!(state&&state.mbx)&&isNight(t)}
 function mbPos(t){if(BS.mb)return{x:BS.mb.x,y:BS.mb.y,d:999};const T0=ticoPos(),e=t-mbAt(),dash=Math.floor(e/5)*34+((e%5)>4.3?((e%5)-4.3)/.7*34:0),d=Math.max(36,330-15*e-dash+9*mbHits()),a=mbAng+Math.sin(e*.4)*.35;
   return{x:T0.x+Math.cos(a)*d,y:T0.y+Math.sin(a)*d*.9,d,ang:a,charging:(e%5)>4.3}}
 function ratPos(rt){return{x:rt.x,y:rt.y,ang:Math.atan2(rt.y-ticoPos().y,rt.x-ticoPos().x)}}
 const isKilled=id=>kills[id]!==undefined||localKills[id];
-const ratActive=(rt,t)=>rt.s<=t&&!rt.gone&&!isKilled(rt.id)&&rt.x!==null;
+const ratActive=(rt,t)=>rt.s<=t&&!rt.gone&&!isKilled(rt.id)&&rt.x!==null&&isNight(t);
 const UPG_T=[];// keine Zwangspausen mehr (Upgrades nach Kämpfen)
 let pausedNow=false;
 function gameTime(){if(!state||!state.start)return -1;let t=(Date.now()-state.start)/1000;pausedNow=false;if(t<0)return t;
@@ -213,10 +223,10 @@ let pauseLeft=0;
 const pkTaken=id=>(state&&state.pk&&state.pk[id]!==undefined)||localPk[id];
 function hearts(t){const s=state||{};let h=HEARTS-Object.keys(s.td||{}).length-(+s.bd||0);for(const pk of pickups)if(pk.ty===3&&pkTaken(pk.id))h++;h+=Math.min(SAFE_N,+s.saved||0);return Math.max(0,Math.min(HEARTS,h))}
 /* ---------- Kämpfer-Werte (lokal): Leben, K.O., Buffs, Skills, Upgrades ---------- */
-let pickups=[],localPk={},hp=100,ko=false,koUntil=0,revive=0,invuln=0,buff={claws:0,bolt:0},dash=0,cds=[0,0,0],ratHits={},hitCd={},biteCd=0,shots=[],shotCd={},slamT=0,slam=null,mbSlamT=0,mbSlam=null;
+let hungerT=0,pickups=[],localPk={},hp=100,ko=false,koUntil=0,revive=0,invuln=0,buff={claws:0,bolt:0},dash=0,cds=[0,0,0],ratHits={},hitCd={},biteCd=0,shots=[],shotCd={},slamT=0,slam=null,mbSlamT=0,mbSlam=null;
 const clawLvl=()=>Math.min(9,1+Math.floor(myScore/12));
 let ult=0,carrying=false,upgIdx=0,upgOpen=null,st=null,mbHitCd=0,reachedFx={};
-function baseStats(){return{maxHp:100,dmg:1,reach:0,spd:1,cd:1,ult:1,steal:0,thorns:false,magnet:0}}
+function baseStats(){return{maxHp:100,dmg:1+(typeof gear!=="undefined"?gear.sword:0),reach:0,spd:1,cd:1,ult:1,steal:0,thorns:false,magnet:0}}
 const SKILLS={Riebal:[{e:"🌀",n:"Wirbel",cd:7,c:"#6ad7ff",ic:"swirl",r:95,d:"Fläche"},{e:"😋",n:"Vielfraß",cd:14,c:"#ffb347",ic:"fangs",r:115,d:"Fläche · heilt"},{e:"🛡️",n:"Team-Schild",cd:22,c:"#ffd35a",ic:"shield",r:60,d:"Euch beide 5 s"}],
   Tatjana:[{e:"😾",n:"Schrei",cd:12,c:"#ff6fa3",ic:"scream",r:160,d:"Große Fläche"},{e:"⚡",n:"Sprint",cd:6,c:"#b58cff",ic:"bolt",aim:1,d:"Ziehen = Richtung"},{e:"💚",n:"Heilen",cd:16,c:"#5dffa0",ic:"heal",r:46,d:"+45 Leben"}]};
 const ULT={n:"Katzensturm",c:"#ff7a3d",ic:"claw",r:420,d:"Alles in der Nähe"};
@@ -264,9 +274,10 @@ let towerAim={};
 function resetFighter(){st=baseStats();camYaw=Math.PI;dirs.me=0;mine.z=0;mine.vz=0;onGround=true;jumps=1;slamming=false;bones=0;activeUp=[];towerCd={};towerShots=[];hp=100;ko=false;koUntil=0;revive=0;invuln=0;buff={claws:0,bolt:0};dash=0;cds=[0,0,0];ratHits={};hitCd={};biteCd=0;shots=[];shotCd={};slamT=0;slam=null;mbSlamT=0;mbSlam=null;localPk={};
   ult=0;carrying=false;upgIdx=0;upgOpen=null;myMb=0;mbHitCd=0;reachedFx={};const u=$("gUp");if(u)u.classList.remove("on")}
 resetFighter();
-function hurtMe(n,x,y){const now=performance.now()/1000;if(ko||invuln>now||dash>now||ended||shieldOn())return;hp=Math.max(0,hp-n);shake=Math.max(shake,.18);tone(220,110,.12,"sawtooth",.1);
+function hurtMe(n,x,y){const now=performance.now()/1000;if(ko||invuln>now||dash>now||ended||shieldOn())return;n=Math.max(1,Math.round(n*(1-gear.armor)));hp=Math.max(0,hp-n);shake=Math.max(shake,.18);tone(220,110,.12,"sawtooth",.1);
   parts.push({x:mine.x,y:mine.y-30,vx:(Math.random()-.5)*30,vy:-60,g:0,l:.9,c:"-"+n,txt:1,hurt:1});
-  if(hp<=0){ko=true;koUntil=now+7;revive=0;mine.tx=mine.x;mine.ty=mine.y;if(carrying)dropTico();banner={txt:"K.O.! Partner rettet dich",l:2,boss:1};SFX.hurt();send(true)}}
+  if(hp<=0)die(now)}
+function die(now){ko=true;koUntil=now+4;revive=0;mine.tx=mine.x;mine.ty=mine.y;banner={txt:"Du bist gestorben!",l:3,boss:1};SFX.hurt();send(true)}
 function upd(o){const c=gameCol();if(c)c.doc("g_state").update(o).catch(()=>{})}
 function dropTico(){if(!carrying)return;carrying=false;const p0={x:mine.x,y:mine.y};solid(p0,0,26);const p={x:Math.round(p0.x),y:Math.round(p0.y)};upd({tico:{x:p.x,y:p.y,c:""}});state.tico={x:p.x,y:p.y,c:""};$("gCarry").textContent="🫳 Tico tragen"}
 function toggleCarry(){const t=gameTime();if(!state||t<0||ended)return;if(carrying){dropTico();return}if(mine.z>20){banner={txt:"Spring erst runter zu Tico",l:1.2};return}
@@ -290,7 +301,7 @@ function listen(){const c=gameCol();if(!c||unsub)return;
       if(id==="g_state"){const fresh=!state||state.seed!==v.seed||state.start!==v.start;
         const O=x=>x&&typeof x==="object"?x:{};state={seed:+v.seed||0,start:+v.start||0,by:String(v.by||""),host:String(v.host||""),lvl:+v.lvl||1,bl:O(v.bl),hv:O(v.hv),ar:O(v.ar),fi:O(v.fi),eb:O(v.eb),eh:O(v.eh),mbAt:+v.mbAt||0,bossAt:+v.bossAt||0,tw:O(v.tw),bh:O(v.bh),pk:O(v.pk),td:O(v.td),bd:+v.bd||0,sh:O(v.sh),mb:O(v.mb),mbx:+v.mbx||0,saved:+v.saved||0,sm:+v.sm||0,
           tico:carrying&&state&&state.tico&&state.tico.c===PID?state.tico:(v.tico&&typeof v.tico==="object"?{x:+v.tico.x||CX,y:+v.tico.y||CY,c:String(v.tico.c||"")}:{x:CX,y:CY,c:""})};kills=v.k&&typeof v.k==="object"?v.k:{};
-        applyLevel();rebuildBlocks();if(fresh){inv={wood:0,stone:0,berry:0,crystal:0};selB=null;blkHit={};hvHit={};dawnDone={};myEh={};poison=[];bolts=[];arSpawned={};arDoneFx={};BS={};rats=state.seed?makeRats(state.seed):[];pickups=state.seed?makePickups(state.seed):[];resetFighter();mbDead=false;wave=1;localKills={};myScore=0;myBossHits=0;bossDamage=0;bossDmgT=0;bossDead=false;bossWarned=0;ended=gameTime()>=DUR;lastHearts=HEARTS;beeped=gameTime()>1?-2:-1;parts=[];$("gEnd").classList.remove("on")}}
+        applyLevel();rebuildBlocks();if(fresh){inv={wood:0,stone:0,berry:0,crystal:0};gear={sword:0,pick:0,armor:0};food=20;foodT=0;spawnPt=null;selB=null;blkHit={};hvHit={};dawnDone={};myEh={};poison=[];bolts=[];arSpawned={};arDoneFx={};BS={};rats=state.seed?makeRats(state.seed):[];pickups=state.seed?makePickups(state.seed):[];resetFighter();mbDead=false;wave=1;localKills={};myScore=0;myBossHits=0;bossDamage=0;bossDmgT=0;bossDead=false;bossWarned=0;ended=gameTime()>=DUR;lastHearts=HEARTS;beeped=gameTime()>1?-2:-1;parts=[];$("gEnd").classList.remove("on")}}
       else if(id.startsWith("g_p_")&&id!=="g_p_"+PID&&ch.type!=="removed"){
         const fresh=ch.doc.metadata.hasPendingWrites?false:(now-(+v.t||0)<60000||!their.pid);
         if(fresh&&(!their.pid||their.pid===id.slice(4)||now-their.seen>8000)){their.pid=id.slice(4);their.name=String(v.name||"Schatz");their.dx=+v.x||240;their.dy=+v.y||470;their.dz=+v.z||0;their.score=+v.score||0;their.hp=v.hp===undefined?100:+v.hp;their.ko=!!v.ko;
@@ -479,8 +490,11 @@ function step(dt){const t=gameTime(),now=performance.now()/1000;updSkills(now,t)
     for(let i=0;i<12;i++){const a2=i/12*Math.PI*2;parts.push({x:pk.x,y:pk.y,vx:Math.cos(a2)*120,vy:Math.sin(a2)*120,g:0,l:.6,fade:1.8,dot:"#ffe07a"})}
     upd({["pk."+pk.id]:RT().me});send(true)}}
   // K.O. & Wiederbeleben
-  if(ko){const near=partnerOnline()&&!their.ko&&Math.hypot(their.x-mine.x,their.y-mine.y)<80;if(near)revive+=dt/1.8;
-    if(revive>=1||now>koUntil){ko=false;hp=Math.round(st.maxHp*(near||revive>=1?.65:.45));invuln=now+1.5;banner={txt:revive>=1?"Gerettet!":"Wieder da!",l:1.2};tone(660,1320,.3,"triangle",.14);send(true)}}
+  if(ko){if(now>koUntil){ko=false;hp=st.maxHp;food=Math.max(food,14);const sp=spawnPt&&blockAt(spawnPt.i,spawnPt.j,spawnPt.k)&&blockAt(spawnPt.i,spawnPt.j,spawnPt.k).ty==="e"?spawnPt:null;
+      mine.x=mine.tx=sp?sp.i*BSZ+BSZ/2:CX;mine.y=mine.ty=sp?sp.j*BSZ+BSZ/2+BSZ:CY+60;mine.z=sp?sp.k*BSZ:0;mine.vz=0;invuln=now+3;banner={txt:sp?"Im Bett aufgewacht 🛏️":"Am Startplatz wiederbelebt",l:1.6};tone(660,1320,.3,"triangle",.14);send(true)}}
+  // Hunger wie in Minecraft
+  if(!ko&&t>=0){foodT+=dt*(dash>now||!onGround?1.6:moving.me>.5?1.2:1);if(foodT>=24){foodT=0;food=Math.max(0,food-1)}
+    hungerT=(hungerT||0)+dt;if(hungerT>=3){hungerT=0;if(food>=16&&hp<st.maxHp)hp=Math.min(st.maxHp,hp+5);else if(food<=0){hp=Math.max(0,hp-5);parts.push({x:mine.x,y:mine.y-30,vx:0,vy:-50,g:0,l:.8,c:"Hunger!",txt:1,hurt:1});if(hp<=0)die(now)}}}
   const h=hearts(t);if(h<lastHearts){SFX.hurt();shake=.35;heartBump=.5}lastHearts=h;
   const won=bossDead;
   if(bossDead&&!safeDone()&&!ended&&now>(window.__nagT||0)){window.__nagT=now+6;banner={txt:"Bringt Tico noch ins Haus!",l:2}}
@@ -788,9 +802,10 @@ function setup3d(){const T=window.THREE;if(!T)return;const inObs=(x,y,m)=>OBS.so
   const texW=pix(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++)px(g,x,y,["#a0703f","#93653a","#ad7a46","#8a5c33"][Math.floor(rnd()*4)]);g.fillStyle="#5e3d22";for(const y of [3,7,11,15])g.fillRect(0,y,16,1);for(const [x,y] of [[4,0],[11,4],[6,8],[13,12]])g.fillRect(x,y,1,3)});
   const texS=pix(g=>{for(let y=0;y<16;y++)for(let x=0;x<16;x++)px(g,x,y,["#8e8e96","#7d7d86","#9d9da6","#6f6f78"][Math.floor(rnd()*4)])});
   const texB=pix(g=>{g.fillStyle="#cfc6bf";g.fillRect(0,0,16,16);for(let r0=0;r0<4;r0++)for(let c0=0;c0<3;c0++){const ox=(r0%2)*4;g.fillStyle=["#a8483a","#9a3f33","#b5503f"][Math.floor(rnd()*3)];g.fillRect((c0*8+ox)%16,r0*4,7,3);if((c0*8+ox)%16+7>16)g.fillRect(0,r0*4,((c0*8+ox)%16+7)-16,3)}});
+  const texE=pix(g=>{g.fillStyle="#7a5232";g.fillRect(0,0,16,16);g.fillStyle="#d9363e";g.fillRect(1,1,14,10);g.fillStyle="#f2f2f2";g.fillRect(1,1,14,4);g.fillStyle="#b52a31";for(let x=1;x<15;x+=3)g.fillRect(x,6,1,5)});
   const texL=pix(g=>{g.fillStyle="#3a2c22";g.fillRect(0,0,16,16);g.fillStyle="#ffd36b";g.fillRect(3,3,10,10);g.fillStyle="#fff2b8";g.fillRect(5,5,6,6);g.fillStyle="#3a2c22";g.fillRect(7,3,2,10);g.fillRect(3,7,10,2)});
   const blkGeo=new T.BoxGeometry(BSZ/U,BSZ/U,BSZ/U),blkInst={};
-  for(const [ty,tex] of [["w",texW],["s",texS],["b",texB],["l",texL]]){const m=new T.MeshStandardMaterial({map:tex,roughness:.85,emissive:ty==="l"?0xffc04a:0,emissiveMap:ty==="l"?tex:null,emissiveIntensity:ty==="l"?1.1:0});
+  for(const [ty,tex] of [["w",texW],["s",texS],["b",texB],["l",texL],["e",texE]]){const m=new T.MeshStandardMaterial({map:tex,roughness:.85,emissive:ty==="l"?0xffc04a:0,emissiveMap:ty==="l"?tex:null,emissiveIntensity:ty==="l"?1.1:0});
     const im=new T.InstancedMesh(blkGeo,m,3000);im.count=0;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);blkInst[ty]=im}
   const ghost=new T.Mesh(blkGeo,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.28,depthWrite:false}));ghost.visible=false;scene.add(ghost);
   const ghostE=new T.LineSegments(new T.EdgesGeometry(blkGeo),new T.LineBasicMaterial({color:0xffffff}));ghost.add(ghostE);
@@ -978,7 +993,7 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   const TP=ticoPos(),tq=P3(TP.x,TP.y),carried=!!TP.c;G3.ticoRoot.position.set(tq.x,carried?2.2:0,tq.z-(carried?.6:0));G3.basket.visible=G3.cushion.visible=G3.dome.visible=G3.aura.visible=!carried;
   G3.ticoRoot.visible=false;G3.aura.visible=false;G3.house.visible=false;
   // Blöcke neu aufbauen, wenn sich etwas geändert hat
-  if(G3.blkVer!==bVer){G3.blkVer=bVer;const cnt={w:0,s:0,b:0,l:0},M=new T.Matrix4();for(const c in bIdx)for(const b of bIdx[c]){const im=G3.blkInst[b.ty];if(!im)continue;const q=P3(b.x+BSZ/2,b.y+BSZ/2);M.makeTranslation(q.x,(b.z0+BSZ/2)/U,q.z);im.setMatrixAt(cnt[b.ty]++,M)}
+  if(G3.blkVer!==bVer){G3.blkVer=bVer;const cnt={w:0,s:0,b:0,l:0,e:0},M=new T.Matrix4();for(const c in bIdx)for(const b of bIdx[c]){const im=G3.blkInst[b.ty];if(!im)continue;const q=P3(b.x+BSZ/2,b.y+BSZ/2);M.makeTranslation(q.x,(b.z0+BSZ/2)/U,q.z);im.setMatrixAt(cnt[b.ty]++,M)}
     for(const ty in G3.blkInst){G3.blkInst[ty].count=cnt[ty];G3.blkInst[ty].instanceMatrix.needsUpdate=true}}
   G3.resM.forEach((g,i)=>{g.visible=!state||resUp(i,t<0?0:t);if(g.visible&&hvHit[i])g.rotation.z=Math.sin(now*40)*.03*hvHit[i]});
   {const pt=run&&selB&&!ko?placeTarget():null;G3.ghost.visible=!!pt;if(pt){const q=P3(pt.i*BSZ+BSZ/2,pt.j*BSZ+BSZ/2);G3.ghost.position.set(q.x,(pt.k*BSZ+BSZ/2)/U,q.z);G3.ghost.material.color.setHex(canPay(selB)?0xffffff:0xff5c7a)}
@@ -1109,9 +1124,10 @@ function draw3d(){const T=G3.T,now=performance.now()/1000,t=gameTime(),run=state
   // --- HUD oben ---
   const gs=document.getElementById("gSafe")||{},ST=gs.offsetHeight||0,SL=gs.offsetWidth>1?gs.offsetWidth:0,SR=(document.getElementById("gSafeR")||{}).offsetWidth||0;cx.save();cx.translate(SL,ST);RW-=SL+SR;
   const pad=12,cw=Math.min(132,RW*.34);
-  // Leben (oben links)
-  glass(pad,pad,cw,52);label(ko?"K.O.":"LEBEN",pad+14,pad+16,10,ko?"#ff6b85":"rgba(255,255,255,.6)","left",800,1.5);label(Math.round(hp)+"",pad+cw-14,pad+16,11,"#fff","right",900);
-  {const f=Math.max(0,hp/st.maxHp),bw0=cw-28;rrect(pad+14,pad+30,bw0,10,5);cx.fillStyle="rgba(255,255,255,.12)";cx.fill();if(f>0){rrect(pad+14,pad+30,bw0*f,10,5);const g=cx.createLinearGradient(pad+14,0,pad+14+bw0,0);g.addColorStop(0,f<.3?"#ff4d6d":"#4dff9a");g.addColorStop(1,f<.3?"#ff8a5c":"#8fe8ff");cx.fillStyle=g;cx.fill()}}
+  // Herzen & Hunger (wie Minecraft)
+  glass(pad,pad,cw,52);{const hs=Math.min(15,(cw-24)/10);cx.font=hs+"px system-ui";cx.textAlign="left";cx.textBaseline="middle";
+    const row=(y,val,full,empty)=>{for(let k=0;k<10;k++){const x=pad+12+k*hs,v=val-k*2;cx.globalAlpha=.28;cx.fillText(empty,x,y);cx.globalAlpha=1;if(v>=2)cx.fillText(full,x,y);else if(v>=1){cx.save();cx.beginPath();cx.rect(x,y-hs,hs/2,hs*2);cx.clip();cx.fillText(full,x,y);cx.restore()}}};
+    row(pad+16,Math.ceil(hp/5),"❤️","🖤");row(pad+37,food,"🍗","🦴")}
   // Ring: Fische
   const kills=myScore+(partnerOnline()?their.score:0),tcx=RW/2,tcy=pad+28,tr=26,nightNow=isNight(t),dn=dayOf(t),kf=t<0?0:nightNow?((t%DAYLEN)-NIGHT_AT)/(DAYLEN-NIGHT_AT):(t%DAYLEN)/NIGHT_AT;
   cx.save();cx.shadowColor="rgba(0,0,0,.35)";cx.shadowBlur=16;cx.beginPath();cx.arc(tcx,tcy,tr+6,0,7);cx.fillStyle="rgba(14,16,38,.62)";cx.fill();cx.restore();
@@ -1198,7 +1214,7 @@ function init(){cv=$("gCanvas");if(!cv)return;cx=cv.getContext("2d");setup3d();
   const joyEnd=e=>{if(camDrag&&camDrag.id===e.pointerId){camDrag=null;return}if(joy.id!==e.pointerId)return;joy={id:0,vx:0,vy:0,m:0};J.classList.remove("act");joyHome();mine.tx=mine.x;mine.ty=mine.y};
   cv.addEventListener("pointerup",joyEnd);cv.addEventListener("pointercancel",joyEnd);
   // Tastatur (PC): WASD / Pfeile
-  const keys={};addEventListener("keydown",e=>{if(!open)return;const k=e.key.toLowerCase();if(!keys[k]){if(k===" "){jumpQ=1;e.preventDefault()}if(k==="shift")dashQ=1;if(k==="f")placeBlock();if(k==="r")mineAct();if(/^[1-5]$/.test(k)){const ty=BORD[+k-1];selB=selB===ty?null:ty;updHot()}if(k==="q")camYaw+=.35;if(k==="e")camYaw-=.35}keys[k]=1});addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
+  const keys={};addEventListener("keydown",e=>{if(!open)return;const k=e.key.toLowerCase();if(!keys[k]){if(k===" "){jumpQ=1;e.preventDefault()}if(k==="shift")dashQ=1;if(k==="f")placeBlock();if(k==="r")mineAct();if(k==="e"&&0)eat();if(k==="x")eat();if(k==="c"){renderCraft();$("gCraft").classList.toggle("on")}if(/^[1-6]$/.test(k)){const ty=BORD[+k-1];selB=selB===ty?null:ty;updHot()}if(k==="q")camYaw+=.35;if(k==="e")camYaw-=.35}keys[k]=1});addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
   setInterval(()=>{if(!open||joy.id)return;const x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(x||y){const L=Math.hypot(x,y);joy.kx=x/L;joy.ky=y/L;joy.km=1}else if(joy.km){joy.km=0;mine.tx=mine.x;mine.ty=mine.y}},30);
   $("gLvls").addEventListener("click",e=>{const b=e.target.closest("[data-lv]");if(!b||b.disabled)return;pickLvl=+b.dataset.lv;try{localStorage.setItem("rt_tico_pick",String(pickLvl))}catch(_){}renderLvls()});
   $("gOpen").onclick=openGame;$("gClose").onclick=closeGame;
@@ -1211,7 +1227,8 @@ function init(){cv=$("gCanvas");if(!cv)return;cx=cv.getContext("2d");setup3d();
   $("gCarry").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();audio();toggleCarry()});
   $("gUpList").addEventListener("pointerdown",e=>{const b=e.target.closest("[data-up]");if(!b)return;e.preventDefault();e.stopPropagation();pickUpgrade(+b.dataset.up)});
   const act=(id,fn)=>{const b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();audio();fn();b.classList.remove("cast");void b.offsetWidth;b.classList.add("cast")});b.addEventListener("contextmenu",e=>e.preventDefault())};
-  act("gJump",()=>{jumpQ=1});act("gDash",()=>{dashQ=1});act("gMine",()=>mineAct());act("gPut",()=>placeBlock());
+  act("gJump",()=>{jumpQ=1});act("gDash",()=>{dashQ=1});act("gMine",()=>mineAct());act("gPut",()=>placeBlock());act("gEat",()=>eat());act("gCraftB",()=>{renderCraft();$("gCraft").classList.toggle("on")});
+  $("gCraft").addEventListener("pointerdown",e=>{e.stopPropagation();const b=e.target.closest("[data-cr]");if(b)craft(b.dataset.cr);else if(e.target.closest("#gCraftX"))$("gCraft").classList.remove("on")});
   document.querySelectorAll("#gHot [data-b]").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();audio();selB=selB===b.dataset.b?null:b.dataset.b;tone(700,700,.04,"square",.05);updHot();if(selB)banner={txt:BT[selB].e+" "+BT[selB].n+" – ＋ zum Setzen",l:1}}));
   document.querySelectorAll("#gSkills [data-sk]").forEach(b=>{b.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();audio();startAim(b,e)});
     b.addEventListener("pointermove",e=>{e.preventDefault();moveAim(e)});b.addEventListener("pointerup",e=>{e.preventDefault();e.stopPropagation();endAim(true)});b.addEventListener("pointercancel",()=>endAim(false));b.addEventListener("contextmenu",e=>e.preventDefault())});

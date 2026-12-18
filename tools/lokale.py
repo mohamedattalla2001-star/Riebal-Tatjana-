@@ -15,6 +15,7 @@ for ep in EPS * 2:
     except Exception as e:
         print("Fehler", ep, e, file=sys.stderr); time.sleep(10)
 if not data: sys.exit(1)
+import os; os.makedirs("data", exist_ok=True)
 out, seen = [], set()
 for el in data["elements"]:
     t = el.get("tags", {}); n = (t.get("name") or "").strip()
